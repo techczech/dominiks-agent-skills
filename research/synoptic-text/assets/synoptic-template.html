@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare reading room notices</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 56rem; padding: 1.25rem; font: 1rem/1.5 system-ui, sans-serif; color: #142326; background: #fafbf9; }
+  h1 { line-height: 1.2; }
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+  article { margin: 1rem 0; padding: 1rem; border: 1px solid #aab9b7; border-radius: .5rem; background: white; }
+  h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+  h3 { margin: 0; font-size: 1rem; }
+  .versions { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .version { padding: .75rem; background: #edf3f0; }
+  .version p { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  label.note, textarea { display: block; margin-top: .55rem; }
+  textarea { width: 100%; }
+  button, textarea, select { font: inherit; }
+  :focus-visible { outline: 3px solid #09625e; outline-offset: 3px; }
+</style>
+<main>
+  <h1>Reading room notices</h1>
+  <p>Compare two versions of an invented notice. Download your notes before closing the page.</p>
+  <div class="controls">
+    <label>Focus <select id="focus"><option value="">All sections</option></select></label>
+    <label><input id="revision" type="checkbox" checked> Show revision</label>
+    <button id="export" type="button">Download notes</button>
+  </div>
+  <div id="passages"></div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const dataset = {
+    id: "demo-notice",
+    revision: "1",
+    units: [
+      { id: "hours", label: "Opening hours", original: "The reading room closes at six.", revised: "The reading room closes at seven on Thursdays." },
+      { id: "access", label: "Access", original: "Use the main entrance.", revised: null }
+    ]
+  };
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  const focus = document.querySelector("#focus");
+  const revision = document.querySelector("#revision");
+  const passages = document.querySelector("#passages");
+  const rows = dataset.units.map(unit => {
+    const option = element("option", unit.label);
+    option.value = unit.id;
+    focus.append(option);
+
+    const article = element("article");
+    const versions = element("div");
+    versions.className = "versions";
+    function version(title, value) {
+      const section = element("section");
+      section.className = "version";
+      section.append(element("h3", title), element("p", value ?? "No corresponding passage"));
+      versions.append(section);
+      return section;
+    }
+    version("Original", unit.original);
+    const revised = version("Revision", unit.revised);
+    const note = element("textarea");
+    note.rows = 2;
+    const label = element("label", "Note on " + unit.label.toLowerCase());
+    label.className = "note";
+    label.append(note);
+    article.append(element("h2", unit.label), versions, label);
+    passages.append(article);
+    return { id: unit.id, article, revised, note };
+  });
+
+  function updateView() {
+    for (const row of rows) {
+      row.article.hidden = Boolean(focus.value && row.id !== focus.value);
+      row.revised.hidden = !revision.checked;
+    }
+  }
+  focus.addEventListener("change", updateView);
+  revision.addEventListener("change", updateView);
+
+  document.querySelector("#export").addEventListener("click", () => {
+    const feedback = Object.fromEntries(rows
+      .filter(row => row.note.value.trim())
+      .map(row => [row.id, { note: row.note.value }]));
+    const payload = { schema: "synoptic-notes/1", dataset_id: dataset.id, dataset_revision: dataset.revision, feedback };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const link = element("a");
+    link.href = url;
+    link.download = "synoptic-notes.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.querySelector("#status").textContent = "Download requested.";
+  });
+</script>
+</html>

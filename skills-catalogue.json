@@ -1024,6 +1024,21 @@
    "extraLinks": []
   },
   {
+   "name": "synoptic-text",
+   "id": "skill-synoptic-text",
+   "category": "research",
+   "summary": "Put related answers, versions, translations, definitions or audio together in one reading and comparison view.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/research/synoptic-text",
+   "external": false,
+   "repo": null,
+   "extraLinks": []
+  },
+  {
    "name": "talkweaver",
    "id": "skill-talkweaver",
    "category": "teaching",

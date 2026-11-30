@@ -89,6 +89,7 @@ Research workflows: papers, sources, translation, corpus linguistics and model b
 - [research-snack](research/research-snack/): Check a public claim against primary data with an AI agent and publish a reproducible Research Snack with sources, charts and measured research usage.
 - [research-translation](research/research-translation/): Runs auditable translation and back-translation of participant-facing research documents such as consent forms.
 - [sketchengine-skill](https://github.com/techczech/sketchengine-skill): Connects an agent to Sketch Engine to run word sketches, word lists and keyword analyses on its corpora. (separate repository)
+- [synoptic-text](research/synoptic-text/): Put related answers, versions, translations, definitions or audio together in one reading and comparison view.
 - [zotero-wrangler](research/zotero-wrangler/): Manages Zotero imports, linked notes, evidence-backed tags and scoped native full-text discovery.
 
 ### [teaching](teaching/)

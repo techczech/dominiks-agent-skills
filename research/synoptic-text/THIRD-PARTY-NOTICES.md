@@ -1,0 +1,3 @@
+# Third-party acknowledgements
+
+John H. Boyer's [Plato Reader](https://plato.johnhboyer.com/) (live site consulted 30 November 2026) and [Aristotle Reader at revision 19ac26c](https://github.com/johnhboyer-sys/aristotle-reader/tree/19ac26c00348b4dd38f295add7d30cd3cb80fb99) (MIT repository) provide examples of passage-based parallel reading and word lookups at the point of reading. Those examples inform the alignment and inline annotation guidance in [view patterns](references/view-patterns.md). This skill contains original instructions and template code. The examples are cited for their interaction patterns. Upstream code, text, datasets and assets are excluded.

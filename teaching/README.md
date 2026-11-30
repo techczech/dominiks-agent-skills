@@ -4,6 +4,7 @@ Presentations and teaching content.
 
 [All skills](../README.md)
 
+- [agent-interview-survey](agent-interview-survey/): Interview someone from a survey file and save their approved answers as an offline HTML attachment.
 - [designing-visuals-for-learning](designing-visuals-for-learning/): Design slides, graphics, diagrams and interactive explanations that manage cognitive load, direct attention and support understanding.
 - [talkweaver](talkweaver/): Lets agents write and revise presentation content for the TalkWeaver app, including converting PowerPoint files and processing recordings.
 - [talkweaver-visuals](talkweaver-visuals/): Builds SVG figures, interactive HTML widgets and a source-linked visual gallery for presentations, with a figure-only mode for video.

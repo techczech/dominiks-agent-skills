@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{document_title}}</title>
+  <style>
+    body {
+      margin: 2rem auto;
+      padding: 0 1rem;
+      max-width: 44rem;
+      color: #20252d;
+      background: #fff;
+      font: 1rem/1.6 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    h1, h2 { line-height: 1.25; }
+    h2 { font-size: 1.15rem; }
+    section { margin-top: 1.5rem; }
+    .answer { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>{{document_title}}</h1>
+      <p><strong>{{survey_title}}</strong></p>
+      <p>{{date}}</p>
+      <p>{{approval_line}}</p>
+    </header>
+    <!-- Repeat this section for each question in survey order. -->
+    <section>
+      <h2>{{question_label}}</h2>
+      <p class="answer">{{answer}}</p>
+    </section>
+  </main>
+</body>
+</html>

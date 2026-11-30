@@ -308,6 +308,21 @@
    "extraLinks": []
   },
   {
+   "name": "agent-interview-survey",
+   "id": "skill-agent-interview-survey",
+   "category": "teaching",
+   "summary": "Interview someone from a survey file and save their approved answers as an offline HTML attachment.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/teaching/agent-interview-survey",
+   "external": false,
+   "repo": null,
+   "extraLinks": []
+  },
+  {
    "name": "agent-roles-review",
    "id": "skill-agent-roles-review",
    "category": "estate",

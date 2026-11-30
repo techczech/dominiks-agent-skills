@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check reading room annotations</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 48rem; padding: 1.25rem; font: 1rem/1.5 system-ui, sans-serif; color: #24213a; background: #faf9fc; }
+  h1 { line-height: 1.2; }
+  article { margin: 1rem 0; padding: 1rem; border: 1px solid #bcb4cb; border-radius: .5rem; background: white; }
+  h2 { margin: 0; font-size: 1.1rem; }
+  .source { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { padding: .1em .15em; background: #fce7a5; color: #271b02; }
+  textarea, label { display: block; margin-top: .55rem; }
+  textarea { width: 100%; }
+  button, textarea, select { font: inherit; }
+  :focus-visible { outline: 3px solid #60419b; outline-offset: 3px; }
+</style>
+<main>
+  <h1>Check annotations</h1>
+  <p>Review two invented interview turns. Download your feedback before closing the page, then return the JSON to the agent.</p>
+  <div id="items"></div>
+  <button id="export" type="button">Download feedback</button>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const dataset = {
+    id: "demo-interview",
+    revision: "1",
+    units: [
+      {
+        id: "t03", text: "It was still hard to find a quiet seat.",
+        context: "Previous turn: The signs were clear. Next turn: The back table was quieter.",
+        proposal: { code: "barrier", start: 13, end: 38, quote: "hard to find a quiet seat" }
+      },
+      {
+        id: "t04", text: "The back table was quieter.",
+        context: "Previous turn: It was still hard to find a quiet seat.",
+        proposal: null
+      }
+    ]
+  };
+  const decisions = [
+    ["", "Undecided"], ["accept", "Accept"], ["recheck", "Request a recheck"]
+  ];
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  const items = document.querySelector("#items");
+  const rows = dataset.units.map(unit => {
+    const article = element("article");
+    const source = element("p");
+    source.className = "source";
+    const proposal = unit.proposal;
+    let summary = "Proposed code: none";
+    if (proposal) {
+      const { code, start, end, quote } = proposal;
+      summary = "Proposed code: " + code;
+      if (unit.text.slice(start, end) === quote) {
+        source.append(unit.text.slice(0, start), element("mark", quote), unit.text.slice(end));
+      } else {
+        source.textContent = unit.text;
+        summary += " (span needs checking)";
+      }
+    } else {
+      source.textContent = unit.text;
+    }
+
+    const decision = element("select");
+    for (const [value, title] of decisions) {
+      const option = element("option", title);
+      option.value = value;
+      decision.append(option);
+    }
+    const decisionLabel = element("label", "Decision for " + unit.id + " ");
+    decisionLabel.append(decision);
+    const note = element("textarea");
+    note.rows = 2;
+    const noteLabel = element("label", "Comment on " + unit.id);
+    noteLabel.append(note);
+    article.append(element("h2", "Turn " + unit.id), element("p", unit.context), source,
+      element("p", summary), decisionLabel, noteLabel);
+    items.append(article);
+    return { id: unit.id, decision, note };
+  });
+
+  document.querySelector("#export").addEventListener("click", () => {
+    const feedback = Object.fromEntries(rows
+      .filter(row => row.decision.value || row.note.value.trim())
+      .map(row => [row.id, { decision: row.decision.value || null, comment: row.note.value }]));
+    const payload = { schema: "annotation-feedback/1", dataset_id: dataset.id, dataset_revision: dataset.revision, feedback };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const link = element("a");
+    link.href = url;
+    link.download = "annotation-feedback.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.querySelector("#status").textContent = "Download requested.";
+  });
+</script>
+</html>

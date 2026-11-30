@@ -426,6 +426,21 @@
    "extraLinks": []
   },
   {
+   "name": "annotate-text",
+   "id": "skill-annotate-text",
+   "category": "research",
+   "summary": "Chunk and code text with agents, compare independent annotations, and return human feedback through an offline checker.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/research/annotate-text",
+   "external": false,
+   "repo": null,
+   "extraLinks": []
+  },
+  {
    "name": "anonymise",
    "id": "skill-anonymise",
    "category": "writing",

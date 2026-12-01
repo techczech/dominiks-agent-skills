@@ -83,12 +83,15 @@ export async function shoot({ url, width = 1920, height = 1080, wait = 400, shot
       if (sh.out) writeFileSync(sh.out, Buffer.from(data, 'base64'))
       outs.push(sh.out)
     }
-    try { await send('Browser.close') } catch {}
+    // Browser.close sometimes never answers (the browser goes before the reply); a bare await then leaves the caller's promise unsettled
+    // and node exits mid-run ("unsettled top-level await", storyboard.mjs, 27 Nov 2026). Give it 1.5 s, then kill.
+    try { let tc; await Promise.race([send('Browser.close'), new Promise(r => { tc = setTimeout(r, 1500) })]); clearTimeout(tc) } catch {}
     ws.close()
     return outs
   } finally {
     child.kill('SIGKILL')
-    rmSync(dir, { recursive: true, force: true })
+    // the killed browser can still be writing its profile: retry the removal (ENOTEMPTY seen 27 Nov 2026)
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 }
 

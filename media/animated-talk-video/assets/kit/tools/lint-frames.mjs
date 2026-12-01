@@ -19,8 +19,8 @@ if (!target) { console.error('usage: node lint-frames.mjs <project-or-frames-dir
 
 // ---------------------------------------------------------------- rule table
 const RULES = {
-  'text-floor': ['D1', 'N22 N35', 'text below the 34 px floor (26 px only for role axis / source)'],
-  'label-size': ['D1', 'N35', 'box label below 40 px'],
+  'text-floor': ['D1', 'N22 N35', 'text below its floor: 34 px for any text, 26 px for role axis / source, 44 px for text in boxes, panels, pills and cards'],
+  'label-size': ['D1', 'N35', 'label in a box below 44 px'],
   'text-padding': ['D2', 'N22', 'text closer than 28 px to the border of the box that holds it'],
   'overlap': ['D3', '', 'an element runs into another element\'s text'],
   'edge-crosses-text': ['D3', '', 'a box, window or highlight edge cuts through another element\'s text'],
@@ -153,17 +153,26 @@ function lintFrame(frame, file) {
       if (t.size < min && !floorSeen.has(it.id)) { floorSeen.add(it.id); once('error', it.id, 'text-floor', `"${t.text.slice(0, 40)}" is ${t.size} px; the floor is ${min} px${min === 34 ? ' (26 px only with role "axis" or "source")' : ''}`) }
     }
   }
-  // composites whose geometry reports no text boxes (relation drawings and the like): measure the kit's own SVG
-  if (frameToSvg) for (const it of items.filter(i => !i.g.textBoxes.length && ['tagged', 'relate', 'transform', 'cycle', 'agent', 'chat', 'stats'].includes(i.e.type))) {
+  // D1 panel floor: text in boxes, panels, pills and cards is 44 px or more (UnityBC, 23 Nov 2026; the five Advent videos of 27 Nov 2026 passed at 34-38 px and read as ~7 px on a phone).
+  // The kit draws these composites itself, so their text is measured in the kit's own SVG, one element at a time.
+  // Types not listed in PANEL are held to 34 px only where their geometry reports no text boxes (relation drawings and the like).
+  const PANEL = new Set(['box', 'tagged', 'relate', 'transform', 'cycle', 'tokens', 'stats', 'stat', 'chip', 'tag', 'badge', 'logoCard', 'logoRow'])
+  if (frameToSvg) for (const it of items.filter(i => PANEL.has(i.e.type) || (!i.g.textBoxes.length && ['agent', 'chat'].includes(i.e.type)))) {
     if (floorSeen.has(it.id)) continue
+    const min = PANEL.has(it.e.type) ? 44 : 34
     try {
       const svg = frameToSvg({ ...frame, elements: [it.e], builds: [] }, { look, iconSets, warn: () => {} }).svg
-      const re = /font-size="([\d.]+)"[^>]*>([^<]*)</g
+      const re = /<text\b[^>]*?font-size="([\d.]+)"[^>]*>([\s\S]*?)<\/text>/g
       let m
+      const low = [], seen = new Set()
+      const json = JSON.stringify(it.e), keys = json.match(/"(?:svgl|logo|simple-icons|si):([^"]+)"/g)?.map(x => x.replace(/^"[^:]*:|"$/g, '')) ?? []
+      // a logo missing from the icon sets is drawn as its bare key or the item's name (kit-warning); not a label
+      const fallbackName = new Set(keys.concat(keys.length ? [...json.matchAll(/"name":"([^"]+)"/g)].map(x => x[1]) : []).map(x => x.toLowerCase()))
       while ((m = re.exec(svg))) {
-        const size = parseFloat(m[1]), txt = m[2].trim()
-        if (txt && size < 34) { floorSeen.add(it.id); once('error', it.id, 'text-floor', `"${txt.slice(0, 40)}" is ${size} px inside ${it.e.type}; the floor is 34 px`); break }
+        const size = parseFloat(m[1]), txt = m[2].replace(/<[^>]+>/g, '').trim()
+        if (txt && size < min && !fallbackName.has(txt.toLowerCase()) && !seen.has(txt)) { seen.add(txt); low.push({ size, txt }) }
       }
+      if (low.length) { floorSeen.add(it.id); low.sort((x, y) => x.size - y.size); once('error', it.id, 'text-floor', `${low.slice(0, 4).map(x => `"${x.txt.slice(0, 40)}" is ${num(x.size)} px`).join(', ')}${low.length > 4 ? ` (+${low.length - 4} more)` : ''} inside ${it.e.type}; text in boxes, panels, pills and cards is ${min} px or more (enlarge it, shorten the text or widen the container)`) }
     } catch { /* render errors are reported above */ }
   }
   // text with a box around it: own container (message, box) or a rect element that holds its centre
@@ -186,8 +195,8 @@ function lintFrame(frame, file) {
       const pad = Math.min(tr[0] - x, x + w - (tr[0] + tr[2]), tr[1] - y, y + hh - (tr[1] + tr[3]))
       pads.push(pad)
       if (pad < 27.5 && !(it.e.type === 'message' && !it.g.single && pad > 24)) { padPairs.add(`${it.id}|${h.id}`); once('error', it.id, 'text-padding', `"${t.text.slice(0, 40)}" is ${num(pad)} px from the border of ${h.own ? 'its box' : `"${h.id}"`}; keep 28 px or more and centre a single label`) }
-      if (it.e.type === 'message') { if (it.g.single && !it.e.agent) once('warn', it.id, 'label-size', `message holding one label "${t.text.slice(0, 40)}" at ${t.size} px; a labelled box is \`box\` (centred both ways, 40-56 px, 28 px clear); \`message\` is for chat text`) }
-      else if ((t.size < 40 && ['text', 'lines'].includes(it.e.type)) || (t.label && t.size < 40)) once('warn', it.id, 'label-size', `label "${t.text.slice(0, 40)}" is ${t.size} px in a box; labels in boxes are 40 px or more`)
+      if (it.e.type === 'message') { if (it.g.single && !it.e.agent) once('warn', it.id, 'label-size', `message holding one label "${t.text.slice(0, 40)}" at ${t.size} px; a labelled box is \`box\` (centred both ways, 44-56 px, 28 px clear); \`message\` is for chat text`) }
+      else if (((t.size < 44 && ['text', 'lines'].includes(it.e.type)) || (t.label && t.size < 44)) && !floorSeen.has(it.id)) { floorSeen.add(it.id); once('error', it.id, 'text-floor', `label "${t.text.slice(0, 40)}" is ${num(t.size)} px in a box; labels in boxes, panels and pills are 44 px or more`) }
     }
   }
   // older kits drew the agent window's tab above the window (x+22..x+218, y-48..y+8); a label there was covered. The current kit draws the tab in the bar.

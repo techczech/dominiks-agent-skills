@@ -13,7 +13,8 @@ export const MONO_DEFAULT = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, C
 export const FACES = {
   Fraunces: { generic: SERIF, files: [[400, 'fraunces-latin-400-normal.woff2'], [600, 'fraunces-latin-600-normal.woff2']] },
   'Alegreya Sans': { generic: SANS, files: [[400, 'alegreya-sans-latin-400-normal.woff2'], [500, 'alegreya-sans-latin-500-normal.woff2'], [700, 'alegreya-sans-latin-700-normal.woff2']] },
-  Geist: { generic: SANS, files: [['100 900', 'geist-latin-wght-normal.woff2']] },
+  // Geist: latin plus latin-ext (Czech, Polish and other Central European letters; Google Fonts v5 subset, added 27 Nov 2026 for č ř ů ě š ž)
+  Geist: { generic: SANS, files: [['100 900', 'geist-latin-wght-normal.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'], ['100 900', 'geist-latin-ext-wght-normal.woff2', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF']] },
   Inter: { generic: SANS, files: [[400, 'inter-latin-400-normal.woff2'], [600, 'inter-latin-600-normal.woff2'], [700, 'inter-latin-700-normal.woff2']] }
 }
 // preset -> families, display weight, display tracking (em)
@@ -43,7 +44,7 @@ export function resolveFonts(look = {}) {
 // @font-face rules for the bundled families in use (+ the project's own `fontFaces` and the older `fonts: [...]` array)
 export function fontFaceCss(look = {}, base = FONT_DIR) {
   const R = resolveFonts(look), out = []
-  for (const fam of R.families) for (const [w, file] of FACES[fam]?.files ?? []) out.push(`@font-face { font-family: ${q(fam)}; font-weight: ${w}; font-style: normal; font-display: block; src: url("${base}${file}") format("woff2"); }`)
+  for (const fam of R.families) for (const [w, file, range] of FACES[fam]?.files ?? []) out.push(`@font-face { font-family: ${q(fam)}; font-weight: ${w}; font-style: normal; font-display: block; src: url("${base}${file}") format("woff2");${range ? ` unicode-range: ${range};` : ''} }`)
   const own = [...(Array.isArray(look.fonts) ? look.fonts : []), ...(look.fontFaces ?? [])]
   for (const x of own) out.push(`@font-face { font-family: "${x.family}"; font-weight: ${x.weight}; src: url("${x.src}") format("${/\.woff2$/.test(x.src) ? 'woff2' : 'truetype'}"); }`)
   return out.join('\n')

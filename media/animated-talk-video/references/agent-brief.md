@@ -22,7 +22,7 @@ Route C layout if an exporter is ever built: `audio/voice.m4a`, `session.json` (
 ### Route A: outline only (step 8 commands)
 
 1. Outline per `inputs.md`: one `###` per slide, layout tag, short bullets, narration as `>` lines. Frame JSON for illustrated scenes (`inputs.md`).
-2. `node tools/plan-from-timings.mjs --outline outline.md --out plan.json` (estimates). Build and snapshot a draft only after the storyboard is approved (rules.md, N44).
+2. `node tools/plan-from-timings.mjs --outline outline.md --out plan.json` (estimates). Then voice, build, render and send the draft for his review; no storyboard unless he asks (rules.md, N44).
 3. After voice (`voice.md`): `node tools/join-clips.mjs audio/clips audio/voice.m4a` (writes `durations.json`), word times, then re-plan with `--durations durations.json --words words.json --audio audio/voice.m4a`.
 4. No audio is a valid result (silent video, D16): keep the estimated plan, say timings are estimates, give the script as `transcript.md`.
 

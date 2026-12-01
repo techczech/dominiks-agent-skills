@@ -1,0 +1,57 @@
+{
+ "id": "series-open",
+ "kind": "title",
+ "scene": "Series opening",
+ "key": false,
+ "narration": "",
+ "motion": "Masthead and rules in place; the day numeral, then the term, rise in. No voice for about 1.5 s.",
+ "elements": [
+  {
+   "type": "seriesOpen",
+   "series": "AI vocabulary",
+   "day": 1,
+   "of": 24,
+   "term": "Token",
+   "id": "open-mast",
+   "parts": [
+    "mast"
+   ]
+  }
+ ],
+ "builds": [
+  {
+   "at": 0.2,
+   "motion": "fade",
+   "elements": [
+    {
+     "type": "seriesOpen",
+     "series": "AI vocabulary",
+     "day": 1,
+     "of": 24,
+     "term": "Token",
+     "id": "open-num",
+     "parts": [
+      "num"
+     ]
+    }
+   ]
+  },
+  {
+   "at": 0.7,
+   "elements": [
+    {
+     "type": "seriesOpen",
+     "series": "AI vocabulary",
+     "day": 1,
+     "of": 24,
+     "term": "Token",
+     "id": "open-term",
+     "parts": [
+      "term"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": "Sample of the seriesOpen element (AI vocabulary Advent, Day 1)."
+}

@@ -30,7 +30,7 @@ Write the outline in Markdown: `#` for the video title, `##` for a section, `###
 Then ask something like: "Use the animated-talk-video skill to make a video from outline.md. The audience is beginners." The agent will:
 
 1. Ask about the audience if you have not said. If it is unknown, it uses `standard` motion and says so.
-2. Draft a plan with estimated timings and a storyboard page, which you approve before any audio or render.
+2. Draft a plan with estimated timings and build the video; you give feedback on the rendered draft in a review tool. A storyboard page only if you ask for one.
 3. Optionally generate synthetic narration, one clip per slide, and re-plan from the real clip lengths.
 4. Check the build, look at a still of every scene, fix problems and render.
 

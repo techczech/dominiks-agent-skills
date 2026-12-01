@@ -191,6 +191,8 @@ export function pickTransition(prev, cur, i) {
   if (x?.shader) return { name: DEFAULT_TRANSITION, d: TRANSITIONS[DEFAULT_TRANSITION].defaults.dur, legacyShader: x.shader }
   if (cur.slide.inserted) return { name: 'crossfade-cut', d: 0.5, opts: { dur: 0.5 } }   // inserted interlude: plain crossfade in
   if (cur.slide.continues) return { name: 'crossfade-cut', d: 0.08, opts: { dur: 0.08 } }  // same idea carried over
+  // rules 6.1: no push when either scene is calm; a 0.5 s crossfade instead (added 27 Nov 2026)
+  if (cur.motion === 'calm' || prev?.motion === 'calm') return { name: 'crossfade-cut', d: 0.5, opts: { dur: 0.5 } }
   return { name: DEFAULT_TRANSITION, d: TRANSITIONS[DEFAULT_TRANSITION].defaults.dur }
 }
 
@@ -217,6 +219,16 @@ export function cleanCaptions(words, { fixes = [], maxWords = 8, maxDur = 3.4, m
     if (/[.?!]$/.test(w.w) && cur.length >= 3) flush()
   })
   flush()
+  // a line under 0.8 s (a tail cut off by the length or time limit) joins its neighbour, the previous line when they are in one sentence,
+  // else the next: on screen for less than a reading moment it flashes past (AI vocabulary days 1 and 5, 27 Nov 2026)
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i], dur = ln[ln.length - 1].e - ln[0].s
+    if (dur >= 0.8 || lines.length < 2) continue
+    const prev = lines[i - 1], next = lines[i + 1]
+    if (prev && !/[.?!]$/.test(prev[prev.length - 1].w) && prev.length + ln.length <= maxWords + 3) { prev.push(...ln); lines.splice(i--, 1) }
+    else if (next && !/[.?!]$/.test(ln[ln.length - 1].w) && next.length + ln.length <= maxWords + 3) { next.unshift(...ln); lines.splice(i--, 1) }
+    else if (prev && prev.length + ln.length <= maxWords + 3) { prev.push(...ln); lines.splice(i--, 1) }
+  }
   return lines.map((ln, i) => {
     let text = ln.map(x => x.w).join(' ')
     for (const [a, b] of fixes) text = text.replace(a, b)

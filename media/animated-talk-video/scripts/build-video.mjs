@@ -25,7 +25,8 @@ const look = existsSync(path.join(proj, 'look.json')) ? read('look.json') : {}
 delete look._note
 
 const scenes = plan.scenes.map(sc => ({
-  slide: sc.fullWidth != null ? { ...sc.slide, fullWidth: sc.fullWidth } : sc.slide, start: sc.start,   // D19: a scene's fullWidth reaches every template call, not only render end: sc.end, builds: (sc.units ?? []).map(u => u.t),
+  // D19: a scene's fullWidth reaches every template call, not only render. (Fixed 27 Nov 2026: this comment used to sit mid-line and swallowed `end` and `builds`.)
+  slide: sc.fullWidth != null ? { ...sc.slide, fullWidth: sc.fullWidth } : sc.slide, start: sc.start, end: sc.end, builds: (sc.units ?? []).map(u => u.t),
   ...(sc.highlights?.length ? { highlights: sc.highlights } : {}),
   ...(sc.readFloor != null ? { readFloor: sc.readFloor } : {}), ...(sc.motion ? { motion: sc.motion } : {}), ...(sc.transition ? { transition: sc.transition } : {})
 }))
@@ -51,7 +52,7 @@ await prepareScenes(scenes, { projDir: proj, warn: m => console.error('note ' + 
 
 const { html, warnings, moves } = compose({
   projDir: proj, iconSets,
-  look, duration, audio: plan.audio ? { src: plan.audio } : null, scenes, captions,
+  look, duration, audio: plan.audio ? { src: plan.audio } : null, scenes, captions: process.env.NO_BURN ? [] : captions,   // NO_BURN=1: clean render for YouTube subtitle tracks
   profile: plan.profile ?? look.profile, titleMode: opt['title-mode'] ?? plan.titleMode ?? 'none', afterIntro: opt['after-intro'] ?? plan.afterIntro
 })
 const settleOf = Object.fromEntries(moves.map(m => [m.id, m.settle]))

@@ -12,6 +12,7 @@ export let GREEN = '#0a7a5c', GT = '#e4f3ee', RED = '#b42318'
 export let SOFT = '#f1f0ea', DARK = '#2a3036', TINT2 = '#cfe9e1'
 export let ORANGE = '#d9730d'   // the second accent: highlights (`focus`), quote source lines, pointers in the accent
 export const SW = 3.5
+export let SERIES = {}   // look.json `series`: name, of, dayLabel, card, cardInk, cardMuted, cardAccent, chips [[fill, stroke], ...] (series cards and token chips)
 // Faces (D18): FONT = the text face; DISPLAY = the display face (big type), DW its weight. setPalette(look) sets all three from the look tokens.
 export let FONT = resolveFonts().text, DISPLAY = resolveFonts().display, DW = resolveFonts().dw
 export const FLOOR = 940
@@ -19,6 +20,7 @@ export function setPalette(look = {}) {
   INK = look.ink ?? '#101418'; PAPER = look.paper ?? '#fdfdfb'; MUTED = look.muted ?? '#5c6570'
   GREEN = look.accents?.green ?? '#0a7a5c'; GT = look.tints?.green ?? '#e4f3ee'; RED = look.accents?.red ?? '#b42318'
   ORANGE = look.accents?.orange ?? '#d9730d'
+  SERIES = look.series ?? {}; G.setSeriesDefaults(SERIES)
   const F = resolveFonts(look); FONT = F.text; DISPLAY = F.display; DW = F.dw
 }
 
@@ -106,6 +108,7 @@ export function window_(x, y, w, h, title = '', bar = 56, rx = 18, dots = true, 
   if (title) s += text(x + w / 2, y + bar / 2 + titleSize * 0.35, title, titleSize, 500, MUTED, 'middle')
   return s
 }
+export const chipW = (label, size, ic = false) => Math.round(String(label).length * size * 0.56 + 44 + (ic ? size + 14 : 0))
 export const chip = (x, y, label, size = 26, o = {}) => {
   const { w: W, h: H, fill = PAPER, stroke = INK, ic = null, weight = 400, tcolor = INK } = o
   const h = H ?? Math.round(size * 1.9)
@@ -123,7 +126,7 @@ export function key(ls, x = 80, y = 124, size = 58) {
   ls = typeof ls === 'string' ? [ls] : ls
   return g('key-phrase', [rect(x, y - size - 4, 84, 8, 4, GREEN, null), ...ls.map((l, i) => text(x, y + i * Math.round(size * 1.15), l, size, 700))])
 }
-export const tagIllustrative = (x = 1500, y = 40) => g('tag-illustrative', chip(x, y, 'Illustrative example', 26, { fill: GT, stroke: GREEN }))
+export const tagIllustrative = (x = 1880 - chipW('Illustrative example', 44), y = 40) => g('tag-illustrative', chip(x, y, 'Illustrative example', 44, { fill: GT, stroke: GREEN }))
 export const floor = (y = FLOOR, x1 = 0, x2 = 1920) => {
   const t = []
   for (let x = x1 + 60; x < x2; x += 210) t.push(line(x, y + 14, x + 40, y + 14, HAIR, 3))
@@ -334,7 +337,7 @@ export function ladder(id, x, ytop, ybot, w, rungs, rail = 16) {
   for (const ry of rungs) s += rect(x + rail - 2, ry - 8, w - 2 * rail + 4, 16, 5, PAPER)
   return g(id, s)
 }
-export const numBadge = (cx, cy, n, r = 24, fill = GREEN, fg = PAPER) => circle(cx, cy, r, fill, null) + text(cx, cy + 10, String(n), 30, 700, fg, 'middle')
+export const numBadge = (cx, cy, n, r = 24, fill = GREEN, fg = PAPER, fs = 30) => circle(cx, cy, r, fill, null) + text(cx, cy + fs / 3, String(n), fs, 700, fg, 'middle')
 // Ladder with labelled rungs. labels bottom to top; `at` = how many rungs are reached (the one at `at` is lit green, those below ink, above grey).
 export function laddered(id, x, ytop, ybot, w, labels, at = 1) {
   const n = labels.length, step = (ybot - 40 - (ytop + 60)) / Math.max(1, n - 1)
@@ -416,10 +419,10 @@ export function chartFrame(id, x, y, w, h, o = {}) {
 export function logoCard(id, cx, y, item, o = {}) {
   const { size = 150, labels = true } = o
   const name = item.name ?? String(item.logo).replace(/^[a-z-]+:/i, '')
-  const w = size * 1.9, h = size * 1.5 + (labels ? 64 : 0)
+  const w = Math.max(size * 1.9, labels ? twEst(name, 44) * 1.06 + 56 : 0), h = size * 1.5 + (labels ? 76 : 0)
   let s = rect(cx - w / 2, y, w, h, 28, PAPER, INK, 3)
   s += logo(item.logo, cx - size / 2, y + size * 0.25, size, name)
-  if (labels) s += text(cx, y + size * 1.5 + 36, name, 32, 500, INK, 'middle')
+  if (labels) s += text(cx, y + size * 1.5 + 44, name, 44, 500, INK, 'middle')
   return g(id, s)
 }
 // Logo row: several cards side by side. items: [{logo:"svgl:openai", name:"OpenAI"}]
@@ -438,7 +441,7 @@ export function logoRow(id, x, y, items, o = {}) {
 // text width estimate for Inter: emOf / twEst live in _geom.mjs
 // fitTo(): the largest size up to `size` at which the text fits maxW; never below `min` (26 px, the readable floor). When even `min`
 // does not fit, it warns with the frame and element id so the text is shortened or given room (labels are not wrapped).
-function fitTo(s, size, maxW, min = 34) {   // min: the D1 floor; text that cannot fit at 34 px must be shortened (the lint reports it)
+function fitTo(s, size, maxW, min = 44) {   // min: the D1 panel floor (44 px); text that cannot fit at 44 px must be shortened or wrapped (the lint reports it)
   const em = Math.max(0.5, emOf(s)), fit = Math.floor(maxW / em)
   if (s && fit < min) ctxState.warn(`${ctxState.el ?? 'element'}: "${String(s).slice(0, 48)}" needs ${Math.round(em * min)} px at ${min} px but has ${Math.round(maxW)} px; shorten it or give it room`)
   return Math.max(min, Math.min(size, fit))
@@ -492,8 +495,8 @@ const cross = (cx, cy, r) => line(cx - r, cy - r, cx + r, cy + r, RED, 9) + line
 export function thing(id, o, x, y, w, h, st) {
   const { accent, tint, hair } = st
   const look = o.look ?? 'card', cx = x + w / 2
-  const lab = o.label && look !== 'card' ? fitTo(o.label, o.labelSize ?? 34, w) : 0
-  const cap = o.caption && look !== 'card' ? fitTo(o.caption, 34, w) : 0
+  const lab = o.label && look !== 'card' ? fitTo(o.label, o.labelSize ?? 44, w) : 0
+  const cap = o.caption && look !== 'card' ? fitTo(o.caption, 44, w) : 0
   const room = h - (lab ? lab + 24 : 0) - (cap ? cap + 12 : 0)
   // size first, then centre the object and its label together in the box
   let dw = w, dh = room
@@ -502,7 +505,7 @@ export function thing(id, o, x, y, w, h, st) {
   else if (look === 'stack' || look === 'receipts') { const ph = Math.min(room - (n - 1) * 14, 300); dh = ph + (n - 1) * 14; dw = Math.min(w * 0.6, ph * 0.78) + (n - 1) * (look === 'stack' ? 16 : 26) }
   else if (look === 'page') { dh = Math.min(room, 360); dw = Math.min(w * 0.7, dh * 0.78) }
   else if (look === 'message') { dw = Math.min(w, 460); dh = Math.min(room - 26, 150) + 26 }
-  else if (look === 'summary' || look === 'list' || look === 'app') { dw = Math.min(w, 520); dh = Math.min(room, look === 'list' ? 60 + (o.rows ?? ['', '', '']).length * 64 : 300) }
+  else if (look === 'summary' || look === 'list' || look === 'app') { dw = Math.min(w, 520); dh = Math.min(room, look === 'list' ? 60 + (o.rows ?? ['', '', '']).length * 84 : 300) }
   else if (look === 'mark') { dw = dh = Math.min(room, w, o.size ?? 220) }
   const x0 = cx - dw / 2, y0 = y + (h - (dh + (lab ? lab + 24 : 0) + (cap ? cap + 12 : 0))) / 2
   let s = ''
@@ -515,22 +518,22 @@ export function thing(id, o, x, y, w, h, st) {
     }
   } else if (look === 'stack' || look === 'receipts') {
     const ph = dh - (n - 1) * 14, pw = Math.min(w * 0.6, ph * 0.78), step = look === 'stack' ? 16 : 26
-    for (let i = n - 1; i >= 0; i--) s += look === 'stack' ? page(`${id}-p${i}`, x0 + i * step, y0 + (n - 1 - i) * 14, pw, ph, { rows: 6, title: i === 0 ? o.title ?? null : null, tsize: 34 }) : receipt(x0 + i * step, y0 + (n - 1 - i) * 14, pw * 0.7, ph, (i - 1) * 6)
+    for (let i = n - 1; i >= 0; i--) s += look === 'stack' ? page(`${id}-p${i}`, x0 + i * step, y0 + (n - 1 - i) * 14, pw, ph, { rows: 6, title: i === 0 ? o.title ?? null : null, tsize: 44 }) : receipt(x0 + i * step, y0 + (n - 1 - i) * 14, pw * 0.7, ph, (i - 1) * 6)
   } else if (look === 'page') {
-    s += page(`${id}-pg`, x0, y0, dw, dh, { rows: o.rows ?? 8, title: o.title ?? null, tsize: 34 })
+    s += page(`${id}-pg`, x0, y0, dw, dh, { rows: o.rows ?? 8, title: o.title ?? null, tsize: 44 })
   } else if (look === 'message') {
     const mh = dh - 26
     s += rect(x0, y0, dw, mh, 30, PAPER, INK, 3) + path(`M${num(x0 + dw - 70)} ${num(y0 + mh - 1)} L${num(x0 + dw - 40)} ${num(y0 + mh + 26)} L${num(x0 + dw - 46)} ${num(y0 + mh - 1)}`, PAPER, INK, 3) + line(x0 + dw - 68, y0 + mh - 1, x0 + dw - 48, y0 + mh - 1, PAPER, 5)
-    if (o.text) s += text(x0 + 30, y0 + mh / 2 + 11, o.text, fitTo(o.text, 36, dw - 60), 400, INK)
+    if (o.text) s += text(x0 + 30, y0 + mh / 2 + 11, o.text, fitTo(o.text, 44, dw - 60), 400, INK)
     else for (let i = 0; i < 2; i++) s += line(x0 + 32, y0 + mh / 2 - 16 + i * 32, x0 + 32 + (dw - 80) * (i ? 0.6 : 0.9), y0 + mh / 2 - 16 + i * 32, hair, 12)
   } else if (look === 'summary' || look === 'list' || look === 'app') {
-    if (look === 'app') s += window_(x0, y0, dw, dh, o.title && o.title !== o.label ? o.title : '', 56)   // a title that repeats the label is dropped
+    if (look === 'app') s += window_(x0, y0, dw, dh, o.title && o.title !== o.label ? o.title : '', 72, 18, true, 44)   // a title that repeats the label is dropped
     else s += rect(x0, y0, dw, dh, 24, look === 'summary' ? tint : PAPER, accent, 4)
-    const top = look === 'app' ? y0 + 56 : y0
-    if (look === 'summary' && o.title) s += text(x0 + 36, y0 + 62, o.title, fitTo(o.title, 34, dw - 72), 500, accent)
+    const top = look === 'app' ? y0 + 72 : y0
+    if (look === 'summary' && o.title) s += text(x0 + 36, y0 + 62, o.title, fitTo(o.title, 44, dw - 72), 500, accent)
     if (look === 'list') {
       const rows = o.rows ?? ['', '', ''], rh = (dh - 40) / rows.length
-      rows.forEach((r, i) => { const yy = top + 20 + i * rh + rh / 2; s += numBadge(x0 + 50, yy, i + 1, 20, accent, PAPER).replace(/font-size="30"/, 'font-size="26"'); s += r ? text(x0 + 90, yy + 10, r, fitTo(r, 34, dw - 120), 400, INK) : line(x0 + 90, yy, x0 + 90 + (dw - 140) * [0.9, 0.7, 0.8][i % 3], yy, hair, 12) })
+      rows.forEach((r, i) => { const yy = top + 20 + i * rh + rh / 2; s += numBadge(x0 + 56, yy, i + 1, 30, accent, PAPER).replace(/font-size="30"/, 'font-size="44"').replace(/(<text[^>]*? y=")[\d.]+/, (m0, a) => a + num(yy + 15)); s += r ? text(x0 + 110, yy + 15, r, fitTo(r, 44, dw - 140), 400, INK) : line(x0 + 110, yy, x0 + 110 + (dw - 160) * [0.9, 0.7, 0.8][i % 3], yy, hair, 12) })
     } else {
       const yb = top + (look === 'summary' && o.title ? 100 : 46), k = Math.min(5, Math.max(2, Math.floor((y0 + dh - 30 - yb) / 40) + 1))
       for (let i = 0; i < k; i++) s += rect(x0 + 36, yb + i * 40, (dw - 72) * [0.95, 0.85, 1, 0.7, 0.9][i], 18, 9, look === 'summary' ? accent : hair, null, 0, look === 'summary' ? 'fill-opacity="0.45"' : '')
@@ -540,7 +543,7 @@ export function thing(id, o, x, y, w, h, st) {
     s += mark(o.mark, x0, y0, dw, accent, o)
   } else {
     const cw = Math.min(w, o.w ?? 520), ch = Math.min(h, o.h ?? 300), cx0 = cx - cw / 2, cy0 = y + (h - ch) / 2, m = Math.min(ch * 0.42, 150)
-    const ls = o.label ? fitTo(o.label, o.labelSize ?? 42, cw - 40) : 0, cs = o.caption ? fitTo(o.caption, 34, cw - 40) : 0
+    const ls = o.label ? fitTo(o.label, o.labelSize ?? 44, cw - 40) : 0, cs = o.caption ? fitTo(o.caption, 44, cw - 40) : 0
     const inner = m + (ls ? 22 + ls : 0) + (cs ? 14 + cs : 0), iy = cy0 + (ch - inner) / 2
     s += rect(cx0, cy0, cw, ch, 24, PAPER, accent, 4)
     if (o.mark) s += mark(o.mark, cx - m / 2, iy, m, accent, o)
@@ -562,16 +565,16 @@ export function thing(id, o, x, y, w, h, st) {
 export function transform(id, e) {
   const st = relStyle(e), want = wantPart(e), X = e.x ?? 160, Y = e.y ?? 170, W = e.w ?? 1600, H = e.h ?? 720
   let s = ''
-  const actorH = e.actor ? Math.min(110, H * 0.2) : 0
+  const actorH = e.actor ? Math.min(140, H * 0.2) : 0
   if (e.actor) {
     const m = actorH * 0.86, aw = markW(e.actor.mark, m, e.actor), budget = W * 0.6 - aw - 26
-    const ns = e.actor.name ? fitTo(e.actor.name, Math.min(46, actorH * 0.42), budget) : 0, acs = e.actor.caption ? fitTo(e.actor.caption, 34, budget) : 0
-    if (want('actor')) s += mark(e.actor.mark, X + aw / 2 - m / 2, Y + (actorH - m) / 2, m, st.accent, e.actor) + (e.actor.name ? text(X + aw + 26, Y + actorH / 2 + (e.actor.caption ? -4 : ns * 0.36), e.actor.name, ns, 400, INK) : '')
-    if (e.actor.caption && want('caption')) s += text(X + aw + 26, Y + actorH / 2 + 36, e.actor.caption, acs, 400, MUTED)
+    const ns = e.actor.name ? fitTo(e.actor.name, Math.min(52, actorH * 0.4), budget) : 0, acs = e.actor.caption ? fitTo(e.actor.caption, 44, budget) : 0
+    if (want('actor')) s += mark(e.actor.mark, X + aw / 2 - m / 2, Y + (actorH - m) / 2, m, st.accent, e.actor) + (e.actor.name ? text(X + aw + 26, Y + actorH / 2 + (e.actor.caption ? -10 : ns * 0.36), e.actor.name, ns, 400, INK) : '')
+    if (e.actor.caption && want('caption')) s += text(X + aw + 26, Y + actorH / 2 + 42, e.actor.caption, acs, 400, MUTED)
   }
   const my = Y + actorH + (actorH ? 24 : 0), mh = H - (my - Y)
-  const v = e.verb ?? {}, vs = v.text ? fitTo(v.text, 36, W * 0.26) : 0
-  const r = Math.min(92, mh * 0.2), ncx = X + W / 2, ncy = my + (mh - (vs ? vs + 30 : 0) - (v.note ? 44 : 0)) / 2
+  const v = e.verb ?? {}, vs = v.text ? fitTo(v.text, 44, W * 0.26) : 0
+  const r = Math.min(92, mh * 0.2), ncx = X + W / 2, ncy = my + (mh - (vs ? vs + 30 : 0) - (v.note ? 54 : 0)) / 2
   const side = W * 0.34, inB = [X, my, side, mh], outB = [X + W - side, my, side, mh]
   const inn = e.input ? thing(id + '-in', e.input, ...inB, st) : null, out = e.output ? thing(id + '-out', e.output, ...outB, st) : null
   if (inn && want('input')) s += inn.svg + inn.cap
@@ -587,7 +590,7 @@ export function transform(id, e) {
     s += arrow(ax1, ncy, ncx - r - 18, ncy, INK, 5, 18)
     if (vs) s += text(ncx, ncy + r + 22 + vs * 0.8, v.text, vs, 500, st.accent, 'middle')
   }
-  if (v.note && want('note')) s += text(ncx, ncy + r + 22 + vs + 14 + 24, v.note, fitTo(v.note, 34, W * 0.28), 400, MUTED, 'middle')
+  if (v.note && want('note')) s += text(ncx, ncy + r + 22 + vs + 14 + 30, v.note, fitTo(v.note, 44, W * 0.28), 400, MUTED, 'middle')
   if (want('output')) {
     const ax2 = out ? outB[0] + side / 2 - out.w / 2 - 24 : X + W - side
     s += arrow(ncx + r + 18, ncy, ax2, ncy, st.accent, 6, 18)
@@ -608,7 +611,7 @@ export function relate(id, e) {
   let s = ''
   rows.forEach((row, i) => {
     const ry = y0 + i * (rh + gap), cy = ry + rh / 2, sub = row.subject ?? {}, res = row.result ?? {}
-    const m = Math.min(rh * 0.42, 150), ns = fitTo(sub.name, Math.min(46, rh * 0.14), sw - 40), cs = sub.caption ? fitTo(sub.caption, 34, sw - 30) : 0
+    const m = Math.min(rh * 0.42, 150), ns = fitTo(sub.name, Math.min(52, rh * 0.14), sw - 40), cs = sub.caption ? fitTo(sub.caption, 44, sw - 30) : 0
     const inner = m + (sub.name ? 22 + ns : 0) + (cs ? 12 + cs : 0), iy = ry + (rh - inner) / 2
     if (want(`subject:${i}`)) {
       s += rect(X, ry, sw, rh, 24, st.tint, st.hair, 3) + mark(sub.mark, X + sw / 2 - m / 2, iy, m, st.accent, { ...sub, maxW: sw - 48 })
@@ -619,7 +622,7 @@ export function relate(id, e) {
     if (want(`verb:${i}`)) {
       s += arrow(ax1, cy, ax2, cy, st.accent, 6, 20)
       if (row.verb) {
-        const vs = fitTo(row.verb, 34, ax2 - ax1 - 120), pw = twEst(row.verb, vs) + 64, ph = Math.round(vs * 1.9)
+        const vs = fitTo(row.verb, 44, ax2 - ax1 - 120), pw = twEst(row.verb, vs) + 64, ph = Math.round(vs * 1.9)
         s += rect((ax1 + ax2) / 2 - pw / 2 - 10, cy - ph / 2, pw, ph, ph / 2, st.accent, null) + text((ax1 + ax2) / 2 - 10, cy + vs * 0.35, row.verb, vs, 500, PAPER, 'middle')
       }
     }
@@ -629,7 +632,7 @@ export function relate(id, e) {
       if (want(`result:${i}`)) s += t.svg
       if (res.caption && want(`rcap:${i}`)) s += t.cap
     } else {
-      const rm = Math.min(rh * 0.4, 140), ls = res.label ? fitTo(res.label, Math.min(44, rh * 0.13), rw - 40) : 0, rcs = res.caption ? fitTo(res.caption, 34, rw - 30) : 0
+      const rm = Math.min(rh * 0.4, 140), ls = res.label ? fitTo(res.label, Math.min(52, rh * 0.15), rw - 40) : 0, rcs = res.caption ? fitTo(res.caption, 44, rw - 30) : 0
       const inn = rm + (ls ? 22 + ls : 0) + (rcs ? 12 + rcs : 0), jy = ry + (rh - inn) / 2
       if (want(`result:${i}`)) {
         s += rect(rx, ry, rw, rh, 24, PAPER, st.accent, 4) + (res.mark ? mark(res.mark, rx + rw / 2 - rm / 2, jy, rm, st.accent, res) : spark(rx + rw / 2, jy + rm / 2, rm * 0.36, st.accent))
@@ -652,18 +655,18 @@ export function tagged(id, e) {
   const per = e.perRow ?? (n <= 4 ? n : Math.ceil(n / 2)), R = Math.ceil(n / Math.max(1, per)), gap = e.gap ?? (e.join ? 120 : 56), rowGap = e.rowGap ?? 50
   const slot = (W - gap * (per - 1)) / per
   const cw = Math.min(slot, e.cardW ?? (n === 1 ? 640 : 600))
-  const ts = e.tagSize ?? (n === 1 ? 40 : slot >= 700 ? 36 : 34), th = Math.round(ts * 2.1), stem = 46, tgap = 22
+  const ts = Math.max(44, e.tagSize ?? (n === 1 ? 48 : 44)), th = Math.round(ts * 2.1), stem = 46, tgap = 22
   const anyCap = cards.some(c => c.caption)
   let m = e.markSize ?? Math.max(60, Math.min(170, cw * 0.3))
-  const nsOf = mm => Math.max(34, Math.min(46, mm * 0.3 + 8))
+  const nsOf = mm => Math.max(44, Math.min(52, mm * 0.3 + 8))
   const tagW = (t, f) => (t.text ? twEst(t.text, f) + 48 : 40) + (t.mark ? markW(t.mark, f * 1.2, t) + (t.text ? 14 : 0) : 0) + 4   // + 4: the outline's stroke
-  // the largest size (<= ts, >= 34, the D1 floor) at which a tag fits maxW; null when even 34 px does not fit
-  const fitTag = (t, maxW) => { for (let f = ts; f >= 34; f -= 1) if (tagW(t, f) <= maxW) return f; return null }
+  // the largest size (<= ts, >= 44, the D1 panel floor) at which a tag fits maxW; null when even 44 px does not fit
+  const fitTag = (t, maxW) => { for (let f = ts; f >= 44; f -= 1) if (tagW(t, f) <= maxW) return f; return null }
   // tags, each kept inside the room its card owns (its slot, or the box for a single card):
   //   bus    one row joined by a bus, when all fit at full size;
   //   spine  two columns either side of a centre spine, sizes shrunk to the column;
   //   stack  one column hanging from a spine at the card's left, when two columns cannot fit;
-  //   a tag that still cannot fit at 34 px is drawn at 34 px and the build warns with its text.
+  //   a tag that still cannot fit at 44 px is drawn at 44 px and the build warns with its text.
   const tagLayout = c => {
     const tg = c.tags ?? []
     if (!tg.length) return { h: 0, mode: 'none' }
@@ -673,17 +676,17 @@ export function tagged(id, e) {
     const col = room / 2 - 30, two = tg.map(t => fitTag(t, col))
     if (two.every(f => f !== null)) { const rows = Math.ceil(tg.length / 2); return { h: stem + rows * th + (rows - 1) * 20, mode: 'spine', fs: two, ws: tg.map((t, i) => tagW(t, two[i])), rows, room } }
     const one = room / 2 + cw / 2 - 58, fs = tg.map(t => fitTag(t, one))
-    fs.forEach((f, i) => { if (f === null) ctxState.warn(`${ctxState.el ?? id}: tag "${tg[i].text}" does not fit ${Math.round(one)} px even at 34 px; shorten it, use fewer cards per row or a wider box`) })
-    const f2 = fs.map(f => f ?? 34)
+    fs.forEach((f, i) => { if (f === null) ctxState.warn(`${ctxState.el ?? id}: tag "${tg[i].text}" does not fit ${Math.round(one)} px even at 44 px; shorten it, use fewer cards per row or a wider box`) })
+    const f2 = fs.map(f => f ?? 44)
     return { h: stem + tg.length * th + (tg.length - 1) * 16, mode: 'stack', fs: f2, ws: tg.map((t, i) => Math.min(tagW(t, f2[i]), one)), rows: tg.length, room }
   }
   const lay = cards.map(tagLayout)
-  const cardH = mm => 34 + mm + 22 + nsOf(mm) + (anyCap ? 12 + (e.captionSize ?? Math.max(34, Math.round(nsOf(mm) * 0.75))) + 4 : 0) + 30
+  const cardH = mm => 34 + mm + 22 + nsOf(mm) + (anyCap ? 12 + (e.captionSize ?? 44) + 4 : 0) + 30
   const rowH = (mm, r) => cardH(mm) + Math.max(0, ...lay.slice(r * per, r * per + per).map(l => l.h))
   const totalH = mm => [...Array(R).keys()].reduce((a, r) => a + rowH(mm, r), 0) + rowGap * (R - 1)
   while (totalH(m) > H && m > 60) m -= 4
   if (totalH(m) > H) ctxState.warn(`tagged "${id}": ${Math.round(totalH(m))} px of cards and tags do not fit ${H} px; use fewer tags or a taller box`)
-  const ns = nsOf(m), csz = e.captionSize ?? Math.max(34, Math.round(ns * 0.75)), ch = cardH(m)
+  const ns = nsOf(m), csz = e.captionSize ?? 44, ch = cardH(m)
   let s = '', yy = Y + (H - totalH(m)) / 2
   for (let r = 0; r < R; r++) {
     const idx = [...Array(n).keys()].slice(r * per, r * per + per), k = idx.length
@@ -701,7 +704,7 @@ export function tagged(id, e) {
         const br = Math.max(38, Math.min(70, m * 0.45)), bx = lx + cw - br * 0.28, by = yy + br * 0.2
         s += circle(bx, by, br, st.accent, null)
         if (c.badge.mark) s += mark(c.badge.mark, bx - br * 0.55, by - br * 0.55, br * 1.1, PAPER)
-        else { const bs = fitTo(c.badge.text, br * 0.7, br * 1.6, 26); s += text(bx, by + bs * 0.36, c.badge.text, bs, 600, PAPER, 'middle') }
+        else { const bs = fitTo(c.badge.text, 44, br * 1.6, 44); s += text(bx, by + bs * 0.36, c.badge.text, bs, 600, PAPER, 'middle') }
       }
       const L = lay[ci], tg = c.tags ?? [], cb = yy + ch
       tg.forEach((t, ti) => {
@@ -754,10 +757,10 @@ const tbText = (t, weight = 400, fill = INK, extra = '') => text(t.ax, t.base, t
 const wantG = e => G.wants(e)
 
 const TONES = () => ({ ink: [PAPER, INK], accent: [GT, GREEN], muted: [SOFT, HAIR], orange: ['#fdf0e0', ORANGE] })
-// box: a labelled box (D2). Label centred both ways, 28 px or more to the border, auto-fitted 40-56 px; optional icon above (or left in a low box).
+// box: a labelled box (D2). Label centred both ways, 28 px or more to the border, auto-fitted 44-56 px; optional icon above (or left in a low box).
 export function boxEl(id, e) {
   const L = G.boxLayout(e), [fill, stroke] = TONES()[e.tone ?? 'ink'] ?? TONES().ink
-  if (!L.lab.fits) ctxState.warn(`${ctxState.el ?? id}: label "${String(e.text).slice(0, 40)}" does not fit ${e.w} x ${e.h} at 40 px; shorten it or make the box larger`)
+  if (!L.lab.fits) ctxState.warn(`${ctxState.el ?? id}: label "${String(e.text).slice(0, 40)}" does not fit ${e.w} x ${e.h} at 44 px; shorten it or make the box larger`)
   let s = rect(e.x, e.y, e.w, e.h, 24, fill, stroke, 3.5)
   if (L.iconBox) s += icon(e.icon, L.iconBox[0], L.iconBox[1], L.iconBox[2], stroke === HAIR ? MUTED : stroke, 2)
   s += L.textBoxes.map(t => tbText(t, 500)).join('')
@@ -843,7 +846,7 @@ export function cycleEl(id, e) {
   L.nodeBoxes.forEach((b, i) => {
     if (!want(`node:${i}`)) return
     const lay = L.nodeLays[i], [fill, stroke] = TONES()[b.nd.tone ?? 'ink'] ?? TONES().ink
-    if (!lay.lab.fits) ctxState.warn(`${ctxState.el ?? id}: node label "${b.nd.label}" does not fit at 40 px; shorten it`)
+    if (!lay.lab.fits) ctxState.warn(`${ctxState.el ?? id}: node label "${b.nd.label}" does not fit at 44 px; shorten it`)
     s += rect(b.x, b.y, b.w, b.h, 24, fill, stroke, 3.5)
     if (lay.iconBox) s += icon(b.nd.icon, lay.iconBox[0], lay.iconBox[1], lay.iconBox[2], GREEN, 2)
     s += lay.textBoxes.map(t => tbText(t, 500)).join('')
@@ -891,5 +894,48 @@ export function chatEl(id, e) {
       s += agentMark(L.left + L.avW / 2, b.y + b.h / 2, 20) + rect(b.x, b.y, b.w, b.h, b.h / 2, k.tint, k.color, 2.5) + icon(k.icon, b.x + 22, b.y + (b.h - 34) / 2, 34, k.color, 2) + T(b.i).map(t => tbText(t, 400, INK)).join('')
     } else s += agentMark(L.left + L.avW / 2, b.y + 26, 26) + T(b.i).map(t => tbText(t, 400, INK)).join('')
   }
+  return g(id, s)
+}
+
+// ---------------------------------------------------------------- series cards and token chips (D13)
+// seriesOpen { series, day, of, term }: masthead in capitals over a heavy rule, the day numeral huge in the accent, the term in heavy display type,
+//   a thin rule below. Parts: mast, num, term. seriesClose { series, day, of, term, definition }: the term over a short accent rule, the definition,
+//   the masthead in muted capitals at the foot. Parts: term, def, mast. series, of and dayLabel fall back to look.json `series` (name, of, dayLabel). Colours: look.json `series` (card, cardInk, cardMuted, cardAccent), else the kit's.
+const heavyText = (t, fill, weight = 800, track = -0.045) => `<text x="${num(t.ax)}" y="${num(t.base)}" font-family="${DISPLAY}" font-size="${t.size}" font-weight="${weight}" letter-spacing="${num(track * t.size)}" fill="${fill}" text-anchor="${t.anchor}">${esc(t.text)}</text>`
+const capsText = (t, fill) => `<text x="${num(t.ax)}" y="${num(t.base)}" font-family="${FONT}" font-size="${t.size}" font-weight="600" letter-spacing="${num(0.14 * t.size)}" fill="${fill}" text-anchor="${t.anchor}">${esc(t.text)}</text>`
+export function seriesOpenEl(id, e) {
+  const L = G.seriesOpenLayout(e), want = wantG(e), C = L.C, ink = SERIES.cardInk ?? INK, acc = e.color ?? SERIES.cardAccent ?? GREEN
+  let s = ''
+  if (want('mast')) s += L.mast.map(t => capsText(t, ink)).join('') + rect(C.left, C.ruleY, C.right - C.left, 8, 0, ink, null) + rect(C.left, C.thinY, C.right - C.left, 3, 0, ink, null)
+  if (want('num')) s += heavyText(L.num, acc, 700, -0.04)
+  if (want('term')) s += L.termBoxes.map(t => heavyText(t, ink)).join('')
+  return g(id, s)
+}
+export function seriesCloseEl(id, e) {
+  const L = G.seriesCloseLayout(e), want = wantG(e), C = L.C, ink = SERIES.cardInk ?? INK, acc = e.color ?? SERIES.cardAccent ?? GREEN, mut = SERIES.cardMuted ?? MUTED
+  let s = ''
+  if (want('term')) s += heavyText(L.termBox, ink) + rect(C.left, L.ruleY, C.ruleW, C.ruleH, 0, acc, null)
+  if (want('def')) s += L.defBoxes.map(t => `<text x="${num(t.ax)}" y="${num(t.base)}" font-family="${FONT}" font-size="${t.size}" font-weight="400" letter-spacing="${num(-0.015 * t.size)}" fill="${ink}">${esc(t.text)}</text>`).join('')
+  if (want('mast')) s += L.mast.map(t => capsText(t, mut)).join('')
+  return g(id, s)
+}
+// tokens { items, ids?, count?, strong?, size?, x?, y?, w? }: token chips in rows; a leading space is a muted middle dot; chip colours cycle
+// through look.json `series.chips` ([fill, stroke] pairs), else accent tints. strong: filled accent chips, for a token named in the narration.
+// Parts: chip:i, id:i, count. A `focus` can target "<id>/chip:i" or "<id>/group:k" (groups: [[first, last], ...]).
+export function tokensEl(id, e) {
+  const L = G.tokensLayout(e), want = wantG(e)
+  const pal = SERIES.chips?.length ? SERIES.chips : [[GT, GREEN], ['#fdf0e0', ORANGE], [SOFT, MUTED]]
+  const acc = e.color ?? SERIES.cardAccent ?? GREEN
+  let s = ''
+  for (const c of L.chips) {
+    if (c.x == null) continue
+    if (want(`chip:${c.i}`)) {
+      const [fill, stroke] = e.strong ? [acc, acc] : pal[c.i % pal.length], tc = e.strong ? PAPER : INK, dc = e.strong ? PAPER : MUTED
+      s += rect(c.x, c.y, c.w, c.h, Math.round(L.size * 0.16), fill, stroke, 2.5)
+      s += `<text x="${num(c.cx)}" y="${num(c.base)}" font-family="${FONT}" font-size="${L.size}" font-weight="500" letter-spacing="${num(-0.02 * L.size)}" fill="${tc}" text-anchor="middle">${c.lead ? `<tspan fill="${dc}" font-weight="400">·</tspan>` : ''}${esc(c.body)}</text>`
+    }
+    if (c.idBox && want(`id:${c.i}`)) s += text(c.idBox.ax, c.idBox.base, c.idBox.text, c.idBox.size, 400, MUTED, 'middle', `font-variant-numeric="tabular-nums"`)
+  }
+  if (L.count && want('count')) s += `<text x="${num(L.count.ax)}" y="${num(L.count.base)}" font-family="${FONT}" font-size="${L.count.size}" fill="${MUTED}" text-anchor="middle"><tspan font-weight="600" fill="${acc}">${esc(L.count.value)}</tspan> ${esc(L.count.label)}</text>`
   return g(id, s)
 }

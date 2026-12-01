@@ -72,14 +72,14 @@ export const TYPES = {
   lens: (e) => D.lens(e.x, e.y, P(e, 'r', 34)),
   pen: (e) => D.pen(e.x, e.y, P(e, 'angle', -35), P(e, 'len', 70)),
   book: (e, id) => D.book(id + '-b', e.x, e.y, P(e, 'w', 86), P(e, 'h', 58)),
-  badge: (e) => D.numBadge(e.x, e.y, e.n ?? 1, P(e, 'r', 24)),
+  badge: (e) => D.numBadge(e.x, e.y, e.n ?? 1, P(e, 'r', 34), undefined, undefined, 44),
   agentMark: (e) => D.agentMark(e.x, e.y, P(e, 'r', 22)),
   // relationships (N87, N88): what a sentence links, drawn as the link. Each takes `parts` so one relationship can arrive over several cues.
   transform: (e, id) => D.transform(id + '-tf', e),   // input as it looks -> verb node (actor's mark or AI spark) -> output as it looks; first choice
   relate: (e, id) => D.relate(id + '-rl', e),         // subject card -> verb pill on an arrow -> result card, one row per subject; "X does Y"
   tagged: (e, id) => D.tagged(id + '-tg', e),         // card + caption (is) + tags / corner badge (has); with no tags, a peer row that fits one view
   // house elements (D1-D13): drawn from kit geometry, no title/kicker/footer. See _draw.mjs above each function for the fields; `parts` splits one over cues.
-  box: (e, id) => D.boxEl(id + '-bx', e),                         // {x,y,w,h,text,icon?,tone?}  labelled box, label centred and auto-fitted 40-56 px
+  box: (e, id) => D.boxEl(id + '-bx', e),                         // {x,y,w,h,text,icon?,tone?}  labelled box, label centred and auto-fitted 44-56 px
   quote: (e, id) => D.quoteEl(id + '-q', e),                      // {text,source,date?,figure?,x?,y?,w?}  parts: mark text source figure
   stat: (e, id) => D.statEl(id + '-s', e),                        // {value,label,x,y}  x = centre
   stats: (e, id) => D.statEl(id + '-s', e),                       // {items:[{value,label}] (up to 4),x?,y?,w?}  parts: value:i label:i
@@ -90,11 +90,14 @@ export const TYPES = {
   focus: (e, id, cx) => D.focusEl(id + '-f', e, cx.target(e.target)),   // {target: id | [x,y,w,h], pad?}  the one highlight style
   pointer: (e, id, cx) => D.pointerEl(id + '-pt', e, typeof e.to === 'string' ? cx.target(e.to) : null),   // {from:[x,y],to:id|[x,y],label?,color?}
   chat: (e, id) => D.chatEl(id + '-ch', e),                       // {messages:[{who:"user"|"agent",text,kind?}],title?,x,y,w,h}  parts: frame msg:i
+  seriesOpen: (e, id) => D.seriesOpenEl(id + '-so', e),            // {series,day,of,term}  opening card of a numbered series  parts: mast num term
+  seriesClose: (e, id) => D.seriesCloseEl(id + '-sc', e),          // {series,day,of,term,definition}  closing definition card  parts: term def mast
+  tokens: (e, id) => D.tokensEl(id + '-tk', e),                    // {items,ids?,count?,strong?,size?,x?,y?,w?,groups?}  token chips  parts: chip:i id:i count
   // text and shapes
   text: (e) => D.text(e.x, e.y, e.text ?? '', P(e, 'size', 32), P(e, 'weight', 400), e.color ?? D.INK, P(e, 'anchor', 'start')),
   lines: (e) => D.lines(e.x, e.y, e.rows ?? [], P(e, 'size', 32), e.step ?? null, P(e, 'weight', 400), e.color ?? D.INK, P(e, 'anchor', 'start')),
-  chip: (e) => D.chip(e.x, e.y, e.text ?? '', P(e, 'size', 26), { ic: e.icon, w: e.w, h: e.h, fill: e.green ? D.GT : D.PAPER, stroke: e.green ? D.GREEN : D.INK, tcolor: e.green ? D.GREEN : D.INK, weight: P(e, 'weight', 400) }),
-  tag: (e) => D.chip(P(e, 'x', 1500), P(e, 'y', 40), e.text ?? 'Illustrative example', 26, { fill: D.GT, stroke: D.GREEN }),   // a small green label, e.g. top right on a worked example
+  chip: (e) => D.chip(e.x, e.y, e.text ?? '', P(e, 'size', 44), { ic: e.icon, w: e.w, h: e.h, fill: e.green ? D.GT : D.PAPER, stroke: e.green ? D.GREEN : D.INK, tcolor: e.green ? D.GREEN : D.INK, weight: P(e, 'weight', 400) }),
+  tag: (e) => { const t = e.text ?? 'Illustrative example', w = D.chipW(t, 44); return D.chip(P(e, 'x', 1880 - w), P(e, 'y', 40), t, 44, { fill: D.GT, stroke: D.GREEN }) },   // a small green label, e.g. top right on a worked example
   rect: (e) => D.rect(e.x, e.y, e.w, e.h, P(e, 'r', 0), e.fill ?? 'none', e.stroke === null ? null : (e.stroke ?? D.INK), P(e, 'sw', D.SW)),
   circle: (e) => D.circle(e.x, e.y, e.r, e.fill ?? 'none', e.stroke === null ? null : (e.stroke ?? D.INK), P(e, 'sw', D.SW)),
   line: (e) => D.line(e.x1, e.y1, e.x2, e.y2, e.color ?? D.INK, P(e, 'sw', D.SW), e.dash ?? null),
@@ -147,7 +150,8 @@ export function frameToSvg(frame, opts = {}) {
     D.ctxState.el = `${frame.id ?? 'frame'}/${id}`
     try { body = TYPES[e.type](e, id, cx).replace(/^<g id="(floor|plant|window|clock|stress-marks)"/, `<g id="${id}-in"`) } catch (err) { throw new Error(`${frame.id}: element "${id}" (${e.type}): ${err.message}`) }
     // highlights may sit over other elements: tell the HyperFrames layout check (12 Nov, ALT AGM project)
-    return { id, svg: `<g id="${id}"${e.type === 'focus' || id.includes('picture-focus-') ? ' data-layout-allow-overlap="true"' : ''}>${body}</g>` }
+    // an overlay drawn on purpose over another element (token chips filled in the accent over the same chips) also allows overlap (27 Nov 2026)
+    return { id, svg: `<g id="${id}"${e.type === 'focus' || id.includes('picture-focus-') || e.overlay || (e.type === 'tokens' && e.strong) ? ' data-layout-allow-overlap="true"' : ''}>${body}</g>` }
   }
   const keyLines = frame.key === false ? [] : [].concat(frame.key ?? [])
   const words = nWords(keyLines.join(' '))

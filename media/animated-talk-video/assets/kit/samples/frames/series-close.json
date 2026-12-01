@@ -1,0 +1,59 @@
+{
+ "id": "series-close",
+ "kind": "title",
+ "scene": "Closing definition card",
+ "key": false,
+ "narration": "",
+ "motion": "Masthead in place; the term and its rule, then the definition, rise in. No voice.",
+ "elements": [
+  {
+   "type": "seriesClose",
+   "series": "AI vocabulary",
+   "day": 1,
+   "of": 24,
+   "term": "Token",
+   "definition": "the piece of text a language model reads and writes: a word, part of a word or a punctuation mark.",
+   "id": "close-mast",
+   "parts": [
+    "mast"
+   ]
+  }
+ ],
+ "builds": [
+  {
+   "at": 0.2,
+   "elements": [
+    {
+     "type": "seriesClose",
+     "series": "AI vocabulary",
+     "day": 1,
+     "of": 24,
+     "term": "Token",
+     "definition": "the piece of text a language model reads and writes: a word, part of a word or a punctuation mark.",
+     "id": "close-term",
+     "parts": [
+      "term"
+     ]
+    }
+   ]
+  },
+  {
+   "at": 0.8,
+   "elements": [
+    {
+     "type": "seriesClose",
+     "series": "AI vocabulary",
+     "day": 1,
+     "of": 24,
+     "term": "Token",
+     "definition": "the piece of text a language model reads and writes: a word, part of a word or a punctuation mark.",
+     "id": "close-def",
+     "parts": [
+      "def"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": "Sample of the seriesClose element (AI vocabulary Advent, Day 1)."
+}

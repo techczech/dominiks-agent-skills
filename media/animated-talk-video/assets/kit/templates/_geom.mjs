@@ -55,7 +55,7 @@ export const wants = e => name => {
 // ---------------------------------------------------------------- label fitting (box, cycle node)
 // The largest size in [min, max] at which `text` wraps into w x h (after padding), centred both ways. Returns lines, size, line height.
 export function fitLabel(text, w, h, o = {}) {
-  const { min = 40, max = 56, pad = 28, iconH = 0 } = o
+  const { min = 44, max = 56, pad = 28, iconH = 0 } = o
   const iw = w - 2 * pad, ih = h - 2 * pad - (iconH ? iconH + 16 : 0)
   for (let s = max; s >= min; s -= 2) {
     const lines = wrap(text, s, iw), lh = Math.round(s * 1.2)
@@ -281,7 +281,7 @@ export function cycleLayout(e) {
     const ctrl = d * 4 / 3                                   // a cubic with both controls at depth `ctrl` reaches 3/4 of it
     ret = { sx, ex, by, d, ctrl, low: by + d, d_path: `M${sx} ${by} C${sx} ${by + ctrl} ${ex} ${by + ctrl} ${ex} ${by + 24}` }
     if (e.returnLabel) {
-      const ls = 40, lt = tb((sx + ex) / 2, by + d + 24 + ls * ASC, e.returnLabel, ls, 'middle')
+      const ls = 44, lt = tb((sx + ex) / 2, by + d + 24 + ls * ASC, e.returnLabel, ls, 'middle')
       label = lt
     }
   }
@@ -452,8 +452,8 @@ export function bbox(e, ctx = {}) {
       case 'page': return { ...box(e.x, e.y, e.w ?? 200, e.h ?? 260), kind: 'picture', textBoxes: e.title ? [tb(e.x + 20, e.y + 20 + (e.tsize ?? 26), e.title, e.tsize ?? 26, 'start', { weight: 700 })] : [], solids: [R(e.x, e.y, e.w ?? 200, e.h ?? 260)], segs: [] }
       case 'slip': return { ...box(e.x, e.y, e.w ?? 420, e.h ?? 260), kind: 'picture', textBoxes: [tb(e.x + 56, e.y + 38, e.name ?? 'file.txt', 26, 'start', { weight: 700 })], solids: [R(e.x, e.y, e.w ?? 420, e.h ?? 260)], segs: [] }
       case 'filename': case 'chip': case 'tag': {
-        const label = e.label ?? e.name ?? e.text ?? (t === 'tag' ? 'Illustrative example' : 'file.pdf'), size = t === 'tag' ? 26 : (e.size ?? 26), h = e.h ?? Math.round(size * 1.9)
-        const ic = t === 'filename' ? (e.ic ?? 'file-text') : e.icon, w = e.w ?? Math.round(String(label).length * size * 0.56 + 44 + (ic ? size + 14 : 0)), x = t === 'tag' ? (e.x ?? 1500) : e.x, y = t === 'tag' ? (e.y ?? 40) : e.y
+        const label = e.label ?? e.name ?? e.text ?? (t === 'tag' ? 'Illustrative example' : 'file.pdf'), size = t === 'tag' ? 44 : (e.size ?? (t === 'chip' ? 44 : 26)), h = e.h ?? Math.round(size * 1.9)
+        const ic = t === 'filename' ? (e.ic ?? 'file-text') : e.icon, w = e.w ?? Math.round(String(label).length * size * 0.56 + 44 + (ic ? size + 14 : 0)), x = t === 'tag' ? (e.x ?? 1880 - w) : e.x, y = t === 'tag' ? (e.y ?? 40) : e.y
         return { ...box(x, y, w, h), kind: 'chip', textBoxes: [tb(x + (ic ? 18 + size + 12 : 24), y + h / 2 + size * 0.35, label, size, 'start', { weight: e.weight })], solids: [R(x, y, w, h)], segs: [] }
       }
       case 'stack': return solidBox(e.x, e.y - 14 * ((e.n ?? 3) - 1), (e.w ?? 170) + 16 * ((e.n ?? 3) - 1), (e.h ?? 230) + 14 * ((e.n ?? 3) - 1))
@@ -470,13 +470,13 @@ export function bbox(e, ctx = {}) {
       case 'chart': return solidBox(e.x, e.y, e.w ?? 1100, e.h ?? 640)
       case 'ladder': return solidBox((e.x ?? 0) - 380, e.ytop ?? 220, 380 + (e.w ?? 290), (e.ybot ?? 940) - (e.ytop ?? 220))
       case 'logo': return solidBox(e.x, e.y, e.size ?? 120, e.size ?? 120)
-      case 'logoCard': { const s = e.size ?? 150, w = s * 1.9, h = s * 1.5 + (e.labels === false ? 0 : 64); return solidBox(e.x - w / 2, e.y, w, h) }
-      case 'logoRow': { const items = e.items ?? [], s = e.size ?? 150, gap = e.gap ?? 380, w = s * 1.9, h = s * 1.5 + (e.labels === false ? 0 : 64); return solidBox(e.x - w / 2, e.y, (items.length - 1) * gap + w, h) }
+      case 'logoCard': { const s = e.size ?? 150, nm = e.name ?? String(e.logo ?? e.icon ?? '').replace(/^[a-z-]+:/i, ''), w = Math.max(s * 1.9, e.labels === false ? 0 : twEst(nm, 44) * 1.06 + 56), h = s * 1.5 + (e.labels === false ? 0 : 76); return solidBox(e.x - w / 2, e.y, w, h) }
+      case 'logoRow': { const items = e.items ?? [], s = e.size ?? 150, gap = e.gap ?? 380, w = s * 1.9, h = s * 1.5 + (e.labels === false ? 0 : 76); return solidBox(e.x - w / 2, e.y, (items.length - 1) * gap + w, h) }
       case 'icon': return solidBox(e.x, e.y, e.size ?? 64, e.size ?? 64, { kind: 'icon' })
       case 'lens': return solidBox((e.x ?? 0) - (e.r ?? 34), (e.y ?? 0) - (e.r ?? 34), 2.8 * (e.r ?? 34), 2.8 * (e.r ?? 34))
       case 'pen': return solidBox((e.x ?? 0) - 10, (e.y ?? 0) - 80, 90, 90)
       case 'book': return solidBox(e.x - (e.w ?? 86) / 2, e.y - (e.h ?? 58) / 2, e.w ?? 86, e.h ?? 58)
-      case 'badge': { const r = e.r ?? 24; return solidBox(e.x - r, e.y - r, 2 * r, 2 * r, { kind: 'icon' }) }
+      case 'badge': { const r = e.r ?? 34; return solidBox(e.x - r, e.y - r, 2 * r, 2 * r, { kind: 'icon' }) }
       case 'agentMark': { const r = e.r ?? 22; return solidBox(e.x - r, e.y - r, 2 * r, 2 * r, { kind: 'icon' }) }
       case 'transform': case 'relate': case 'tagged': return { ...box(e.x ?? 160, e.y ?? 170, e.w ?? 1600, e.h ?? 720), kind: 'relation', textBoxes: [], solids: [], segs: [] }
       case 'text': {
@@ -505,6 +505,9 @@ export function bbox(e, ctx = {}) {
       case 'steps': { const s = stepsLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'steps' } }
       case 'textblock': { const s = textblockLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'text', textBoxes: s.textBoxes, solids: s.solids, segs: [], parts: s.parts } }
       case 'cycle': { const c = cycleLayout(e); return { x: c.x, y: c.y, w: c.w, h: c.h, kind: 'composite', textBoxes: c.textBoxes, solids: [], segs: c.segs, connector: { sw: 4, color: null, dash: null, arrow: true, own: true }, parts: c.parts } }
+      case 'seriesOpen': { const s = seriesOpenLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'title' } }
+      case 'seriesClose': { const s = seriesCloseLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'title' } }
+      case 'tokens': { const s = tokensLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts } }
       case 'chat': { const c = chatLayout(e); return { x: c.x, y: c.y, w: c.w, h: c.h, kind: 'composite', textBoxes: c.textBoxes, solids: [], segs: [], parts: c.parts } }
       case 'focus': {
         const tg = resolveTarget(e.target, ctx)
@@ -535,4 +538,93 @@ export function resolveTarget(target, ctx = {}) {
   const b = bbox(el, { ...ctx, depth: (ctx.depth ?? 0) + 1 })
   if (part) { const q = b.parts?.[part]; if (!q) return null; return Array.isArray(q) ? q : [q.x, q.y, q.w, q.h] }
   return [b.x, b.y, b.w, b.h]
+}
+
+// ---------------------------------------------------------------- series cards and token chips (D13; first used in a 24-day vocabulary series, Nov 2026)
+// seriesOpen / seriesClose: the opening and closing cards of a numbered series (paper and ink look: masthead in capitals over a heavy rule,
+// a huge day numeral in the accent, the term in heavy display type; the closing card puts the term over a short accent rule and the definition).
+// tokens: a row (wrapping into centred rows) of token chips, a leading space drawn as a muted middle dot, optional ids under the chips and a count.
+export const SERIES_OPEN = { left: 120, right: 1800, mastS: 38, mastBase: 148, ruleY: 180, numS: 620, numBase: 680, numRight: 1810, termS: 290, termMin: 120, termBase: 806, termLeft: 108, thinY: 947 }
+export const SERIES_CLOSE = { left: 300, w: 1320, termS: 150, termTop: 260, ruleW: 200, ruleH: 8, defS: 68, defLH: 1.22, mastS: 34, mastBase: 963 }
+const heavyW = (s, size, track = -0.045) => twEst(s, size) * 1.06 + track * size * [...String(s)].length
+// Series defaults from look.json `series` (name, of, dayLabel); the frame's own fields win. setPalette(look) calls setSeriesDefaults.
+let SERIES_DEF = {}
+export function setSeriesDefaults(s = {}) { SERIES_DEF = s ?? {} }
+const seriesMast = e => { const name = e.series ?? SERIES_DEF.name ?? '', of = e.of ?? SERIES_DEF.of, day = e.day ?? '', label = e.dayLabel ?? SERIES_DEF.dayLabel ?? 'Day'
+  return [String(name).toUpperCase(), `${label} ${day}${of ? ` of ${of}` : ''}`.trim().toUpperCase()] }
+export function seriesOpenLayout(e) {
+  const C = SERIES_OPEN, [ml, mr] = seriesMast(e), term = String(e.term ?? '')
+  const mast = [tb(C.left, C.mastBase, ml, C.mastS, 'start', { weight: 600, track: 0.14 }), tb(C.right, C.mastBase, mr, C.mastS, 'end', { weight: 600, track: 0.14 })].map(t => ({ ...t, part: 'mast' }))
+  const numTxt = String(e.day ?? ''), numW = heavyW(numTxt, C.numS, -0.04)
+  const num = { ...tb(C.numRight - numW, C.numBase, numTxt, C.numS, 'start', { weight: 700 }), w: numW, part: 'num' }
+  // heavy display type runs 5-7% wider than heavyW (measured on 'Kontextové' and 'engineering'): fit with a 1.08 factor, keep 64 px clear of the numeral
+  const termMax = Math.min(1690, num.x - 64 - C.termLeft), fitW = (l, s) => heavyW(l, s) * 1.08
+  // one line down to 180 px; a longer term wraps onto two lines at the largest size where every line fits
+  let ts = C.termS, lines = [term]
+  while (fitW(term, ts) > termMax && ts > 180) ts -= 4
+  // at most two lines: a third line would run up into the masthead (day 2 'Large language model', 27 Nov 2026)
+  if (fitW(term, ts) > termMax) { ts = C.termS; while (ts > C.termMin && ((lines = wrap(term, ts * 1.06, termMax)).length > 2 || lines.some(l => fitW(l, ts) > termMax))) ts -= 4 }
+  const lh = Math.round(ts * 1.0)
+  const termBoxes = lines.map((l, i) => ({ ...tb(C.termLeft, C.termBase - (lines.length - 1 - i) * lh, l, ts, 'start', { weight: 800, face: 'display' }), w: fitW(l, ts), part: 'term' }))
+  const parts = { mast: union([...mast.map(t => R(t.x, t.y, t.w, t.h)), R(C.left, C.ruleY, C.right - C.left, 8), R(C.left, C.thinY, C.right - C.left, 3)]), num: R(num.x, num.y, num.w, num.h), term: union(termBoxes.map(t => R(t.x, t.y, t.w, t.h))) }
+  const sel = wants(e), keep = Object.entries(parts).filter(([k]) => sel(k)), outer = union(keep.map(([, b]) => b))
+  return { x: outer[0], y: outer[1], w: outer[2], h: outer[3], C, mast, num, termBoxes, termSize: ts, parts: Object.fromEntries(keep), textBoxes: [...mast, num, ...termBoxes].filter(t => sel(t.part)) }
+}
+export function seriesCloseLayout(e) {
+  const C = SERIES_CLOSE, [ml, mr] = seriesMast(e), term = String(e.term ?? '')
+  let ts = C.termS
+  while (heavyW(term, ts) > C.w && ts > 80) ts -= 4
+  const termBox = { ...tb(C.left, C.termTop + Math.round(ts * 0.79), term, ts, 'start', { weight: 800, face: 'display' }), w: heavyW(term, ts), part: 'term' }
+  const ruleY = C.termTop + ts + 40, defTop = ruleY + C.ruleH + 44
+  // a long definition steps down from 68 px until it clears the masthead at the foot (day 4, six lines ran into it, 27 Nov 2026)
+  let ds = C.defS, dl = wrap(String(e.definition ?? ''), ds, C.w)
+  while (ds > 48 && defTop + dl.length * Math.round(ds * C.defLH) > C.mastBase - C.mastS - 40) { ds -= 4; dl = wrap(String(e.definition ?? ''), ds, C.w) }
+  const lh = Math.round(ds * C.defLH)
+  const defBoxes = dl.map((l, i) => ({ ...tb(C.left, defTop + (lh - ds) / 2 + ds * ASC + i * lh, l, ds, 'start'), part: 'def' }))
+  const mast = [tb(C.left, C.mastBase, ml, C.mastS, 'start', { weight: 600, track: 0.14 }), tb(C.left + C.w, C.mastBase, mr, C.mastS, 'end', { weight: 600, track: 0.14 })].map(t => ({ ...t, part: 'mast' }))
+  const parts = { term: union([R(termBox.x, termBox.y, termBox.w, termBox.h), R(C.left, ruleY, C.ruleW, C.ruleH)]), def: union(defBoxes.map(t => R(t.x, t.y, t.w, t.h))), mast: union(mast.map(t => R(t.x, t.y, t.w, t.h))) }
+  const sel = wants(e), keep = Object.entries(parts).filter(([k]) => sel(k)), outer = union(keep.map(([, b]) => b))
+  return { x: outer[0], y: outer[1], w: outer[2], h: outer[3], C, termBox, termSize: ts, ruleY, defBoxes, mast, parts: Object.fromEntries(keep), textBoxes: [termBox, ...defBoxes, ...mast].filter(t => sel(t.part)) }
+}
+// tokens { items: [" piece", ...], x? (centre, 960), y? (top; default centres the block on y 490), w? (row width, 1560), size? (88), gap? (16),
+//          ids?: [n, ...] (shown under each chip), count?: { value, label } (one line under the chips), strong?: true (filled accent chips),
+//          groups?: [[i, j], ...] (focus targets group:k spanning chips i..j) }   parts: chip:i, id:i, count (group:k = chips i..j with their ids, tok:i = chip with its id are targets only); a gap of at least 60 px (TOKENS.groupGap) is kept at each group edge so a highlight clears the neighbours
+// chip text width: 0.9 x twEst, which runs about 15% wide for Geist medium (measured on the Day 1 stills)
+export const TOKENS = { size: 88, gap: 16, rowGap: 24, w: 1560, idS: 36, countS: 52, groupGap: 60 }
+const tokenBody = s => { const t = String(s); return t.startsWith(' ') ? { lead: true, body: t.slice(1) } : { lead: false, body: t } }
+export function tokensLayout(e) {
+  const T = TOKENS, size = e.size ?? T.size, gap = e.gap ?? T.gap, maxW = e.w ?? T.w, padX = Math.max(28, Math.round(size * 0.3)), padY = Math.max(20, Math.round(size * 0.26))
+  const h = Math.round(size + 2 * padY), idS = e.idSize ?? T.idS, hasIds = Array.isArray(e.ids)
+  const rowH = h + (hasIds ? Math.round(idS * 1.5) + 8 : 0), rowGap = Math.max(e.rowGap ?? T.rowGap, (e.groups ?? []).length ? 48 : 0) // rows 48 px apart when a group highlight may be drawn
+  const chips = (e.items ?? []).map((s, i) => { const { lead, body } = tokenBody(s); const tw = 0.9 * twEst(body, size) + (lead ? size * 0.42 : 0); return { i, lead, body, tw, w: Math.round(tw + 2 * padX), h } })
+  // a group highlight (focus, 24 px clear + 4 px outline, rule D9) must not touch the neighbouring chip: widen the gap at every group edge
+  const gid = chips.map(() => -1); (e.groups ?? []).forEach(([a, b], k) => { for (let i = a; i <= (b ?? a); i++) gid[i] = k })
+  const gapAt = i => (gid[i] !== gid[i + 1] && (gid[i] >= 0 || gid[i + 1] >= 0)) ? Math.max(gap, T.groupGap) : gap
+  const rows = []
+  for (const c of chips) { const r = rows[rows.length - 1], g = r ? gapAt(c.i - 1) : 0; if (r && r.w + g + c.w <= maxW) { r.items.push(c); r.w += g + c.w } else rows.push({ items: [c], w: c.w }) }
+  const countH = e.count ? Math.round((e.countS ?? T.countS) * 1.9) : 0
+  const total = rows.length * rowH + (rows.length - 1) * rowGap + countH
+  const cx = e.x ?? 960, y0 = e.y ?? Math.round(490 - total / 2)
+  const textBoxes = [], parts = {}
+  rows.forEach((r, ri) => {
+    let x = cx - r.w / 2
+    const y = y0 + ri * (rowH + rowGap)
+    for (const c of r.items) {
+      Object.assign(c, { x, y, cx: x + c.w / 2, base: y + h / 2 + size * 0.35 })
+      textBoxes.push({ ...tb(c.cx, c.base, (c.lead ? '· ' : '') + c.body, size, 'middle'), w: c.tw, x: c.cx - c.tw / 2, part: `chip:${c.i}` })
+      parts[`chip:${c.i}`] = R(x, y, c.w, h)
+      if (hasIds && e.ids[c.i] != null) { const t = { ...tb(c.cx, y + h + 8 + idS * 1.05, String(e.ids[c.i]), idS, 'middle'), part: `id:${c.i}` }; c.idBox = t; textBoxes.push(t); parts[`id:${c.i}`] = R(t.x, t.y, t.w, t.h); parts[`tok:${c.i}`] = union([R(x, y, c.w, h), R(t.x, t.y, t.w, t.h)]) }
+      x += c.w + gapAt(c.i)
+    }
+  })
+  let count = null
+  if (e.count) {
+    const cs = e.countS ?? T.countS, txt = `${e.count.value} ${e.count.label ?? ''}`.trim()
+    count = { ...tb(cx, y0 + total - countH + cs * 1.35, txt, cs, 'middle'), part: 'count', value: String(e.count.value), label: e.count.label ?? '' }
+    textBoxes.push(count); parts.count = R(count.x, count.y, count.w, count.h)
+  }
+  ;(e.groups ?? []).forEach(([a, b], k) => { parts[`group:${k}`] = union(chips.slice(a, (b ?? a) + 1).flatMap(c => [R(c.x, c.y, c.w, c.h), ...(c.idBox ? [R(c.idBox.x, c.idBox.y, c.idBox.w, c.idBox.h)] : [])])) })
+  const sel = wants(e), keepT = textBoxes.filter(t => sel(t.part)), keep = Object.entries(parts).filter(([k]) => !k.startsWith('group') && sel(k))
+  const outer = union(keep.map(([, b]) => b))
+  return { x: outer[0], y: outer[1], w: outer[2], h: outer[3], chips, rows, size, padX, padY, chipH: h, count, parts, textBoxes: keepT }
 }

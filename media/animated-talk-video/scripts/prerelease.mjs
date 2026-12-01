@@ -136,7 +136,7 @@ const chapterLines = existsSync(P('chapters.txt')) ? lines(readFileSync(P('chapt
 {
   const sb = P('storyboard.html')
   if (!frameFiles.length) add('not-run', 'N44', 'storyboard is current', 'no frames/*.json')
-  else if (!existsSync(sb)) add('fail', 'N44', 'storyboard is current', 'storyboard.html is missing')
+  else if (!existsSync(sb)) add('not-run', 'N44', 'storyboard is current', 'no storyboard.html (made only when Dominik asks for one)')
   else {
     const newest = frameFiles.map(f => ({ f, m: statSync(f).mtimeMs })).sort((a, b) => b.m - a.m)[0]
     const sm = statSync(sb).mtimeMs
@@ -203,6 +203,78 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
     }
     gaps.sort((a, b) => b.gap - a.gap)
     add(gaps.length ? 'warn' : 'pass', 'N68', 'visual cadence', gaps.length ? `${gaps.length} gap(s) over 4 s without a visual event while the voice runs; longest ${gaps[0].gap.toFixed(1)} s in ${gaps[0].id} at ${gaps[0].at.toFixed(1)} s` : 'no gap over 4 s')
+  }
+  // N32: no stretch over 1.5 s of voiced narration with one element (or one short text line) alone on screen. Time comes from the same
+  // plan units as the N68 gaps: the screen changes at the scene start and at each frame build (its cue's unit time, or `at`). A stretch
+  // runs from one such event to the next while the content on screen stays at one element; the first 0.6 s after a scene start
+  // (transition settling) is not counted; scenes without words (series opening and closing cards) are skipped.
+  {
+    const MAX_HOLD = 1.5, SETTLE = 0.6
+    const DECOR = new Set(['floor', 'plant', 'window', 'clock', 'picture', 'desk', 'table', 'keyboard', 'monitor', 'headset', 'stress', 'person', 'crowd', 'rect', 'circle', 'line', 'arrow', 'icon', 'badge', 'agentMark', 'focus', 'pointer', 'tool', 'lens', 'pen', 'thought', 'seriesOpen', 'seriesClose'])
+    const EVENT_ONLY = new Set(['focus', 'pointer'])   // not content, but each one is a visual event
+    const weight = e => {
+      if (DECOR.has(e.type) || e.role === 'source' || e.role === 'axis') return 0
+      if (e.type === 'cycle') return (e.nodes ?? []).length
+      if (e.type === 'stats') return (e.items ?? []).length
+      if (e.type === 'tagged') return Math.max(2, (e.cards ?? []).length)
+      if (e.type === 'relate') return Math.max(2, 2 * (e.rows ?? []).length)
+      if (e.type === 'transform') return 2
+      if (e.type === 'tokens') return e.count || e.ids ? 2 : 1
+      if (e.type === 'steps') return (e.items ?? e.rows ?? []).length || 2
+      return 1
+    }
+    // text elements of one paragraph (same x and size, next line within 1.7 sizes) count once
+    const countState = els => {
+      const seen = new Set(), texts = []
+      let n = 0
+      for (const e of els) {
+        if (e.id) { if (seen.has(e.id)) continue; seen.add(e.id) }
+        if (e.type === 'text' || e.type === 'lines') { if (weight(e)) texts.push(e); continue }
+        n += weight(e)
+      }
+      const groups = []
+      for (const t of texts.sort((a, b) => (a.y ?? 0) - (b.y ?? 0))) {
+        const g = groups.find(g => Math.abs((g.x ?? 0) - (t.x ?? 0)) < 6 && g.size === (t.size ?? 0) && (t.y ?? 0) - g.y <= (t.size ?? 40) * 1.7)
+        if (g) g.y = t.y ?? g.y; else groups.push({ x: t.x, size: t.size ?? 0, y: t.y ?? 0 })
+      }
+      return n + groups.length
+    }
+    const wordsJ = readJson(P('words.json'))
+    const wlist = Array.isArray(wordsJ) ? wordsJ.flatMap(g => g.words ?? [g]).filter(w => w && w.s != null && w.e != null) : []
+    const holds = []
+    let checkedScenes = 0
+    for (const s of narrated) {
+      const fr = s.slide?.frameData ?? (s.slide?.frame ? readJson(P(s.slide.frame)) : null)
+      if (!fr) continue
+      checkedScenes++
+      const base = fr.elements ?? [], builds = fr.builds ?? []
+      // event times (absolute): scene start, then each build at its cue's unit time or `at`
+      const evs = [{ t: s.start, k: -1 }]
+      builds.forEach((b, i) => {
+        const u = (s.units ?? []).find(x => String(x.text).toLowerCase() === String(b.cue ?? '').toLowerCase())
+        const t = b.at != null ? s.start + b.at : u?.t
+        if (t != null) evs.push({ t, k: i })
+      })
+      evs.sort((a, b) => a.t - b.t)
+      for (let i = 0; i < evs.length; i++) {
+        const a = evs[i], endT = i + 1 < evs.length ? evs[i + 1].t : s.end
+        // content on screen after build k: base and builds 0..k (builds without a time are taken as already shown), minus hidden ids
+        const upTo = Math.max(...evs.slice(0, i + 1).map(x => x.k))
+        const hidden = new Set(builds.slice(0, upTo + 1).flatMap(b => b.hide ?? []))
+        const els = [...base, ...builds.slice(0, upTo + 1).flatMap(b => b.elements ?? [])].filter(e => !hidden.has(e.id))
+        // a stretch is a hold when one element (or none) is alone; a focus or pointer is motion but not content
+        if (countState(els) > 1) continue
+        const from = Math.max(a.t, i === 0 ? s.start + SETTLE : a.t), to = endT
+        const inWin = wlist.filter(w => w.e > from && w.s < to)
+        const vFrom = inWin.length ? Math.max(from, inWin[0].s) : from, vTo = inWin.length ? Math.min(to, inWin[inWin.length - 1].e) : (wlist.length ? from : to)
+        const len = vTo - vFrom
+        if (len > MAX_HOLD) holds.push({ id: s.slideId, at: vFrom, len, what: els.filter(e => weight(e) || EVENT_ONLY.has(e.type)).map(e => e.id ?? e.type).slice(0, 3).join('+') || 'no element' })
+      }
+    }
+    const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
+    holds.sort((x, y) => y.len - x.len)
+    if (!checkedScenes) add('not-run', 'N32', 'single-element holds under 1.5 s', 'no frames in plan.json scenes')
+    else add(holds.length ? 'fail' : 'pass', 'N32', 'single-element holds under 1.5 s', holds.length ? `${holds.length} stretch(es) over ${MAX_HOLD} s with one element or one text line alone while the voice runs; longest ${holds[0].len.toFixed(1)} s in ${holds[0].id} at ${mmss(holds[0].at)}${holds.slice(0, 6).map(h => `\n        ${h.id} ${mmss(h.at)} ${h.len.toFixed(1)} s (${h.what})`).join('')}${holds.length > 6 ? `\n        ... +${holds.length - 6} more` : ''}\n        fix at storyboard time: bring the next element in (a build on an earlier cue) within about 1 s` : `${checkedScenes} scene(s), no stretch over ${MAX_HOLD} s`)
   }
   const sc = readJson(P('scenes.json'))
   if (!sc) add('not-run', 'N32', 'arrival on landing', 'no scenes.json')
@@ -290,7 +362,7 @@ console.log(`
 Not checked automatically; look at these in the stills and the storyboard:
   N33, N68   every claim has a picture; a problem is shown as a problem (only the timing of visual events is checked)
   N5, N16    connector ends touch box edges and arrowheads are whole (lint covers position and style only)
-  N44        Dominik approved the storyboard (only its freshness is checked)
+  N44        he reviews the rendered draft in the review tool (a storyboard only when he asks; then only its freshness is checked)
   N50        bridges between sections read as a story (only the opening words are checked)
   N65, N73   the title page is a hook with one striking picture, not a slide heading
   N78        no private detail in pictures, screenshots, tabs, sidebars (the deny list covers text only)

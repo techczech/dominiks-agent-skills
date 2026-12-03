@@ -813,6 +813,21 @@
    "extraLinks": []
   },
   {
+   "name": "learning-materials-patterns",
+   "id": "skill-learning-materials-patterns",
+   "category": "teaching",
+   "summary": "Choose, record and reuse patterns for glossed texts, listening, learning calendars, songs and video explainers.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/teaching/learning-materials-patterns",
+   "external": false,
+   "repo": null,
+   "extraLinks": []
+  },
+  {
    "name": "metaphor",
    "id": "skill-metaphor",
    "category": "philosophy-for-agents",

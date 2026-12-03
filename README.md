@@ -99,6 +99,7 @@ Presentations and teaching content.
 
 - [agent-interview-survey](teaching/agent-interview-survey/): Interview someone from a survey file and save their approved answers as an offline HTML attachment.
 - [designing-visuals-for-learning](teaching/designing-visuals-for-learning/): Design slides, graphics, diagrams and interactive explanations that manage cognitive load, direct attention and support understanding.
+- [learning-materials-patterns](teaching/learning-materials-patterns/): Choose, record and reuse patterns for glossed texts, listening, learning calendars, songs and video explainers.
 - [talkweaver](teaching/talkweaver/): Lets agents write and revise presentation content for the TalkWeaver app, including converting PowerPoint files and processing recordings.
 - [talkweaver-visuals](teaching/talkweaver-visuals/): Builds SVG figures, interactive HTML widgets and a source-linked visual gallery for presentations, with a figure-only mode for video.
 

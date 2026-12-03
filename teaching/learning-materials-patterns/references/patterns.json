@@ -1,0 +1,3269 @@
+[
+  {
+    "id": "interlinear-gloss",
+    "family": "Reading and listening",
+    "title": "Word-by-word glosses",
+    "problem": "A learner loses their place when looking up each word.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use for a short text where literal meanings help readers work out the original."
+    },
+    "dataNeeded": "The original words, the punctuation and one gloss for each word, chosen for its context.",
+    "decision": "Keep each gloss with its word, so the pair wraps as one unit. Keep the punctuation and the reading order.",
+    "why": "The gloss stays under the right word when the text wraps on a phone.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "The annotation format is established. The layout needs a separate review.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L331"
+      }
+    ],
+    "related": [
+      "grammar-help",
+      "line-translation"
+    ]
+  },
+  {
+    "id": "layer-visibility",
+    "family": "Reading and listening",
+    "title": "Switch help layers on and off",
+    "problem": "A reader wants one kind of help without every annotation on screen.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when a learner alternates between working out the original and checking it."
+    },
+    "dataNeeded": "Word glosses, grammar notes and translations, each kept as its own layer.",
+    "decision": "Give each layer a named switch. Add a way back to the original text alone. Keep the current line and playback position when a layer changes.",
+    "why": "Readers can change how much help they see without restarting the passage.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Standalone viewers offer layer switches. An earlier layout was rejected on 28 Nov 2026, and simpler controls were requested.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L285"
+      },
+      {
+        "label": "Advent engine · studio-view.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-view.js"
+      }
+    ],
+    "related": [
+      "interlinear-gloss",
+      "line-translation",
+      "song-reading-layers"
+    ]
+  },
+  {
+    "id": "line-translation",
+    "family": "Reading and listening",
+    "title": "Line translation",
+    "problem": "Literal word glosses can leave the meaning of a whole line unclear.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Bilingual text"
+      ],
+      "guidance": "Use when a learner needs a fluent rendering of a line or short passage."
+    },
+    "dataNeeded": "A stable ID for each source line and a fluent translation of it.",
+    "decision": "Put the translation beside or beneath its line. If it is optional help, give it its own switch.",
+    "why": "The reader can compare the meaning of the whole line with the glosses of its words.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "The annotation format is established. The layout needs a separate review.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L346-L350"
+      }
+    ],
+    "related": [
+      "interlinear-gloss",
+      "layer-visibility"
+    ]
+  },
+  {
+    "id": "listening-and-display",
+    "family": "Reading and listening",
+    "title": "Separate choices for text language and audio language",
+    "problem": "In a bilingual view, a label such as “Both” does not say whether it applies to the text, the audio or both.",
+    "whenToUse": {
+      "cases": [
+        "Bilingual text",
+        "Long-form text"
+      ],
+      "guidance": "Use when readers may want to read one language while hearing another."
+    },
+    "dataNeeded": "Aligned passages, display languages and available recordings for each passage.",
+    "decision": "Give the display language and the listening language separate controls. Offer paired playback only where both recordings exist. Keep the current passage pair when either choice changes.",
+    "why": "A reader can change what they hear without rearranging the text.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped with separate language choices for text and audio.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "parallel-text",
+      "bilingual-listening"
+    ]
+  },
+  {
+    "id": "hide-listening-panel",
+    "family": "Reading and listening",
+    "title": "Hide and reopen listening controls",
+    "problem": "An open listening panel can take space away from the text.",
+    "whenToUse": {
+      "cases": [
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when a reader may listen with the detailed controls out of view."
+    },
+    "dataNeeded": "Player state that survives closing the panel, and a visible control to reopen the panel or stop playback.",
+    "decision": "Keep the player running when its panel closes. Return keyboard focus to the button that opened the panel.",
+    "why": "The reader gets more space and can still find or stop the active recording.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Online Reader Framework.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · PublicationReader.tsx",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/PublicationReader.tsx#L41"
+      }
+    ],
+    "related": [
+      "playback-controls",
+      "video-panel-toggle"
+    ]
+  },
+  {
+    "id": "word-lookup",
+    "family": "Reading and listening",
+    "title": "Word help beside the word",
+    "problem": "A reader wants the meaning of one word while keeping the rest of the text clear.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when readers need help with single words on demand."
+    },
+    "dataNeeded": "A stable ID for each word, a gloss for its context and optional grammar notes.",
+    "decision": "Make each annotated word work from the keyboard. Keep its popup inside the screen. Close the popup with Escape, a close button or a click outside it.",
+    "why": "Local help keeps the reader’s place. Closing by keyboard returns focus to the word.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Local help was requested on 28 Nov 2026. Placement in the delivered view was unreviewed.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · word-popover.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/word-popover.js"
+      },
+      {
+        "label": "Above the Line · DeepReadView.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/DeepReadView.tsx#L24"
+      }
+    ],
+    "related": [
+      "grammar-help",
+      "keyboard-controls"
+    ]
+  },
+  {
+    "id": "grammar-help",
+    "family": "Reading and listening",
+    "title": "Short grammar notes",
+    "problem": "A translation alone can hide how a word works in the sentence.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when the learner needs help with a form or construction at the point of reading."
+    },
+    "dataNeeded": "A grammar note for each word, describing it as used in its sentence.",
+    "decision": "Show a brief note with the gloss or in its popup. Use grammatical categories that the language has. Where a form is genuinely ambiguous, say so in the note.",
+    "why": "The note explains the form without requiring a separate grammar lookup.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the portable viewer and song reader.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · render-core-above-the-line.mjs",
+        "url": "https://github.com/techczech/Above-the-Line/blob/b9861ea99ced0391fa894c0dccfb8c464e4e2768/portable/render-core-above-the-line.mjs#L18"
+      },
+      {
+        "label": "Advent engine · word-popover.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/word-popover.js"
+      }
+    ],
+    "related": [
+      "word-lookup",
+      "interlinear-gloss"
+    ]
+  },
+  {
+    "id": "spoken-form",
+    "family": "Reading and listening",
+    "title": "Keep written and spoken forms separate",
+    "problem": "A numeral or abbreviation may be spoken differently from the way it is written.",
+    "whenToUse": {
+      "cases": [
+        "Prose",
+        "Dialogue",
+        "Long-form text"
+      ],
+      "guidance": "Use when reciting the displayed spelling as written would mislead the learner."
+    },
+    "dataNeeded": "The displayed text, the text to be spoken, and a map from the speech back to the displayed words.",
+    "decision": "Keep the original on screen. Use the spoken version for the audio and map its timing back to the written form.",
+    "why": "Readers can recognise the written form while hearing its pronunciation in context.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped with separate written and spoken forms.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "script-to-timing",
+      "sentence-sync"
+    ]
+  },
+  {
+    "id": "playback-controls",
+    "family": "Reading and listening",
+    "title": "Labelled playback controls",
+    "problem": "A reader needs to know what is playing and whether playback has started.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Explainer video"
+      ],
+      "guidance": "Use for any recording the reader can start or resume."
+    },
+    "dataNeeded": "Named recordings and playback events for loading, playing, pausing and failure.",
+    "decision": "Start playback only when the reader asks. Show which recording is active. Update the control when the player reports loading, playing, pausing or failure. Offer Retry after a failure.",
+    "why": "The interface reflects what the player is actually doing.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Online Reader Framework.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · ListeningPanel.tsx",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/listening/ListeningPanel.tsx#L58"
+      }
+    ],
+    "related": [
+      "song-play-pause",
+      "speed-and-seek"
+    ]
+  },
+  {
+    "id": "segment-playback",
+    "family": "Reading and listening",
+    "title": "Play one segment or a sequence",
+    "problem": "Learners need to replay a short line or turn without seeking through a long file.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue"
+      ],
+      "guidance": "Use for listening practice in stable lines, stanzas or turns."
+    },
+    "dataNeeded": "Ordered segment IDs, with a clip or a start and end time for each.",
+    "decision": "Give each unit a play control and mark the active one. Let one player manage the sequence. Ignore events from a clip the reader has already left.",
+    "why": "Replay stays predictable even when the reader switches clips.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Above the Line. An earlier reader had a reported playback failure.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L398"
+      },
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "repeat-segment",
+      "song-line-playback"
+    ]
+  },
+  {
+    "id": "whole-text-recording",
+    "family": "Reading and listening",
+    "title": "Continuous recording of a text",
+    "problem": "Assembled line clips may sound different from a continuous performance or reading.",
+    "whenToUse": {
+      "cases": [
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text"
+      ],
+      "guidance": "Use when fluency, phrasing or the sound of the whole passage matters."
+    },
+    "dataNeeded": "One recording of the whole section, and timings made for that recording.",
+    "decision": "Give the continuous track ordinary play, pause and seek controls. If readers follow the text, give the track its own timings.",
+    "why": "Its timing and phrasing can differ from the line clips, so the line timings do not fit it.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Online Reader Framework.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · ListeningPanel.tsx",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/listening/ListeningPanel.tsx#L68"
+      }
+    ],
+    "related": [
+      "line-sync",
+      "speed-and-seek"
+    ]
+  },
+  {
+    "id": "speed-and-seek",
+    "family": "Reading and listening",
+    "title": "Playback rate and time seek",
+    "problem": "A learner needs to slow a recording or return to a specific moment.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Explainer video"
+      ],
+      "guidance": "Use when a recording supports variable speed and seeking."
+    },
+    "dataNeeded": "Supported rates, duration and current playback time for each source.",
+    "decision": "List the supported speeds as numbers. Keep the seek and resume positions in seconds of the recording when the speed changes.",
+    "why": "The same seek position works at any speed.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Online Reader Framework.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Online Reader Framework · ListeningPanel.tsx",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/listening/ListeningPanel.tsx#L83"
+      },
+      {
+        "label": "Advent engine · studio-speed.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-speed.js"
+      }
+    ],
+    "related": [
+      "song-speed-menu",
+      "video-speed-menu",
+      "skip-and-captions"
+    ]
+  },
+  {
+    "id": "pause-at-segment",
+    "family": "Reading and listening",
+    "title": "Pause at a meaning boundary",
+    "problem": "Some readers need time to process each turn or pair during a continuous reading.",
+    "whenToUse": {
+      "cases": [
+        "Dialogue",
+        "Bilingual text",
+        "Long-form text"
+      ],
+      "guidance": "Use when the text has meaningful units and the reader can choose how much time to take between them."
+    },
+    "dataNeeded": "Ordered units, a cue for the end of each unit, and a distinction between an ordinary pause and a stop at the end of a unit.",
+    "decision": "Offer Play through and Stop after each unit. Resume an ordinary pause in place. After a stop at the end of a unit, move on to the next unit.",
+    "why": "Playback follows the reader’s pace and always stops at the end of a unit.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped for paired passages.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "bilingual-listening",
+      "repeat-segment"
+    ]
+  },
+  {
+    "id": "repeat-segment",
+    "family": "Reading and listening",
+    "title": "Replay or loop a passage",
+    "problem": "A single listen is often too short to check a phrase or practise it aloud.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Bilingual text"
+      ],
+      "guidance": "Use when readers repeatedly attend to the same timed unit."
+    },
+    "dataNeeded": "Segment IDs and start and end cues on the active recording.",
+    "decision": "Offer a single replay and a loop. Leave a pause for practice where it helps. Cancel any repeat that is still waiting to start when the reader changes mode.",
+    "why": "Repeat stays on the intended unit and respects the current recording.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in several readers.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L368-L387"
+      },
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "segment-playback",
+      "one-line-practice"
+    ]
+  },
+  {
+    "id": "recording-switch",
+    "family": "Reading and listening",
+    "title": "Choose the recording for the current text",
+    "problem": "A performance and a spoken reading can use different timing for the same line.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Bilingual text"
+      ],
+      "guidance": "Use when two or more recordings accompany the same text."
+    },
+    "dataNeeded": "A clear label and per-recording cue list, tied to shared text IDs.",
+    "decision": "Let the reader switch by recording name, and keep the current segment. If a recording has no cues, still play it, with less highlighting.",
+    "why": "The learner keeps their place and can tell which recording will play.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "A clear performance or spoken choice was requested on 28 Nov 2026 after an unclear design was rejected.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · song-source.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song-source.js"
+      }
+    ],
+    "related": [
+      "song-recording-sources",
+      "line-sync"
+    ]
+  },
+  {
+    "id": "prepared-speech",
+    "family": "Reading and listening",
+    "title": "Save a prepared speech recording",
+    "problem": "Generating a voice again can change the delivery or invalidate timings.",
+    "whenToUse": {
+      "cases": [
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text"
+      ],
+      "guidance": "Use when the same passage and voice will be used more than once."
+    },
+    "dataNeeded": "The script version, the voice settings, the saved audio and the reader’s position in the text.",
+    "decision": "Generate and check the recording before delivery. Store which text and voice produced it, then resume from the saved text position.",
+    "why": "The same recording can be reviewed, timed and replayed consistently.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prepared speech has been prototyped. Check the voice against the specific recording and passage.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "voice-audition",
+      "export-audio"
+    ]
+  },
+  {
+    "id": "on-demand-speech",
+    "family": "Reading and listening",
+    "title": "Prepare a clip on request",
+    "problem": "A reader may need audio for a passage that has no prepared recording.",
+    "whenToUse": {
+      "cases": [
+        "Dialogue",
+        "Prose",
+        "Poem"
+      ],
+      "guidance": "Use when making every clip ahead of time is impractical."
+    },
+    "dataNeeded": "Segment ID, text and voice settings, and for each clip whether it is being generated and whether it is saved.",
+    "decision": "Show whether the clip is ready. Discard unfinished work when the text or voice changes. Track whether a clip has played and whether it has been saved.",
+    "why": "An old request cannot replace the clip for the current selection.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Above the Line app.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L268-L306"
+      }
+    ],
+    "related": [
+      "prepared-speech",
+      "export-audio"
+    ]
+  },
+  {
+    "id": "browser-read-aloud",
+    "family": "Reading and listening",
+    "title": "Read aloud with browser speech",
+    "problem": "A text may need a listening option when it has no prepared recording.",
+    "whenToUse": {
+      "cases": [
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text"
+      ],
+      "guidance": "Use where browser voices can serve as optional support."
+    },
+    "dataNeeded": "Plain text, its language, the voices installed on the reader’s device, and a text position if the browser supports one.",
+    "decision": "Offer available voices and stop other media before reading aloud. Keep the text readable when speech is unavailable.",
+    "why": "The reader can start listening without opening a separate player, if their device has a voice for the language.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the portable viewer and the Online Reader Framework.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · viewer-above-the-line.js",
+        "url": "https://github.com/techczech/Above-the-Line/blob/b9861ea99ced0391fa894c0dccfb8c464e4e2768/portable/viewer-above-the-line.js#L23"
+      },
+      {
+        "label": "Online Reader Framework · ReadAloudControls.tsx",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/read-aloud/ReadAloudControls.tsx#L24"
+      }
+    ],
+    "related": [
+      "playback-controls",
+      "prepared-speech"
+    ]
+  },
+  {
+    "id": "voice-audition",
+    "family": "Reading and listening",
+    "title": "Compare voices on the same passage",
+    "problem": "A voice label gives little evidence about stress, pacing or pronunciation.",
+    "whenToUse": {
+      "cases": [
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text"
+      ],
+      "guidance": "Use before choosing a voice for reading or listening practice."
+    },
+    "dataNeeded": "The same script for each voice, comparable recordings and a place to record the choice.",
+    "decision": "Listen for pronunciation, stress and pace. Record the reviewer’s choice and any transcription check separately.",
+    "why": "An identical passage lets reviewers compare delivery. Transcription can help find omitted or changed words.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped with a shared passage across voices.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "prepared-speech",
+      "speaker-voice"
+    ]
+  },
+  {
+    "id": "bilingual-listening",
+    "family": "Reading and listening",
+    "title": "Listen to aligned passages in two languages",
+    "problem": "Translations may split sentences differently, so alternating by sentence number can pair unrelated text.",
+    "whenToUse": {
+      "cases": [
+        "Bilingual text",
+        "Long-form text"
+      ],
+      "guidance": "Use when a learner wants to hear a source and translation in sequence."
+    },
+    "dataNeeded": "Meaning pairs written by the author, with the text and timing for each language, and a playback order.",
+    "decision": "Play both sides of each pair in the chosen order and highlight the side that is playing. Replay the whole pair on request.",
+    "why": "Pairing by meaning keeps the two languages together even when they use different numbers of sentences.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped with a parallel view and an optional Focus view.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "parallel-text",
+      "listening-and-display",
+      "sentence-sync"
+    ]
+  },
+  {
+    "id": "line-sync",
+    "family": "Reading and listening",
+    "title": "Follow a recording line by line",
+    "problem": "Listening and reading can drift apart when the reader has to find each line by eye.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue"
+      ],
+      "guidance": "Use when a song, poem or dialogue has reliable line cues."
+    },
+    "dataNeeded": "A line ID and a start and end time for each occurrence of the line in the active recording.",
+    "decision": "Highlight the line at the current time and let the reader seek by selecting it. Give repeated occurrences their own cues.",
+    "why": "The highlight and seek target track the audio actually being heard.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented for spoken audio in Advent. Video timing coverage varies.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "word-sync",
+      "recording-switch",
+      "song-line-playback"
+    ]
+  },
+  {
+    "id": "sentence-sync",
+    "family": "Reading and listening",
+    "title": "Highlight the sentence being spoken",
+    "problem": "A reader following speech can lose the matching sentence or its translation.",
+    "whenToUse": {
+      "cases": [
+        "Bilingual text",
+        "Prose",
+        "Long-form text"
+      ],
+      "guidance": "Use when a recording has sentence timing and reliable ranges in the displayed text."
+    },
+    "dataNeeded": "Cues for each recording, the exact displayed text range for each sentence, and a shared pair ID when the view is parallel.",
+    "decision": "Highlight the sentence using the active recording’s timing, and show its paired text where there is one. Check each language against its own displayed ranges.",
+    "why": "A reader can switch languages or seek and still see the corresponding sentence.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "The Online Reader Framework implements sentence highlighting. In a bilingual reader, test both tracks against their own text.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · use-listening-highlight.ts",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/use-listening-highlight.ts#L11"
+      }
+    ],
+    "related": [
+      "parallel-text",
+      "line-sync",
+      "synoptic-text"
+    ]
+  },
+  {
+    "id": "word-sync",
+    "family": "Reading and listening",
+    "title": "Follow the current spoken word",
+    "problem": "A line highlight can cover too much text when a learner is trying to hear one word.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue"
+      ],
+      "guidance": "Use when a line has measured word times or a clearly labelled estimate."
+    },
+    "dataNeeded": "The active recording and word times or an explicitly estimated timing map.",
+    "decision": "Highlight the current word inside the active line. Label estimated timings. If word times are missing or unreliable, highlight the whole line instead.",
+    "why": "Readers can follow the words and judge how precise the cue is.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Word-by-word follow was requested on 28 Nov 2026. The completeness of measured timing was unconfirmed.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · word-timing.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/word-timing.js"
+      }
+    ],
+    "related": [
+      "line-sync",
+      "song-word-timing",
+      "script-to-timing"
+    ]
+  },
+  {
+    "id": "video-sync",
+    "family": "Reading and listening",
+    "title": "Link video and text",
+    "problem": "An embedded video and its written companion can move independently.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use when a recording and its corresponding lyrics, slides or transcript carry complementary information."
+    },
+    "dataNeeded": "A video identifier, stable text units and cues timed against the video.",
+    "decision": "Selecting a text unit moves the video to it. As the video plays, the active text unit follows. Provide a direct link to the video, if its owner allows it.",
+    "why": "The learner can use either the text or video as a starting point.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Above the Line and Advent. Cue and playback coverage varies by recording and client.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L647-L685"
+      },
+      {
+        "label": "Advent engine · song-video.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song-video.js"
+      }
+    ],
+    "related": [
+      "line-sync",
+      "timed-chapters",
+      "external-media-fallback"
+    ]
+  },
+  {
+    "id": "script-to-timing",
+    "family": "Reading and listening",
+    "title": "Align recording times to the authored script",
+    "problem": "Automated transcripts can differ from the published spelling, punctuation or wording.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Explainer video"
+      ],
+      "guidance": "Use when transcript timings are a starting point for highlighting authored text."
+    },
+    "dataNeeded": "Authored script, timed transcript, recording and a list of uncertain matches.",
+    "decision": "Map timings back to the exact displayed script. Check omissions, additions and substitutions by listening before accepting cues.",
+    "why": "The highlight follows the words the reader actually sees, and doubtful matches can be corrected.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Reusable authoring technique.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "cue-editing",
+      "word-sync",
+      "sentence-sync"
+    ]
+  },
+  {
+    "id": "whole-page",
+    "family": "Reading and listening",
+    "title": "Read the complete text",
+    "problem": "A practice card shows too little of the surrounding passage for continuous reading.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text"
+      ],
+      "guidance": "Use when readers need to browse a whole text or return to earlier lines."
+    },
+    "dataNeeded": "Complete ordered text, section breaks and any optional reading layers.",
+    "decision": "Show the whole text in reading order. Keep it usable with every help layer and playback switched off.",
+    "why": "The reader can see how the lines relate and continue if media fails.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Whole-text reading is implemented. The Advent design used Follow along as its default mode.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L309-L351"
+      },
+      {
+        "label": "Advent engine · studio-view.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-view.js"
+      }
+    ],
+    "related": [
+      "follow-reading",
+      "one-line-practice"
+    ]
+  },
+  {
+    "id": "follow-reading",
+    "family": "Reading and listening",
+    "title": "Follow playback and let the reader scroll away",
+    "problem": "A reader needs the spoken passage in view but may scroll away to check another passage.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when the recording plays through a long text."
+    },
+    "dataNeeded": "The active passage ID, the audio cues, the reader’s Follow setting and the visible reading area.",
+    "decision": "While Follow is on, keep the active passage in view. Do not override manual scrolling or text selection, and respect the reader’s reduced-motion setting. Offer a way back to the current passage.",
+    "why": "Readers can browse away and return without fighting automatic scrolling.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Advent reader and the Online Reader Framework.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Online Reader Framework · use-listening-highlight.ts",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/use-listening-highlight.ts#L35"
+      },
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "focus-reading",
+      "compact-responsive-dock"
+    ]
+  },
+  {
+    "id": "focus-reading",
+    "family": "Reading and listening",
+    "title": "Focus on the current passage",
+    "problem": "Surrounding text can distract a reader trying to follow the current passage.",
+    "whenToUse": {
+      "cases": [
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when a reader wants to concentrate on one segment or meaning pair."
+    },
+    "dataNeeded": "The current passage ID, the paired passage if there is one, and a reading position shared across views.",
+    "decision": "Hide or dim the surrounding text. When Focus closes, restore the same reading position and put keyboard focus somewhere sensible.",
+    "why": "The reader sees less distracting text and keeps their place.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped as an optional view in a bilingual reader.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · README.md",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/README.md#L13"
+      }
+    ],
+    "related": [
+      "follow-reading",
+      "parallel-text"
+    ]
+  },
+  {
+    "id": "one-line-practice",
+    "family": "Reading and listening",
+    "title": "Practise one line at a time",
+    "problem": "A full page offers little room for repeated practice of one difficult line.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue"
+      ],
+      "guidance": "Use when each line or turn can carry its own help and playback actions."
+    },
+    "dataNeeded": "Ordered units, a reading position shared with the whole text, optional layers and replay cues for each recording.",
+    "decision": "Show one line with replay, loop, previous and next controls. Leaving practice returns the reader to the same line in the whole text.",
+    "why": "The reader stays in the same place whether practising or reading the whole text.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Advent after a request on 28 Nov 2026. The exact layout still needs a separate review.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-view.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-view.js"
+      }
+    ],
+    "related": [
+      "whole-page",
+      "repeat-segment",
+      "song-day-tabs",
+      "song-gap-fill"
+    ]
+  },
+  {
+    "id": "slideshow",
+    "family": "Reading and listening",
+    "title": "Present the text as cards",
+    "problem": "A teacher or learner wants to step through a full text in short portions.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when lines, sentences or stanzas make sense as sequential presentation units."
+    },
+    "dataNeeded": "Stable IDs for the chosen units and an optional matching video cue set.",
+    "decision": "Show one card at a time with next and previous controls. Check the video cues again if the unit size changes.",
+    "why": "Readers work through the text in order while media remains tied to the right card.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Above the Line app.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L931-L944"
+      }
+    ],
+    "related": [
+      "reading-unit-choice",
+      "video-sync"
+    ]
+  },
+  {
+    "id": "parallel-text",
+    "family": "Reading and listening",
+    "title": "Parallel bilingual text",
+    "problem": "Separate versions force a reader to remember which passage matches the one they are reading.",
+    "whenToUse": {
+      "cases": [
+        "Bilingual text",
+        "Long-form text"
+      ],
+      "guidance": "Use when the task is to understand a passage while comparing it with a translation."
+    },
+    "dataNeeded": "IDs for meaning pairs written by the author, with the source text and translation for each.",
+    "decision": "Put each pair in two columns on wide screens and in adjacent blocks on phones. Label each language and keep a clear reading order.",
+    "why": "Each translation stays close to its source even when the two sides use different numbers of sentences.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped in a bilingual reader.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "sentence-sync",
+      "bilingual-listening",
+      "synoptic-text"
+    ]
+  },
+  {
+    "id": "media-beside-text",
+    "family": "Reading and listening",
+    "title": "Keep media beside its text",
+    "problem": "A hidden or distant video makes it difficult to read and follow a performance at the same time.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use when learners need the video and lyrics or explanation together."
+    },
+    "dataNeeded": "A media player, the matching text and a responsive layout for both.",
+    "decision": "Show the player and text side by side where there is room. On phones, stack them. Make clear which recording is selected and whether it is playing.",
+    "why": "The text stays within reach when the reader refers back to the recording.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "An earlier layout that hid the video was rejected on 28 Nov 2026. A side-by-side layout was prototyped.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio.css",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/styles/studio.css"
+      }
+    ],
+    "related": [
+      "video-sync",
+      "video-panel-toggle"
+    ]
+  },
+  {
+    "id": "reading-tabs",
+    "family": "Reading and listening",
+    "title": "Tabs for distinct reading activities",
+    "problem": "Practice and background material compete for space with the main reading activity.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use when a lesson has distinct activities the learner can open directly."
+    },
+    "dataNeeded": "Named panels with real content and a shared position if panels use the same text.",
+    "decision": "Give each activity a tab. Keep the current line across tab changes and make playback state clear.",
+    "why": "Learners can move straight to the activity they want.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Tabs were requested for the Advent song reader on 28 Nov 2026. The prototype layout was unreviewed.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-tabs.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-tabs.js"
+      }
+    ],
+    "related": [
+      "song-day-tabs",
+      "keyboard-controls",
+      "url-state"
+    ]
+  },
+  {
+    "id": "speaker-label",
+    "family": "Reading and listening",
+    "title": "Separate speaker labels from spoken text",
+    "problem": "If a name is stored as a word of dialogue it can be glossed or read aloud by mistake.",
+    "whenToUse": {
+      "cases": [
+        "Dialogue"
+      ],
+      "guidance": "Use for dialogue, interviews and dramatised readings."
+    },
+    "dataNeeded": "A speaker field for each turn, and the original words of the turn.",
+    "decision": "Display the speaker as a label. Include the name in the spoken text only when the recording actually says it.",
+    "why": "Readers can follow the exchange without altering the script.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "The annotation format is established. The layout needs a separate review.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L326"
+      }
+    ],
+    "related": [
+      "speaker-voice",
+      "segment-playback"
+    ]
+  },
+  {
+    "id": "speaker-voice",
+    "family": "Reading and listening",
+    "title": "Keep a consistent voice for each speaker",
+    "problem": "Readers can lose track of the dialogue if a speaker changes voice mid-way.",
+    "whenToUse": {
+      "cases": [
+        "Dialogue"
+      ],
+      "guidance": "Use when roles are distinguishable by voice in a prepared or generated recording."
+    },
+    "dataNeeded": "Speaker IDs, voice choices and clips for each turn.",
+    "decision": "Assign one voice to each speaker. Listen to check that each role keeps its voice, and remake the clips affected by any voice change.",
+    "why": "Consistent voices help listeners tell turns apart.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "A coarse voice override exists in Above the Line. Reusable per-speaker assignment remains a prototype.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L411-L465"
+      }
+    ],
+    "related": [
+      "speaker-label",
+      "voice-audition"
+    ]
+  },
+  {
+    "id": "section-navigation",
+    "family": "Reading and listening",
+    "title": "Navigate by section or passage",
+    "problem": "A single next control can obscure whether it advances the text or skips within the recording.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when readers need to jump between sections, stanzas or meaning pairs."
+    },
+    "dataNeeded": "Stable section or passage IDs, labels, order and current text position.",
+    "decision": "Offer a contents list or passage controls, as the text needs. Keep media skip as a separate control. Leave out the section arrows when there is only one section.",
+    "why": "The learner can move to another part of the text without guessing what a control does.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Section navigation is available in the Online Reader Framework.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · README.md",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/README.md#L11"
+      }
+    ],
+    "related": [
+      "compact-responsive-dock",
+      "timed-chapters"
+    ]
+  },
+  {
+    "id": "progress-and-resume",
+    "family": "Reading and listening",
+    "title": "Resume reading and listening",
+    "problem": "A reader who returns may have to find both their passage and recording position again.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when texts or recordings span more than one sitting."
+    },
+    "dataNeeded": "A stable reading position and a playback time for each recording.",
+    "decision": "Save the reading position separately from each recording’s time. Browser storage belongs to one device, so do not rely on it elsewhere, and cope when it is unavailable.",
+    "why": "A new recording or changed playback source cannot inherit an unrelated time.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "The Online Reader Framework saves listening position.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Online Reader Framework · listening-controller.ts",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/listening/listening-controller.ts#L42"
+      },
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "url-state",
+      "notes-and-marks"
+    ]
+  },
+  {
+    "id": "notes-and-marks",
+    "family": "Reading and listening",
+    "title": "Notes and bookmarks on the text",
+    "problem": "Readers lose the context for a note when it is stored away from the passage.",
+    "whenToUse": {
+      "cases": [
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when readers need to revisit, annotate or export a selection."
+    },
+    "dataNeeded": "A stable passage or text range, the note itself and the version of the text it refers to.",
+    "decision": "Put the note and bookmark actions near the selected text and leave the reading position where it is. Say where marks are saved, and offer export where readers need it.",
+    "why": "A reader can find the note again at the relevant text.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "The Online Reader Framework stores reading notes. Check export support in the target reader.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · README.md",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/README.md#L15"
+      }
+    ],
+    "related": [
+      "progress-and-resume",
+      "url-state"
+    ]
+  },
+  {
+    "id": "study-activities",
+    "family": "Reading and listening",
+    "title": "Separate practice activities from reading progress",
+    "problem": "Reading through a text and completing an exercise are different accomplishments.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when readers need to practise vocabulary, translation or grammar after reading."
+    },
+    "dataNeeded": "Text-linked prompts, any checked answers and optional exercise results.",
+    "decision": "Make practice directly accessible. Keep exercise results separate from where the reader left the text.",
+    "why": "Readers can repeat exercises or return to reading independently.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "An exercises tab was requested on 28 Nov 2026. The scoring design was unreviewed.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · StudyModeView.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/StudyModeView.tsx#L83"
+      },
+      {
+        "label": "Advent engine · studio-exercises.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-exercises.js"
+      }
+    ],
+    "related": [
+      "song-gap-fill",
+      "reading-tabs"
+    ]
+  },
+  {
+    "id": "timed-chapters",
+    "family": "Reading and listening",
+    "title": "Jump to sections of a recording",
+    "problem": "Finding a topic in a long recording takes repeated scrubbing.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use for recordings with named sections or a transcript outline."
+    },
+    "dataNeeded": "Chapter names, recording timestamps and matching section IDs.",
+    "decision": "Link each chapter to its time in the recording and to its written section. Use finer cues where the text must be highlighted as it plays.",
+    "why": "An outline gets readers to the right topic without promising sentence-level alignment.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Reusable companion pattern.",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-video.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-video.js"
+      }
+    ],
+    "related": [
+      "video-chapter-contents",
+      "video-sync"
+    ]
+  },
+  {
+    "id": "compact-responsive-dock",
+    "family": "Reading and listening",
+    "title": "Compact playback and navigation bar",
+    "problem": "A large control area can cover the text or push important controls off a phone screen.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when playback and passage navigation should stay within reach."
+    },
+    "dataNeeded": "The current recording and passage, named controls and size limits for narrow screens.",
+    "decision": "Fit the essential controls on a screen 390 px wide. Make touch targets easy to hit and give every control a full accessible name. Test large text, landscape orientation and the Next control.",
+    "why": "Readers can control playback and navigation while the passage stays visible.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped with playback and navigation together in a single bar.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio.css",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/styles/studio.css"
+      }
+    ],
+    "related": [
+      "playback-controls",
+      "section-navigation"
+    ]
+  },
+  {
+    "id": "theme",
+    "family": "Reading and listening",
+    "title": "Readable light and dark themes",
+    "problem": "Word glosses, highlights and focus indicators can disappear in a different colour scheme.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Bilingual text",
+        "Long-form text",
+        "Calendar",
+        "Explainer video"
+      ],
+      "guidance": "Use when the material follows system appearance or offers its own theme preference."
+    },
+    "dataNeeded": "Theme colours for text, focus, highlights, popups and backgrounds.",
+    "decision": "Offer light, dark and system appearance. Check each kind of annotation and state in both themes.",
+    "why": "Controls and reading cues stay legible across appearances.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Online Reader Framework and Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Online Reader Framework · README.md",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/README.md#L13"
+      },
+      {
+        "label": "Advent engine · preferences.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/preferences.js"
+      }
+    ],
+    "related": [
+      "keyboard-controls",
+      "layer-visibility"
+    ]
+  },
+  {
+    "id": "keyboard-controls",
+    "family": "Reading and listening",
+    "title": "Keyboard access that preserves reading",
+    "problem": "Global shortcuts can interfere with basic scrolling, selecting or editing text.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Bilingual text",
+        "Long-form text",
+        "Calendar",
+        "Explainer video"
+      ],
+      "guidance": "Use when readers navigate layers, playback or panels with a keyboard."
+    },
+    "dataNeeded": "Focusable controls, named actions, visible focus styles and any documented shortcuts.",
+    "decision": "Make standard keyboard navigation work first. Limit any extra shortcuts to the control they belong to. Keep normal text editing and browser behaviour working.",
+    "why": "Keyboard users can operate the reader without losing ordinary reading actions.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in readers and companions. Earlier readers had shortcut conflicts.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-tabs.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-tabs.js"
+      }
+    ],
+    "related": [
+      "word-lookup",
+      "reading-tabs"
+    ]
+  },
+  {
+    "id": "url-state",
+    "family": "Reading and listening",
+    "title": "Link to a reading position or view",
+    "problem": "A shared link to a whole reader can leave someone hunting for the intended passage.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Prose",
+        "Long-form text",
+        "Bilingual text",
+        "Explainer video"
+      ],
+      "guidance": "Use when another reader should open a specific section, pair or activity."
+    },
+    "dataNeeded": "Stable published IDs and shareable display settings.",
+    "decision": "Put the settings that are safe to share in the URL. Handle links to missing targets without an error. Keep private notes out of the link.",
+    "why": "A passage can be cited or reopened without copying personal state.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Prototyped for sharing a reading position and view.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Online Reader Framework · README.md",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/README.md#L11"
+      },
+      {
+        "label": "Advent engine · studio-tabs.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-tabs.js"
+      }
+    ],
+    "related": [
+      "section-navigation",
+      "calendar-popup-and-page"
+    ]
+  },
+  {
+    "id": "hosted-media",
+    "family": "Reading and listening",
+    "title": "Test recordings at the viewing address",
+    "problem": "A recording present during local testing can fail from the delivered page.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Explainer video"
+      ],
+      "guidance": "Use whenever a reader depends on hosted audio or video."
+    },
+    "dataNeeded": "Final page and media URLs, exact filenames, content types and the host’s access and seeking behaviour.",
+    "decision": "Test playback and seeking from the viewing address with the intended reader access. Check media type, filename and range handling.",
+    "why": "The delivery check can catch failures that a file-existence check misses.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "An earlier reader had an audio failure. Test playback at the replacement address.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · media.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/media.ts"
+      }
+    ],
+    "related": [
+      "portable-bundle",
+      "external-media-fallback"
+    ]
+  },
+  {
+    "id": "portable-bundle",
+    "family": "Reading and listening",
+    "title": "A reader that opens offline",
+    "problem": "A reader may have to open the material on a device with limited or intermittent internet access.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when the text or recordings must travel as an attachment or offline package."
+    },
+    "dataNeeded": "Editable annotation, standalone HTML and any locally bundled authorised audio.",
+    "decision": "Make the text and layers work without a network. Bundle audio only where you have promised it, and test each clip with the network disconnected.",
+    "why": "Essential reading remains available even when speech or a remote service is unavailable.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Above the Line exports a text-only offline reader.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · render-core-above-the-line.mjs",
+        "url": "https://github.com/techczech/Above-the-Line/blob/b9861ea99ced0391fa894c0dccfb8c464e4e2768/portable/render-core-above-the-line.mjs#L14"
+      }
+    ],
+    "related": [
+      "framework-reader",
+      "hosted-media",
+      "export-audio"
+    ]
+  },
+  {
+    "id": "export-audio",
+    "family": "Reading and listening",
+    "title": "Export annotations with their saved audio",
+    "problem": "A successful play can be mistaken for a saved recording that will survive backup and restore.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when prepared clips should travel with the annotation or survive reinstall."
+    },
+    "dataNeeded": "Annotation IDs, clip bytes, source or settings metadata and save status.",
+    "decision": "Keep each saved clip linked to its annotation when exporting and restoring. Report saves that are pending or partial. Restore into a fresh browser profile and check that the audio and IDs match.",
+    "why": "The export can be checked as a usable backup of the work.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Above the Line. Save, backup and playback were prioritised on 19 Nov 2026.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · App.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/App.tsx#L369-L425"
+      }
+    ],
+    "related": [
+      "prepared-speech",
+      "on-demand-speech",
+      "portable-bundle"
+    ]
+  },
+  {
+    "id": "external-media-fallback",
+    "family": "Reading and listening",
+    "title": "Direct link for an unavailable embed",
+    "problem": "An embedded recording may show up on a page but fail to play for a reader.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use when the recording is embedded from an authorised host."
+    },
+    "dataNeeded": "Embed URL, authorised direct link and source credit.",
+    "decision": "Show a direct link and keep the text or activity available when the embed is blocked or stalls.",
+    "why": "The reader can try the source directly and still use the written material.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "The Advent song reader provides a link to the source video.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · song-video.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song-video.js"
+      }
+    ],
+    "related": [
+      "video-sync",
+      "hosted-media"
+    ]
+  },
+  {
+    "id": "framework-reader",
+    "family": "Reading and listening",
+    "title": "Use the Online Reader Framework for glossed text",
+    "problem": "A standalone player can duplicate navigation, preferences and listening controls already present in a publication.",
+    "whenToUse": {
+      "cases": [
+        "Prose",
+        "Long-form text",
+        "Bilingual text"
+      ],
+      "guidance": "Use when glossed text belongs inside an existing book or long publication."
+    },
+    "dataNeeded": "Structured sections, text IDs that do not change, gloss layers and one active recording for each section.",
+    "decision": "Use the Online Reader Framework for navigation, search, preferences and listening. Where a section needs glosses, add a component that draws them from the annotation data.",
+    "why": "The glossed section shares the book’s reading controls and position.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Framework use is established. Integration of first-class gloss layers was drafted.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Online Reader Framework · PublicationReader.tsx",
+        "url": "https://github.com/techczech/onlinereaderframework/blob/4a24d85aabd03b9dbadee22b876bef091d688343/packages/reader-core/src/original/PublicationReader.tsx#L50"
+      }
+    ],
+    "related": [
+      "portable-bundle",
+      "layer-visibility"
+    ]
+  },
+  {
+    "id": "cue-editing",
+    "family": "Reading and listening",
+    "title": "Edit time cues against the recording",
+    "problem": "Even a small mismatch between audio and a cue can highlight the wrong line.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Explainer video"
+      ],
+      "guidance": "Use when authors need to correct line or segment timing by ear."
+    },
+    "dataNeeded": "Per-recording stable IDs, editable cue bounds and the corresponding recording.",
+    "decision": "Provide start and end controls beside playback. Check ordering and overlap before saving the revised cues.",
+    "why": "Authors can correct sync by listening and replaying the affected passage.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Above the Line app.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L899-L929"
+      }
+    ],
+    "related": [
+      "script-to-timing",
+      "video-sync"
+    ]
+  },
+  {
+    "id": "video-panel-toggle",
+    "family": "Reading and listening",
+    "title": "Hide video while continuing to read",
+    "problem": "A video can take space away from a text the reader wants to follow closely.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use when video is optional during reading or audio-only listening."
+    },
+    "dataNeeded": "A persistent player, a visible panel toggle and a shared text position.",
+    "decision": "Let the text widen when the video is hidden. Keep the player state and reading position when the panel is reopened.",
+    "why": "The reader can use the space for text and return to the same moment in the video.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Above the Line app.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L881-L884"
+      }
+    ],
+    "related": [
+      "media-beside-text",
+      "hide-listening-panel"
+    ]
+  },
+  {
+    "id": "export-image-print",
+    "family": "Reading and listening",
+    "title": "Print or export a glossed passage",
+    "problem": "A teacher may need to carry one prepared passage into a slide or handout.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when a glossed text must be shared on paper or in another document."
+    },
+    "dataNeeded": "Annotated units, the selected passage and enabled reading layers.",
+    "decision": "Export a stanza as an image or print the full glossed text. Let the output reflect the selected layers.",
+    "why": "The teacher can reuse the material with the intended level of help visible.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Above the Line.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L320"
+      }
+    ],
+    "related": [
+      "interlinear-gloss",
+      "layer-visibility"
+    ]
+  },
+  {
+    "id": "skip-and-captions",
+    "family": "Reading and listening",
+    "title": "Media skip and captions",
+    "problem": "Readers need quick ways to replay a few seconds or follow spoken content in writing.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Explainer video"
+      ],
+      "guidance": "Use with a recording that supports timed media controls and has caption data."
+    },
+    "dataNeeded": "Recording duration, time skip interval and captions where available.",
+    "decision": "Add labelled skip-by-seconds buttons and caption controls next to the volume and full-screen controls. Keep navigation through the text separate.",
+    "why": "The reader can step through the recording by seconds, separately from moving through the text.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in companion pages.",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [],
+    "related": [
+      "speed-and-seek",
+      "video-written-companion"
+    ]
+  },
+  {
+    "id": "reading-unit-choice",
+    "family": "Reading and listening",
+    "title": "Choose line, sentence or stanza",
+    "problem": "A single reading unit may split a poem awkwardly or combine too much of a prose passage.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Poem",
+        "Dialogue",
+        "Prose"
+      ],
+      "guidance": "Use when learners or teachers need to step through the same text at different scales."
+    },
+    "dataNeeded": "Stable IDs for line, sentence and stanza units and any matching cue lists.",
+    "decision": "Default to lines for poems and dialogue, and sentences for prose. Recheck cue IDs whenever the unit changes.",
+    "why": "The units fit the text and the attached recordings stay in sync.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in the Above the Line app.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Above the Line · SlideshowPlayer.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/SlideshowPlayer.tsx#L69-L78"
+      }
+    ],
+    "related": [
+      "slideshow",
+      "cue-editing"
+    ]
+  },
+  {
+    "id": "calendar-date-gate",
+    "family": "Daily door calendar",
+    "title": "Open doors by calendar date",
+    "problem": "Future lessons can be read in the page source when a calendar hides them only in the browser.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when learners should receive one new activity on each scheduled day."
+    },
+    "dataNeeded": "A calendar time zone, opening dates and a server clock.",
+    "decision": "Check the date on the server each time a page is requested. The 2026 calendars open each door at midnight in Europe/London.",
+    "why": "One deployment can serve the whole schedule. No job has to run at each midnight.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · calendar.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/calendar.ts"
+      },
+      {
+        "label": "Advent engine · date-gating decision",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/adr/0001-worker-gates-doors-by-date.md"
+      }
+    ],
+    "related": [
+      "calendar-locked-response",
+      "calendar-opening-checks"
+    ]
+  },
+  {
+    "id": "calendar-locked-response",
+    "family": "Daily door calendar",
+    "title": "Keep locked content out of every public response",
+    "problem": "A locked door can still leak its contents through a feed, preview or direct media URL.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when the complete calendar is uploaded before all doors open."
+    },
+    "dataNeeded": "The opening schedule, the addresses of the raw content and media, and every public channel that carries a day.",
+    "decision": "Keep the raw day and data addresses internal. For a locked day, return only its opening date and the offer to subscribe, and tell browsers and caches not to store the response (no-store). Apply the same lock to the feed, sitemap, preview, image and media responses.",
+    "why": "The whole edition can be prepared early while the content of future days stays out of public responses.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · worker.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/worker.ts"
+      }
+    ],
+    "related": [
+      "calendar-date-gate",
+      "calendar-private-source"
+    ]
+  },
+  {
+    "id": "calendar-private-source",
+    "family": "Daily door calendar",
+    "title": "Keep the running calendar’s source private",
+    "problem": "Publishing the source tree can disclose future days or media still awaiting a rights decision.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Project workflow"
+      ],
+      "guidance": "Use when the working repository contains material that is embargoed or still under rights review."
+    },
+    "dataNeeded": "A source repository, a publication schedule and rights decisions for each item.",
+    "decision": "Keep the working repository private while the calendar runs. Publish day content through the calendar’s own date and readiness rules.",
+    "why": "Repository visibility and the website’s release schedule protect different copies of the material.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent project decision.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent engine · content-contract.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/content-contract.md#date-gating-and-review"
+      }
+    ],
+    "related": [
+      "calendar-locked-response",
+      "song-review-copy"
+    ]
+  },
+  {
+    "id": "calendar-unavailable-day",
+    "family": "Daily door calendar",
+    "title": "Show a clear fallback for a missing day",
+    "problem": "A dated door can arrive before the content is ready.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when production and publication dates can get out of step."
+    },
+    "dataNeeded": "Scheduled day and explicit content readiness.",
+    "decision": "For a due day without ready content, show “currently unavailable” at its normal address.",
+    "why": "The reader can understand what happened and return to a stable link later.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · pages.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/pages.ts"
+      }
+    ],
+    "related": [
+      "calendar-date-gate",
+      "calendar-day-folder"
+    ]
+  },
+  {
+    "id": "calendar-length",
+    "family": "Daily door calendar",
+    "title": "Choose the start date and door count",
+    "problem": "A teaching calendar may start earlier or later than the first day of a month.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when dates follow a course, season or local teaching schedule."
+    },
+    "dataNeeded": "Opening date and number of daily doors.",
+    "decision": "Set the start date and a length of 1 to 31 days. The 2026 song calendar has 25 doors, starting on 30 Nov.",
+    "why": "The activity sequence can match the teaching period.",
+    "quotes": [
+      {
+        "text": "We can make 25 since advent begins on 30 Nov this year",
+        "date": "2026-11-27"
+      }
+    ],
+    "statusKind": "approved",
+    "status": "Specified in the Advent calendar contract.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · calendar.yaml",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/calendar.yaml"
+      }
+    ],
+    "related": [
+      "calendar-date-gate",
+      "calendar-year-address"
+    ]
+  },
+  {
+    "id": "calendar-popup-and-page",
+    "family": "Daily door calendar",
+    "title": "Quick preview and a linkable day page",
+    "problem": "A short preview alone gives readers no stable address for sharing or returning to a lesson.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when the grid supports browsing and each day needs space for a full activity."
+    },
+    "dataNeeded": "A day summary, its canonical address and full day content.",
+    "decision": "Open a short popup from the door, with a link to a page for that day. Use the page address in calendar events.",
+    "why": "The grid supports quick browsing and each activity remains independently linkable.",
+    "quotes": [
+      {
+        "text": "the winows should give a quick popup but alo open as their own page people can link to because I want there to be mor einformation and also that will be the link on the add it to your calendar option",
+        "date": "2026-11-28"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 28 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · day-panel.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/day-panel.js"
+      }
+    ],
+    "related": [
+      "calendar-subscribe",
+      "calendar-year-address",
+      "url-state",
+      "calendar-article-preview"
+    ]
+  },
+  {
+    "id": "calendar-article-preview",
+    "family": "Daily door calendar",
+    "title": "Use the article opening as the door preview",
+    "problem": "Writing a separate preview for a short article can duplicate the opening paragraph.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Prose"
+      ],
+      "guidance": "Use when an article is the day’s main activity and its opening can stand alone."
+    },
+    "dataNeeded": "A short Markdown article and an opening paragraph that makes sense on its own.",
+    "decision": "Use the first paragraph in the door popup. Add headings to the full article when it needs named sections.",
+    "why": "A single opening supplies enough context for the preview and stays in step with the published article.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Specified in the Advent content contract and shown in the engine demo.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent demo · sample article",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/02/body.md"
+      }
+    ],
+    "related": [
+      "calendar-popup-and-page",
+      "calendar-day-folder"
+    ]
+  },
+  {
+    "id": "calendar-year-address",
+    "family": "Daily door calendar",
+    "title": "Short year addresses",
+    "problem": "Long edition URLs are hard to remember and older links may still circulate.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use for recurring editions on a stable calendar site."
+    },
+    "dataNeeded": "Edition year, canonical path and redirects from previous paths.",
+    "decision": "Use a short path such as /2026 and permanently redirect the old longer path.",
+    "why": "Readers can guess the address for another year or reuse an old link.",
+    "quotes": [
+      {
+        "text": "let's make the url for 2026 advent.czechly.com/2026 not anything longer - same patter for the previous ones",
+        "date": "2026-11-28"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 28 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · sites.yaml",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/config/sites.yaml"
+      }
+    ],
+    "related": [
+      "calendar-host-editions",
+      "finished-calendar-grid"
+    ]
+  },
+  {
+    "id": "calendar-host-editions",
+    "family": "Daily door calendar",
+    "title": "Share an engine across sites and editions",
+    "problem": "Separate builds for each site or year can make the same calendar behaviour drift.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when several teaching sites have calendar editions with their own hosts and archives."
+    },
+    "dataNeeded": "Host-to-site mapping, edition list and per-edition view.",
+    "decision": "Choose the site from the host name in the address and the edition from the year. Show earlier editions inside the site, either as a grid built by the engine or as the embedded original.",
+    "why": "Sites can share behaviour while keeping their own material and addresses.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · sites.yaml",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/config/sites.yaml"
+      }
+    ],
+    "related": [
+      "calendar-year-address",
+      "finished-calendar-embed"
+    ]
+  },
+  {
+    "id": "calendar-review-all",
+    "family": "Daily door calendar",
+    "title": "Review all delivered doors together",
+    "problem": "Testing one open day at a time gives reviewers little chance to catch problems before release.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Project workflow"
+      ],
+      "guidance": "Use when draft or future lessons need pre-release review."
+    },
+    "dataNeeded": "A review route, each delivered day’s readiness status and an access policy suitable for the material.",
+    "decision": "Offer a review copy that shows all delivered days before they open and labels drafts. Leave it out of the calendar grid and feeds. Require access control for restricted material.",
+    "why": "Reviewers can work ahead of the schedule while learners use the ordinary date-gated calendar.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent engine · worker.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/worker.ts"
+      }
+    ],
+    "related": [
+      "song-review-copy",
+      "calendar-date-gate"
+    ]
+  },
+  {
+    "id": "calendar-subscribe",
+    "family": "Daily door calendar",
+    "title": "Feeds and calendar reminders",
+    "problem": "Learners may forget to return for the next activity.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when readers want reminders through a feed or their own calendar."
+    },
+    "dataNeeded": "Details of each opened day, the address of its page, the event dates, and options for the event time and a start alarm.",
+    "decision": "Provide RSS, JSON Feed and a calendar download. Let readers choose an event time and start alarm.",
+    "why": "Readers can choose how to be reminded. The 2026 edition used these subscriptions without running a mailing list.",
+    "quotes": [
+      {
+        "text": "ok, let's not do the mailing then - not worth it for this unless I wanted to build up a subscriber base",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · calendar-file.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/calendar-file.ts"
+      }
+    ],
+    "related": [
+      "calendar-popup-and-page",
+      "calendar-opening-checks"
+    ]
+  },
+  {
+    "id": "calendar-day-folder",
+    "family": "Daily door calendar",
+    "title": "One content folder per day",
+    "problem": "Platform changes and lesson writing can block each other if both require changes to the same files.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Project workflow"
+      ],
+      "guidance": "Use when several people prepare material for one calendar."
+    },
+    "dataNeeded": "One folder per day, its metadata and a written content contract.",
+    "decision": "In the Advent project, each author put a day’s content in one folder and submitted it through the same release process.",
+    "why": "Adding a lesson means changing only that day’s folder.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent delivery practice.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent engine · content-contract.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/content-contract.md"
+      }
+    ],
+    "related": [
+      "work-platform-and-content",
+      "calendar-deploy-ahead"
+    ]
+  },
+  {
+    "id": "calendar-deploy-ahead",
+    "family": "Daily door calendar",
+    "title": "Deploy ready content before opening time",
+    "problem": "A version can still be propagating when the scheduled door opens.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Project workflow"
+      ],
+      "guidance": "Use when the release goes through distributed hosting."
+    },
+    "dataNeeded": "Opening time, measured deployment delay and a readiness check.",
+    "decision": "Allow time for propagation before the door opens. The Advent workflow allowed at least ten minutes.",
+    "why": "Readers at opening time are more likely to reach a version with the ready lesson.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent operational decision (2 Dec 2026).",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent engine · 0001-worker-gates-doors-by-date.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/adr/0001-worker-gates-doors-by-date.md"
+      }
+    ],
+    "related": [
+      "calendar-opening-checks",
+      "calendar-date-gate"
+    ]
+  },
+  {
+    "id": "song-interlinear-lyrics",
+    "family": "Song day",
+    "title": "Gloss the lyrics and translate each line",
+    "problem": "Switching between lyrics and a dictionary breaks the connection between words and the sung line.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use for lyrics whose wording the learner is allowed to see in the lesson."
+    },
+    "dataNeeded": "Lyrics in the Above the Line annotation format, with a gloss and a grammar note for each word and a translation for each line.",
+    "decision": "Show the original words with glosses and grammar notes, and a fluent translation for each line.",
+    "why": "The learner can check meaning without leaving the song.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Specified in the Advent song contract.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Above the Line · types.ts",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/types.ts#L2-L23"
+      },
+      {
+        "label": "Advent engine · song.atl.json",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/01/song.atl.json"
+      }
+    ],
+    "related": [
+      "interlinear-gloss",
+      "line-translation",
+      "song-reading-layers"
+    ]
+  },
+  {
+    "id": "song-recording-sources",
+    "family": "Song day",
+    "title": "Offer the sung recording and a spoken reading",
+    "problem": "A song performance can be difficult to parse at first, even with lyrics visible.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when the learner benefits from both authentic performance and slower speech."
+    },
+    "dataNeeded": "An authorised performance embed, a prepared slow reading and separate line timings for each.",
+    "decision": "Embed the commercial recording where permitted, and label the slow track Spoken reading. Use each source’s own line timings.",
+    "why": "The slow spoken version supports practice, and the original performance stays available.",
+    "quotes": [
+      {
+        "text": "use the Spoken reading label",
+        "date": "2026-11-28"
+      }
+    ],
+    "statusKind": "approved",
+    "status": "The Spoken reading label was specified on 28 Nov 2026.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · day.yaml",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/01/day.yaml"
+      }
+    ],
+    "related": [
+      "recording-switch",
+      "song-line-playback",
+      "video-sync"
+    ]
+  },
+  {
+    "id": "song-line-playback",
+    "family": "Song day",
+    "title": "Play a lyric line from the line itself",
+    "problem": "A learner needs to replay the exact line that was just difficult to hear.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use with timed lyrics and a recording that supports seeking."
+    },
+    "dataNeeded": "Line IDs, a play action for each line and cue ranges on the selected source.",
+    "decision": "Give each line its own Play control and let selecting a line play it. Use the active source and indicate the current line.",
+    "why": "Replay takes one action where the learner is already reading.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "segment-playback",
+      "line-sync",
+      "song-play-pause"
+    ]
+  },
+  {
+    "id": "song-reading-layers",
+    "family": "Song day",
+    "title": "Layer switches and a full translation that stays visible",
+    "problem": "A reader can misread a layer switch or have to keep reopening the full translation.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when lyrics include optional help and a complete translated version."
+    },
+    "dataNeeded": "Word meanings, line translations, grammar and a full translation.",
+    "decision": "Use separate switches for Word meanings, Line translation and Grammar. Show a filled switch when its layer is visible. Start with Grammar off and leave the full translation beneath the lyrics.",
+    "why": "Readers can see which help is active and can always read the complete translation.",
+    "quotes": [
+      {
+        "text": "button works th other way round - should be full when translaiot snowihg",
+        "date": "2026-11-29"
+      },
+      {
+        "text": "let's give an option for grammar glosses but off by default",
+        "date": "2026-11-29"
+      },
+      {
+        "text": "(better still) ditch this button",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-view.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-view.js"
+      },
+      {
+        "label": "Above the Line · AnnotationOutput.tsx",
+        "url": "https://github.com/techczech/Above-the-Line/blob/31f7ea19dbd477bc871261f209f80e4c19aebd61/components/AnnotationOutput.tsx#L285"
+      }
+    ],
+    "related": [
+      "layer-visibility",
+      "line-translation",
+      "song-line-spacing"
+    ]
+  },
+  {
+    "id": "song-line-spacing",
+    "family": "Song day",
+    "title": "Group each lyric line with its help",
+    "problem": "A gloss or translation can look as though it belongs to the neighbouring line.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when a line has word glosses and a line translation visible at the same time."
+    },
+    "dataNeeded": "The line structure of the lyrics, which gloss belongs to which word, and a translation for each line.",
+    "decision": "Set each gloss close above its word and the line translation close below the lyric line. Leave more space between one line block and the next.",
+    "why": "Spacing shows which annotations belong to which line.",
+    "quotes": [
+      {
+        "text": "not enough line separation ... even harder to see which bit gosses relate to",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio.css",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/styles/studio.css"
+      }
+    ],
+    "related": [
+      "song-reading-layers",
+      "interlinear-gloss"
+    ]
+  },
+  {
+    "id": "song-word-timing",
+    "family": "Song day",
+    "title": "Highlight each word slightly before it is sung",
+    "problem": "A late highlight can make the learner’s eye chase the voice.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when word cues are close enough for a small visual lead to help."
+    },
+    "dataNeeded": "Start and end times for each word in the recording, and the start and end of the line that contains them.",
+    "decision": "Start each highlight about a quarter of a second before the voice. Keep the highlight continuous between words. Give short words a highlight long enough to see.",
+    "why": "Learners can look ahead just before a word is sung or spoken.",
+    "quotes": [
+      {
+        "text": "better to err on highlighting the next word a bit earlier to guide the eye rather than track behind ... as soon as a word stops or even on the last sound",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Timing direction specified on 29 Nov 2026. The lead is an Advent implementation choice.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · word-timing.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/word-timing.js"
+      }
+    ],
+    "related": [
+      "word-sync",
+      "line-sync"
+    ]
+  },
+  {
+    "id": "song-play-pause",
+    "family": "Song day",
+    "title": "Show Pause while the song plays",
+    "problem": "A Play label that stays in place obscures how to stop the active recording.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when a song can start from either the main player or a lyric line."
+    },
+    "dataNeeded": "Playback state for the active source and controls linked to it.",
+    "decision": "Change the relevant Play controls to Pause during playback and return them to Play when playback pauses or ends.",
+    "why": "The visible action matches what the learner can do now.",
+    "quotes": [
+      {
+        "text": "should turn into pause while playing",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · song.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/song.js"
+      }
+    ],
+    "related": [
+      "song-line-playback",
+      "playback-controls"
+    ]
+  },
+  {
+    "id": "song-day-tabs",
+    "family": "Song day",
+    "title": "Put the song and practice before the background",
+    "problem": "Background text can delay access to the recording and practice.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when a song lesson has listening, line practice, exercises, vocabulary and contextual material."
+    },
+    "dataNeeded": "Content and labels for each activity panel.",
+    "decision": "Order the tabs: The song, One line at a time, Exercises, Vocabulary, About the song.",
+    "why": "The learner encounters the song first and can choose background when needed.",
+    "quotes": [
+      {
+        "text": "should be last tab",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-tabs.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-tabs.js"
+      }
+    ],
+    "related": [
+      "reading-tabs",
+      "one-line-practice",
+      "song-vocabulary-export"
+    ]
+  },
+  {
+    "id": "song-vocabulary-export",
+    "family": "Song day",
+    "title": "Export the vocabulary list",
+    "problem": "Learners may already use a flashcard tool and need to take the vocabulary with them.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when the lesson includes a curated list of words or phrases."
+    },
+    "dataNeeded": "Per-day vocabulary records and field mappings for each export.",
+    "decision": "Offer Anki CSV, Quizlet text and plain CSV directly from the vocabulary tab.",
+    "why": "Learners can reuse the same curated items in their preferred tool without an account on the teaching site.",
+    "quotes": [
+      {
+        "text": "the vocabulary should be exportable to vocab tools",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-vocabulary.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-vocabulary.js"
+      },
+      {
+        "label": "Advent demo · vocabulary data",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/01/vocab.json"
+      }
+    ],
+    "related": [
+      "song-day-tabs",
+      "study-activities"
+    ]
+  },
+  {
+    "id": "song-gap-fill",
+    "family": "Song day",
+    "title": "Fill lyric gaps with authored distractors",
+    "problem": "A multiple-choice gap teaches little if the alternatives are arbitrary or implausible.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when hearing or reading a line can help the learner distinguish plausible forms or words."
+    },
+    "dataNeeded": "The words to blank out, the correct answer and wrong alternatives written for each gap.",
+    "decision": "Use one or two authored gaps in a line and offer practice by line or across the song. Write each distractor by hand. Never use machine-made distractors.",
+    "why": "Plausible distractors make the learner attend to the sound, meaning or grammar that distinguishes the answer.",
+    "quotes": [
+      {
+        "text": "add an option to turn this into gap fill exercise with one or two gaps with distractors",
+        "date": "2026-11-29"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 29 Nov 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · gaps.json",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/01/gaps.json"
+      }
+    ],
+    "related": [
+      "study-activities",
+      "one-line-practice"
+    ]
+  },
+  {
+    "id": "song-speed-menu",
+    "family": "Song day",
+    "title": "Offer song speeds in a menu",
+    "problem": "A single speed toggle gives learners little control over the difficulty of the recording.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when a performance or spoken reading can be slowed for practice."
+    },
+    "dataNeeded": "Supported rates and the current source and speed.",
+    "decision": "Use a speed menu. In the song reader the options run from 0.5× to 1.25×, with slower rates first.",
+    "why": "The learner can choose a rate that makes the line easier to hear.",
+    "quotes": [
+      {
+        "text": "we need a dropdown not a toggle",
+        "date": "2026-12-01"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 1 Dec 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-speed.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-speed.js"
+      }
+    ],
+    "related": [
+      "speed-and-seek",
+      "video-speed-menu"
+    ]
+  },
+  {
+    "id": "song-language-switch",
+    "family": "Song day",
+    "title": "Show the song page’s language switch",
+    "problem": "A learner can miss the second interface language when the setting is buried in a menu.",
+    "whenToUse": {
+      "cases": [
+        "Song"
+      ],
+      "guidance": "Use when the same song lesson serves readers in two interface languages."
+    },
+    "dataNeeded": "Available interface languages and the current choice.",
+    "decision": "Place the Čeština and English switch near the top of the lesson.",
+    "why": "Learners can find the interface language control before opening the activities.",
+    "quotes": [
+      {
+        "text": "buried in a menu in the czech one where it is useful",
+        "date": "2026-12-01"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 1 Dec 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · pages.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/pages.ts"
+      }
+    ],
+    "related": [
+      "video-single-language",
+      "listening-and-display"
+    ]
+  },
+  {
+    "id": "song-review-copy",
+    "family": "Song day",
+    "title": "Review the day before release",
+    "problem": "A finished layout can still contain draft lyrics, unchecked timing or a recording awaiting a rights decision.",
+    "whenToUse": {
+      "cases": [
+        "Song",
+        "Project workflow"
+      ],
+      "guidance": "Use when a song day needs human review before it opens."
+    },
+    "dataNeeded": "Per-day draft status, the review address and checked content, timing and rights.",
+    "decision": "Keep drafts off public day pages. Give reviewers access to a copy so they can check the material before release.",
+    "why": "A reviewer can check the actual material before its scheduled publication.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Used for the 2026 Advent calendars. Check lyric rights before release.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent engine · content-contract.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/content-contract.md#date-gating-and-review"
+      }
+    ],
+    "related": [
+      "calendar-review-all",
+      "calendar-private-source"
+    ]
+  },
+  {
+    "id": "video-written-companion",
+    "family": "Video day",
+    "title": "Pair a short video with the full written explanation",
+    "problem": "A reader who cannot play a video still needs the explanation.",
+    "whenToUse": {
+      "cases": [
+        "Explainer video"
+      ],
+      "guidance": "Use when a short narrated explainer is the main lesson."
+    },
+    "dataNeeded": "Captioned video and a written explanation with equivalent substance.",
+    "decision": "Give the video captions and publish the same explanation as readable text on the day page.",
+    "why": "The learner can use the explanation without playing the recording and can refer back to specific sections.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Required by the Advent video contract.",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · day.yaml",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/03/day.yaml"
+      },
+      {
+        "label": "Advent demo · written explanation",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/content/demo-2026/days/03/body.md"
+      }
+    ],
+    "related": [
+      "video-chapter-contents",
+      "skip-and-captions"
+    ]
+  },
+  {
+    "id": "video-chapter-contents",
+    "family": "Video day",
+    "title": "Make the contents jump to the chapter",
+    "problem": "A static contents list can identify a section without helping the reader reach it in the recording.",
+    "whenToUse": {
+      "cases": [
+        "Explainer video"
+      ],
+      "guidance": "Use when an explainer has several named parts that correspond to written sections."
+    },
+    "dataNeeded": "Chapter titles, recording start times and stable section IDs.",
+    "decision": "On chapter selection, seek the recording and show the matching section. Mark the current chapter as playback moves.",
+    "why": "The contents list moves the reader through both the recording and the written explanation.",
+    "quotes": [
+      {
+        "text": "need better toc that also works",
+        "date": "2026-12-01"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 1 Dec 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-video.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-video.js"
+      }
+    ],
+    "related": [
+      "timed-chapters",
+      "video-written-companion"
+    ]
+  },
+  {
+    "id": "video-speed-menu",
+    "family": "Video day",
+    "title": "Offer more fast speeds than slow speeds for explainer video",
+    "problem": "Some learners want to move quickly through familiar spoken material.",
+    "whenToUse": {
+      "cases": [
+        "Explainer video"
+      ],
+      "guidance": "Use when the player supports multiple speeds and faster listening is a common way to review."
+    },
+    "dataNeeded": "Supported rates and ordinary 1× playback.",
+    "decision": "Use a speed menu with more steps above 1× than below.",
+    "why": "A learner who wants a quick review has several speeds to choose from.",
+    "quotes": [
+      {
+        "text": "more speeds up than down",
+        "date": "2026-12-01"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 1 Dec 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · studio-speed.js",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/static/studio-speed.js"
+      }
+    ],
+    "related": [
+      "speed-and-seek",
+      "song-speed-menu"
+    ]
+  },
+  {
+    "id": "video-single-language",
+    "family": "Video day",
+    "title": "Configure a single-language calendar",
+    "problem": "A language switch can suggest that the lesson has a translation when only the interface changes.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Explainer video"
+      ],
+      "guidance": "Use when the edition is written and narrated in one language."
+    },
+    "dataNeeded": "Edition language configuration and available lesson language versions.",
+    "decision": "Set interface languages separately from the lesson language. Omit the switch when the edition supports only one interface language.",
+    "why": "The controls match the material the reader can actually open.",
+    "quotes": [
+      {
+        "text": "should not have czech as an option it only switches the ui",
+        "date": "2026-12-01"
+      }
+    ],
+    "statusKind": "in-use",
+    "status": "Specified on 1 Dec 2026 and implemented in Advent.",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · content-contract.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/content-contract.md#calendaryaml"
+      }
+    ],
+    "related": [
+      "song-language-switch",
+      "calendar-host-editions"
+    ]
+  },
+  {
+    "id": "video-author-narration",
+    "family": "Video day",
+    "title": "Have the author outline and narrate the explanation",
+    "problem": "An explainer built around a teacher’s judgement can lose its intended emphasis if the script and voice are delegated.",
+    "whenToUse": {
+      "cases": [
+        "Explainer video",
+        "Project workflow"
+      ],
+      "guidance": "Use when the teacher’s interpretation and delivery are part of the lesson."
+    },
+    "dataNeeded": "The teacher’s outline, their recording and a checked written companion.",
+    "decision": "Let the author write the outline and record the narration. Use production tools for the captions and the written companion.",
+    "why": "The explanation and its emphasis remain under the teacher’s control.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent authoring decision (28 Nov 2026).",
+    "liveExample": [
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [],
+    "related": [
+      "video-written-companion",
+      "work-platform-and-content"
+    ]
+  },
+  {
+    "id": "finished-calendar-grid",
+    "family": "Finished-calendar gallery",
+    "title": "Keep a finished calendar as a photo grid",
+    "problem": "Once the daily sequence ends, readers may want to browse lessons by interest.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use for an earlier edition whose days can remain available."
+    },
+    "dataNeeded": "An edition in gallery view, a photo or thumbnail per item, and stable day page addresses.",
+    "decision": "Show the completed edition as a grid and link each item to its own page.",
+    "why": "The edition remains usable as a collection after the opening schedule has passed.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent archive pattern.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · calendar-front.ts",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/src/calendar-front.ts"
+      }
+    ],
+    "related": [
+      "calendar-year-address",
+      "calendar-popup-and-page"
+    ]
+  },
+  {
+    "id": "finished-calendar-embed",
+    "family": "Finished-calendar gallery",
+    "title": "Keep earlier editions at their year addresses",
+    "problem": "Older calendars can use different layouts or be impractical to rebuild.",
+    "whenToUse": {
+      "cases": [
+        "Calendar"
+      ],
+      "guidance": "Use when an earlier calendar still works at its original hosting address and permits embedding."
+    },
+    "dataNeeded": "Year path, original address and its embedding requirements.",
+    "decision": "Show the original calendar in a frame at the current site’s address for that year. List the year alongside the editions built by the engine.",
+    "why": "Readers can find previous years in one place while the original presentation is retained.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent archive pattern.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · content-contract.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/content-contract.md#external-calendars-earlier-years"
+      }
+    ],
+    "related": [
+      "finished-calendar-grid",
+      "calendar-host-editions"
+    ]
+  },
+  {
+    "id": "work-platform-and-content",
+    "family": "How the work was organised",
+    "title": "Separate platform and lesson ownership",
+    "problem": "Authors waiting for every platform change can miss a daily deadline.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Project workflow"
+      ],
+      "guidance": "Use where one reusable engine serves several regularly produced lesson series."
+    },
+    "dataNeeded": "Platform owner, series owners and a versioned content and release contract.",
+    "decision": "One person owns the platform and one author owns each series. Authors release their own ready days using the shared content contract.",
+    "why": "Parallel work has an agreed hand-off and authors can finish days independently.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent project workflow.",
+    "liveExample": [],
+    "code": [
+      {
+        "label": "Advent engine · content-contract.md",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/docs/content-contract.md"
+      }
+    ],
+    "related": [
+      "calendar-day-folder",
+      "calendar-deploy-ahead"
+    ]
+  },
+  {
+    "id": "work-design-and-review",
+    "family": "How the work was organised",
+    "title": "Choose a drawn direction before building",
+    "problem": "A team can implement an expensive page before agreeing how the learner should use it.",
+    "whenToUse": {
+      "cases": [
+        "Project workflow"
+      ],
+      "guidance": "Use when a change alters the learner’s layout or sequence of activities."
+    },
+    "dataNeeded": "At least three drawn directions, the owner’s dated selection and the intended experience to check.",
+    "decision": "Draw the alternatives, record which one the owner chose, then build. For the Advent calendars, a second reviewer checked the build before merging.",
+    "why": "The owner can choose a direction early, and a fresh review can check whether the build follows it.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "Advent project workflow.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "work-record-decisions",
+      "work-platform-and-content"
+    ]
+  },
+  {
+    "id": "calendar-opening-checks",
+    "family": "How the work was organised",
+    "title": "Check the open door, the next door and the feeds",
+    "problem": "A door can open late or a future one can appear early even after the content is deployed.",
+    "whenToUse": {
+      "cases": [
+        "Calendar",
+        "Project workflow"
+      ],
+      "guidance": "Use when a publication has a daily time gate and derived channels."
+    },
+    "dataNeeded": "Scheduled opening times, the live edition and both feed URLs.",
+    "decision": "Check scheduled openings at the first midnights and run a daily morning check. Verify that the current door is available, the next is locked and feeds reflect the same state.",
+    "why": "The check covers the scheduled release from the reader’s address.",
+    "quotes": [],
+    "statusKind": "in-use",
+    "status": "The Advent project ran a daily morning check and checked the first midnight openings.",
+    "liveExample": [
+      {
+        "label": "Czech song calendar (2026)",
+        "url": "https://advent.czechly.com/2026"
+      },
+      {
+        "label": "AI explainer calendar (2026)",
+        "url": "https://advent.semanticmachines.fyi/2026"
+      }
+    ],
+    "code": [
+      {
+        "label": "Advent engine · engine.test.mjs",
+        "url": "https://github.com/techczech/advent-calendar-engine/blob/5ce2106027b4e7f6b3f736e6d761b4b0c8cdc68b/test/engine.test.mjs"
+      }
+    ],
+    "related": [
+      "calendar-date-gate",
+      "calendar-locked-response",
+      "calendar-deploy-ahead"
+    ]
+  },
+  {
+    "id": "work-record-decisions",
+    "family": "How the work was organised",
+    "title": "Record the author’s words, date and example",
+    "problem": "A reusable layout loses its rationale when only the finished interface survives.",
+    "whenToUse": {
+      "cases": [
+        "Project workflow"
+      ],
+      "guidance": "Use when an author makes a choice that should inform future learning materials."
+    },
+    "dataNeeded": "Exact dated words where available, the decision, its reason, its status and a reproducible example.",
+    "decision": "Record what was chosen, why, and which version was reviewed. Link public examples and code when available.",
+    "why": "Another builder can tell what to replicate and what still needs a decision.",
+    "quotes": [],
+    "statusKind": "unreviewed",
+    "status": "Describes the purpose of this collection.",
+    "liveExample": [],
+    "code": [],
+    "related": [
+      "work-design-and-review",
+      "framework-reader"
+    ]
+  }
+]

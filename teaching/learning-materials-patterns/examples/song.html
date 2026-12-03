@@ -1,0 +1,716 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Czech verse to read and practise · Learning materials examples</title>
+<style>
+:root{color-scheme:light dark;--paper:#f9f7f0;--ground:#efede5;--panel:#fffdf8;--ink:#222a22;--muted:#49564b;--line:#6f7b6c;--accent:#245d43;--wash:#dceadd;--focus:#165ac9;--warn:#864116;font:100%/1.55 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header.site{border-bottom:1px solid var(--line);background:var(--ground)}
+header.site>div,main,footer.site{width:min(74rem,100% - 2rem);margin-inline:auto}
+header.site>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.65rem 0}
+header.site a{font-weight:700;letter-spacing:.01em}
+main{padding:clamp(1rem,4vw,3.5rem) 0 4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.15rem,6.4vw,4.6rem);margin:.1em 0 .3em;letter-spacing:-.04em}
+h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.2em 0 .65em}
+h3{line-height:1.28;margin:.25em 0 .6em;font-size:1.15rem}
+p{margin:.55em 0}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type="checkbox"],[type="range"]),textarea{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:.46rem .7rem}
+button,select{min-height:2.75rem}
+button,select,summary,label:has(input[type="checkbox"]){cursor:pointer}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed="true"],button[aria-selected="true"],.current,.matched{background:var(--wash)}
+button[aria-pressed="true"],button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.current{box-shadow:inset 3px 0 0 var(--accent)}
+[aria-current="true"]{font-weight:750}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+audio,video{width:100%;display:block;max-width:100%}
+video{background:#181f1b;border-radius:.45rem;aspect-ratio:16/9}
+.lede{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:56ch}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.demo-link,.box{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2vw,1.25rem);background:var(--panel);min-width:0}
+.demo-link{display:block;text-decoration:none;color:var(--ink);min-height:7rem}
+.demo-link:hover{background:var(--wash)}
+.demo-link strong{display:block;color:var(--accent);font-size:1.1rem}
+.workbench{margin-block:1.65rem 2rem}
+.controls,.inline{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:center}
+.controls label{max-width:100%}
+.toolbar{background:var(--ground);padding:.6rem;border-radius:.5rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.checks{margin-block:3rem}
+.check-list{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem}
+.check{border-top:1px solid var(--line);padding:1rem 0;max-width:76ch}
+.check blockquote{margin:.6rem 0;padding:.25rem .8rem;border-left:3px solid var(--line);color:var(--muted)}
+.check:target{background:var(--wash);padding-inline:.85rem;border-radius:.4rem}
+.check h3 a{text-decoration:none;color:inherit}
+.note,.muted{color:var(--muted)}
+.limit{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.6rem;vertical-align:top;overflow-wrap:anywhere}
+thead{background:var(--ground)}
+tfoot{font-weight:700}
+section.major{margin-block:3rem}
+footer.site{border-top:1px solid var(--line);padding:1rem 0 2.5rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);padding:.7rem;border-radius:.4rem}
+dialog{max-width:min(32rem,100% - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+dialog::backdrop{background:#07130c80}
+.lang{font-size:.82em;color:var(--muted);font-weight:650}
+.dock{position:sticky;bottom:.25rem;z-index:2;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px #0002;padding:.4rem;border-radius:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.unit{border:1px solid transparent;border-radius:.5rem;padding:.6rem;scroll-margin-block:1rem 5rem}
+.wordbank{display:flex;flex-wrap:wrap;gap:.3rem .55rem;align-items:end;margin:.35rem 0}
+.wordbank button,.word{display:inline-grid;gap:.1rem;justify-items:start;align-self:end;padding:.24rem .4rem;line-height:1.22;text-align:left}
+.gloss,.grammar{color:var(--muted);font-size:.83rem}
+.word.current{outline:2px solid var(--accent)}
+.translation{color:var(--muted);margin:.1rem 0}
+.cards img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover;border-radius:.35rem}
+details{margin:.7rem 0}
+summary{font-weight:650}
+.skip{position:absolute;left:-150vw}.skip:focus{position:fixed;left:1rem;top:1rem;z-index:4;background:var(--panel);padding:.6rem}
+@media(max-width:620px){.split{grid-template-columns:minmax(0,1fr)} header.site>div,main,footer.site{width:calc(100% - 1.4rem)} th,td{padding:.45rem .3rem}.dock button{padding:.35rem .42rem}}
+@media print{header.site,footer.site,.checks,.controls,.dock,.tabs,button,video,audio,.lede{display:none!important} body,main,.box{background:white;color:black;width:100%;padding:0;border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div><a href="index.html">Learning materials examples</a>
+<label>Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" tabindex="-1">
+<h1>A Czech verse to read and practise</h1>
+<p class="lede">Play a line, switch the help layers, and try a gap without losing your place in this invented Czech verse.</p>
+<section class="workbench box" aria-label="Czech verse lesson" id="song-lab">
+<p id="song-language" class="controls"><button data-language="cs" lang="cs" aria-pressed="false">Čeština</button><button data-language="en" aria-pressed="true">English</button></p>
+<h2 lang="cs">Ráno svítí slunce</h2>
+<p class="muted">Invented verse and synthetic recordings · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Glosses follow the <a href="https://github.com/techczech/Above-the-Line">Above the Line</a> word-by-word pattern. The lesson tabs follow the <a href="https://github.com/techczech/advent-calendar-engine">Advent Calendar Engine</a>.</p>
+<div id="song-player">
+<div class="controls toolbar">
+<label><span data-en="Recording" data-cs="Nahrávka">Recording</span> <select id="song-source">
+<option value="cz" data-en="Spoken reading" data-cs="Mluvená verze">Spoken reading</option>
+<option value="rhythm" data-en="Rhythm reading" data-cs="Rytmická verze">Rhythm reading</option>
+<option value="continuous" data-en="Continuous reading (without cues)" data-cs="Souvislé čtení (bez značek)">Continuous reading (without cues)</option>
+<option value="missing" data-en="Missing test file" data-cs="Chybějící zkušební soubor">Missing test file</option>
+</select></label>
+<label><span data-en="Speed" data-cs="Rychlost">Speed</span> <select id="song-speed">
+<option>0.5</option><option>0.65</option><option>0.8</option><option selected>1</option><option>1.25</option>
+</select> ×</label>
+<button id="song-toggle">Play</button>
+<button id="song-retry" hidden data-en="Retry" data-cs="Zkusit znovu">Retry</button>
+<output id="song-status" aria-live="polite">Ready</output>
+</div>
+<audio id="song-audio" controls preload="metadata" aria-label="Verse recording"></audio>
+</div>
+<div id="song-tabs" class="tabs" role="tablist" aria-label="Verse activities">
+<button id="tab-song" role="tab" aria-controls="lyrics" data-panel="lyrics" data-en="The song" data-cs="Písnička">The song</button>
+<button id="tab-practice" role="tab" aria-controls="practice" data-panel="practice" data-en="One line at a time" data-cs="Po řádcích">One line at a time</button>
+<button id="tab-gaps" role="tab" aria-controls="gaps" data-panel="gaps" data-en="Exercises" data-cs="Cvičení">Exercises</button>
+<button id="tab-vocab" role="tab" aria-controls="vocab" data-panel="vocab" data-en="Vocabulary" data-cs="Slovní zásoba">Vocabulary</button>
+<button id="tab-about" role="tab" aria-controls="song-about" data-panel="song-about" data-en="About the song" data-cs="O písničce">About the song</button>
+</div>
+<div id="layers" class="controls toolbar">
+<button data-layer="gloss" aria-pressed="true" data-en="Word meanings" data-cs="Významy slov">Word meanings</button>
+<button data-layer="translation" aria-pressed="true" data-en="Line translation" data-cs="Překlad řádku">Line translation</button>
+<button data-layer="grammar" aria-pressed="false" data-en="Grammar" data-cs="Gramatika">Grammar</button>
+<button id="plain" data-en="Original only" data-cs="Jen originál">Original only</button>
+<label><input id="word-cues" type="checkbox" checked> <span data-en="Estimated word cues" data-cs="Odhadované značky slov">Estimated word cues</span></label>
+</div>
+<div id="lyrics" role="tabpanel" aria-labelledby="tab-song">
+<div id="song-lines"></div>
+<h3 data-en="Full English translation" data-cs="Úplný anglický překlad">Full English translation</h3>
+<div id="full-translation" lang="en"></div>
+</div>
+<div id="practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
+<div id="practice-line"></div>
+<div class="controls">
+<button id="previous-line" data-en="Previous line" data-cs="Předchozí řádek">Previous line</button>
+<button id="replay-line" data-en="Replay" data-cs="Zopakovat">Replay</button>
+<button id="loop-line" data-en="Loop" data-cs="Opakovat dokola">Loop</button>
+<button id="stop-loop" data-en="Stop loop" data-cs="Ukončit opakování">Stop loop</button>
+<button id="next-line" data-en="Next line" data-cs="Další řádek">Next line</button></div>
+</div>
+<div id="gaps" role="tabpanel" aria-labelledby="tab-gaps" hidden>
+<p><label><span data-en="Practise" data-cs="Procvičit">Practise</span> <select id="gap-mode"><option value="line" data-en="Current line" data-cs="Aktuální řádek">Current line</option><option value="all" data-en="Whole verse" data-cs="Celá sloka">Whole verse</option></select></label></p>
+<div id="gap-list"></div>
+</div>
+<div id="vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+<ul id="vocab-list"></ul>
+<div class="controls"><button data-export="anki">Anki CSV</button><button data-export="quizlet" data-en="Quizlet text" data-cs="Text pro Quizlet">Quizlet text</button><button data-export="csv" data-en="Plain CSV" data-cs="Běžný soubor CSV">Plain CSV</button></div></div>
+<div id="song-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+<p data-en="This four-line verse describes a quiet morning. The recordings use synthetic Czech speech. Rhythm reading adds a simple tone and uses a slower delivery. A real song lesson needs an authorised sung performance and new timings for that performance." data-cs="Čtyři řádky popisují klidné ráno. Nahrávky používají syntetickou češtinu. Rytmická verze přidává jednoduchý tón a pomalejší přednes. Pro skutečnou píseň je třeba povolená zpívaná nahrávka a její vlastní časové značky.">This four-line verse describes a quiet morning. The recordings use synthetic Czech speech. Rhythm reading adds a simple tone and uses a slower delivery. A real song lesson needs an authorised sung performance and new timings for that performance.</p>
+</div>
+<dialog id="word-help" aria-labelledby="word-title" style="position:fixed;margin:0">
+<h3 id="word-title" lang="cs"></h3><p id="word-meaning"></p><p id="word-grammar"></p>
+<button id="word-close" data-en="Close word help" data-cs="Zavřít nápovědu">Close word help</button>
+</dialog>
+</section><section class="checks" aria-labelledby="checks"><h2 id="checks">Pattern checks</h2><nav class="check-list" aria-label="Patterns on this page"><a href="#interlinear-gloss">Word-by-word glosses</a><a href="#layer-visibility">Switch help layers on and off</a><a href="#line-translation">Line translation</a><a href="#word-lookup">Word help beside the word</a><a href="#grammar-help">Short grammar notes</a><a href="#playback-controls">Labelled playback controls</a><a href="#segment-playback">Play one segment or a sequence</a><a href="#whole-text-recording">Continuous recording of a text</a><a href="#speed-and-seek">Playback rate and time seek</a><a href="#repeat-segment">Replay or loop a passage</a><a href="#recording-switch">Choose the recording for the current text</a><a href="#line-sync">Follow a recording line by line</a><a href="#word-sync">Follow the current spoken word</a><a href="#whole-page">Read the complete text</a><a href="#one-line-practice">Practise one line at a time</a><a href="#reading-tabs">Tabs for distinct reading activities</a><a href="#study-activities">Separate practice activities from reading progress</a><a href="#song-interlinear-lyrics">Gloss the lyrics and translate each line</a><a href="#song-recording-sources">Offer the sung recording and a spoken reading</a><a href="#song-line-playback">Play a lyric line from the line itself</a><a href="#song-reading-layers">Layer switches and a full translation that stays visible</a><a href="#song-line-spacing">Group each lyric line with its help</a><a href="#song-word-timing">Highlight each word slightly before it is sung</a><a href="#song-play-pause">Show Pause while the song plays</a><a href="#song-day-tabs">Put the song and practice before the background</a><a href="#song-vocabulary-export">Export the vocabulary list</a><a href="#song-gap-fill">Fill lyric gaps with authored distractors</a><a href="#song-speed-menu">Offer song speeds in a menu</a><a href="#song-language-switch">Show the song page’s language switch</a></nav>
+      <section class="check" id="interlinear-gloss" aria-labelledby="title-interlinear-gloss" data-demo-area="lyrics">
+        <h3 id="title-interlinear-gloss"><a href="#interlinear-gloss">Word-by-word glosses</a></h3>
+        <blockquote>Keep each gloss with its word, so the pair wraps as one unit. Keep the punctuation and the reading order.</blockquote>
+        <p><strong>Try</strong> Turn on Word meanings and narrow the window. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Each gloss wraps with its word, including the displayed punctuation.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#interlinear-gloss">Read the full card</a></p>
+      </section>
+      <section class="check" id="layer-visibility" aria-labelledby="title-layer-visibility" data-demo-area="layers">
+        <h3 id="title-layer-visibility"><a href="#layer-visibility">Switch help layers on and off</a></h3>
+        <blockquote>Give each layer a named switch. Add a way back to the original text alone. Keep the current line and playback position when a layer changes.</blockquote>
+        <p><strong>Try</strong> Start playback. Toggle Grammar and then use Original only. <a href="#layers">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The line and audio position stay put, and all optional help is hidden by Original only.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#layer-visibility">Read the full card</a></p>
+      </section>
+      <section class="check" id="line-translation" aria-labelledby="title-line-translation" data-demo-area="layers">
+        <h3 id="title-line-translation"><a href="#line-translation">Line translation</a></h3>
+        <blockquote>Put the translation beside or beneath its line. If it is optional help, give it its own switch.</blockquote>
+        <p><strong>Try</strong> Toggle Line translation on and off. <a href="#layers">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The fluent English remains attached to its Czech line and can be hidden independently.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#line-translation">Read the full card</a></p>
+      </section>
+      <section class="check" id="word-lookup" aria-labelledby="title-word-lookup" data-demo-area="lyrics">
+        <h3 id="title-word-lookup"><a href="#word-lookup">Word help beside the word</a></h3>
+        <blockquote>Make each annotated word work from the keyboard. Keep its popup inside the screen. Close the popup with Escape, a close button or a click outside it.</blockquote>
+        <p><strong>Try</strong> Tab to a Czech word and press Enter. Close with Escape or click elsewhere. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The word help stays on screen and Escape returns focus to that word.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#word-lookup">Read the full card</a></p>
+      </section>
+      <section class="check" id="grammar-help" aria-labelledby="title-grammar-help" data-demo-area="layers">
+        <h3 id="title-grammar-help"><a href="#grammar-help">Short grammar notes</a></h3>
+        <blockquote>Show a brief note with the gloss or in its popup. Use grammatical categories that the language has. Where a form is genuinely ambiguous, say so in the note.</blockquote>
+        <p><strong>Try</strong> Turn on Grammar or open spí. <a href="#layers">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The note explains the form in context and flags where the form could also be plural.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#grammar-help">Read the full card</a></p>
+      </section>
+      <section class="check" id="playback-controls" aria-labelledby="title-playback-controls" data-demo-area="song-player">
+        <h3 id="title-playback-controls"><a href="#playback-controls">Labelled playback controls</a></h3>
+        <blockquote>Start playback only when the reader asks. Show which recording is active. Update the control when the player reports loading, playing, pausing or failure. Offer Retry after a failure.</blockquote>
+        <p><strong>Try</strong> Play and pause. Choose Missing test file, then use Retry or switch back. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Controls follow the media state, and a failed recording shows a retry action.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#playback-controls">Read the full card</a></p>
+      </section>
+      <section class="check" id="segment-playback" aria-labelledby="title-segment-playback" data-demo-area="song-player">
+        <h3 id="title-segment-playback"><a href="#segment-playback">Play one segment or a sequence</a></h3>
+        <blockquote>Give each unit a play control and mark the active one. Let one player manage the sequence. Ignore events from a clip the reader has already left.</blockquote>
+        <p><strong>Try</strong> Play the verse, then quickly play two different lines. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The last line selected plays alone, and the rest of the verse does not continue.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#segment-playback">Read the full card</a></p>
+      </section>
+      <section class="check" id="whole-text-recording" aria-labelledby="title-whole-text-recording" data-demo-area="song-player">
+        <h3 id="title-whole-text-recording"><a href="#whole-text-recording">Continuous recording of a text</a></h3>
+        <blockquote>Give the continuous track ordinary play, pause and seek controls. If readers follow the text, give the track its own timings.</blockquote>
+        <p><strong>Try</strong> Choose Continuous reading and seek with the native player. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The single-take audio continues across lines. The uncued source has no moving highlight.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#whole-text-recording">Read the full card</a></p>
+      </section>
+      <section class="check" id="speed-and-seek" aria-labelledby="title-speed-and-seek" data-demo-area="song-player">
+        <h3 id="title-speed-and-seek"><a href="#speed-and-seek">Playback rate and time seek</a></h3>
+        <blockquote>List the supported speeds as numbers. Keep the seek and resume positions in seconds of the recording when the speed changes.</blockquote>
+        <p><strong>Try</strong> Scrub the player, then set a slower speed and resume. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The seek position stays in recording seconds and speed changes independently.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#speed-and-seek">Read the full card</a></p>
+      </section>
+      <section class="check" id="repeat-segment" aria-labelledby="title-repeat-segment" data-demo-area="practice">
+        <h3 id="title-repeat-segment"><a href="#repeat-segment">Replay or loop a passage</a></h3>
+        <blockquote>Offer a single replay and a loop. Leave a pause for practice where it helps. Cancel any repeat that is still waiting to start when the reader changes mode.</blockquote>
+        <p><strong>Try</strong> In One line at a time, try Replay, Loop and Stop loop. <a href="#practice">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Replay runs once. A loop waits between repetitions. Stop loop cancels a pending repeat.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#repeat-segment">Read the full card</a></p>
+      </section>
+      <section class="check" id="recording-switch" aria-labelledby="title-recording-switch" data-demo-area="song-player">
+        <h3 id="title-recording-switch"><a href="#recording-switch">Choose the recording for the current text</a></h3>
+        <blockquote>Let the reader switch by recording name, and keep the current segment. If a recording has no cues, still play it, with less highlighting.</blockquote>
+        <p><strong>Try</strong> Play a line on Rhythm reading, then choose Spoken reading. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The current line stays selected and each labelled source uses its own times. The uncued source still plays.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#recording-switch">Read the full card</a></p>
+      </section>
+      <section class="check" id="line-sync" aria-labelledby="title-line-sync" data-demo-area="lyrics">
+        <h3 id="title-line-sync"><a href="#line-sync">Follow a recording line by line</a></h3>
+        <blockquote>Highlight the line at the current time and let the reader seek by selecting it. Give repeated occurrences their own cues.</blockquote>
+        <p><strong>Try</strong> Play the verse and select the third line mid-playback. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The active line follows the player and selecting a line seeks to that line.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#line-sync">Read the full card</a></p>
+      </section>
+      <section class="check" id="word-sync" aria-labelledby="title-word-sync" data-demo-area="lyrics">
+        <h3 id="title-word-sync"><a href="#word-sync">Follow the current spoken word</a></h3>
+        <blockquote>Highlight the current word inside the active line. Label estimated timings. If word times are missing or unreliable, highlight the whole line instead.</blockquote>
+        <p><strong>Try</strong> Play Spoken reading, then turn off Estimated word cues. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The highlight moves word by word with estimated cues and falls back to the active line without them.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#word-sync">Read the full card</a></p>
+      </section>
+      <section class="check" id="whole-page" aria-labelledby="title-whole-page" data-demo-area="lyrics">
+        <h3 id="title-whole-page"><a href="#whole-page">Read the complete text</a></h3>
+        <blockquote>Show the whole text in reading order. Keep it usable with every help layer and playback switched off.</blockquote>
+        <p><strong>Try</strong> Select The song, then use Original only. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The complete verse is readable in order even with playback stopped and the inline layers off.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#whole-page">Read the full card</a></p>
+      </section>
+      <section class="check" id="one-line-practice" aria-labelledby="title-one-line-practice" data-demo-area="practice">
+        <h3 id="title-one-line-practice"><a href="#one-line-practice">Practise one line at a time</a></h3>
+        <blockquote>Show one line with replay, loop, previous and next controls. Leaving practice returns the reader to the same line in the whole text.</blockquote>
+        <p><strong>Try</strong> Open One line at a time, go Next and switch back to The song. <a href="#practice">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Practice shows one line with replay and loop. The whole-text view marks the same line.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#one-line-practice">Read the full card</a></p>
+      </section>
+      <section class="check" id="reading-tabs" aria-labelledby="title-reading-tabs" data-demo-area="song-tabs">
+        <h3 id="title-reading-tabs"><a href="#reading-tabs">Tabs for distinct reading activities</a></h3>
+        <blockquote>Give each activity a tab. Keep the current line across tab changes and make playback state clear.</blockquote>
+        <p><strong>Try</strong> Switch between The song, Exercises and One line at a time during playback. <a href="#song-tabs">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The player remains available and the current line carries across the activities.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#reading-tabs">Read the full card</a></p>
+      </section>
+      <section class="check" id="study-activities" aria-labelledby="title-study-activities" data-demo-area="gaps">
+        <h3 id="title-study-activities"><a href="#study-activities">Separate practice activities from reading progress</a></h3>
+        <blockquote>Make practice directly accessible. Keep exercise results separate from where the reader left the text.</blockquote>
+        <p><strong>Try</strong> Open Exercises, select an answer and go back to The song. <a href="#gaps">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Answer feedback is available directly and answering does not alter the reading position.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#study-activities">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-interlinear-lyrics" aria-labelledby="title-song-interlinear-lyrics" data-demo-area="lyrics">
+        <h3 id="title-song-interlinear-lyrics"><a href="#song-interlinear-lyrics">Gloss the lyrics and translate each line</a></h3>
+        <blockquote>Show the original words with glosses and grammar notes, and a fluent translation for each line.</blockquote>
+        <p><strong>Try</strong> Turn on all three help layers. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Czech words show glosses with grammar notes and each line has a fluent translation.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-interlinear-lyrics">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-recording-sources" aria-labelledby="title-song-recording-sources" data-demo-area="song-player">
+        <h3 id="title-song-recording-sources"><a href="#song-recording-sources">Offer the sung recording and a spoken reading</a></h3>
+        <blockquote>Embed the commercial recording where permitted, and label the slow track Spoken reading. Use each source’s own line timings.</blockquote>
+        <p><strong>Try</strong> Play the same line from Rhythm reading and Spoken reading. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The same text starts at a different cue in each source. An authorised sung embed would occupy the first source slot.</p><p class="limit">Partial. Two independently timed recordings work. The first is a synthetic rhythm reading. A real example needs an authorised sung performance or a permitted commercial embed.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-recording-sources">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-line-playback" aria-labelledby="title-song-line-playback" data-demo-area="lyrics">
+        <h3 id="title-song-line-playback"><a href="#song-line-playback">Play a lyric line from the line itself</a></h3>
+        <blockquote>Give each line its own Play control and let selecting a line play it. Use the active source and indicate the current line.</blockquote>
+        <p><strong>Try</strong> Play a lyric line from the line’s Play button. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The chosen source starts at that line and the current line stays marked.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-line-playback">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-reading-layers" aria-labelledby="title-song-reading-layers" data-demo-area="layers">
+        <h3 id="title-song-reading-layers"><a href="#song-reading-layers">Layer switches and a full translation that stays visible</a></h3>
+        <blockquote>Use separate switches for Word meanings, Line translation and Grammar. Show a filled switch when its layer is visible. Start with Grammar off and leave the full translation beneath the lyrics.</blockquote>
+        <p><strong>Try</strong> Reload, check the default Grammar setting and turn off Line translation. <a href="#layers">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Filled switches show visible layers. Grammar starts off and the full translation stays below the lyrics.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-reading-layers">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-line-spacing" aria-labelledby="title-song-line-spacing" data-demo-area="lyrics">
+        <h3 id="title-song-line-spacing"><a href="#song-line-spacing">Group each lyric line with its help</a></h3>
+        <blockquote>Set each gloss close above its word and the line translation close below the lyric line. Leave more space between one line block and the next.</blockquote>
+        <p><strong>Try</strong> Turn on Word meanings and Line translation. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> In this song layout each gloss sits directly above its word and the translation stays close below its own line.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-line-spacing">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-word-timing" aria-labelledby="title-song-word-timing" data-demo-area="lyrics">
+        <h3 id="title-song-word-timing"><a href="#song-word-timing">Highlight each word slightly before it is sung</a></h3>
+        <blockquote>Start each highlight about a quarter of a second before the voice. Keep the highlight continuous between words. Give short words a highlight long enough to see.</blockquote>
+        <p><strong>Try</strong> Play Spoken reading with Estimated word cues enabled. <a href="#lyrics">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Successive word highlights lead the estimated onsets by about ¼ second, with line-only fallback.</p><p class="limit">Partial. The example uses estimated word onsets with a quarter-second lead. Judging the lead against singing needs a real recording with checked word timings.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-word-timing">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-play-pause" aria-labelledby="title-song-play-pause" data-demo-area="song-player">
+        <h3 id="title-song-play-pause"><a href="#song-play-pause">Show Pause while the song plays</a></h3>
+        <blockquote>Change the relevant Play controls to Pause during playback and return them to Play when playback pauses or ends.</blockquote>
+        <p><strong>Try</strong> Play a lyric line, then pause it from the same button. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The main and active line controls offer Pause while playing and return to Play when paused or ended.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-play-pause">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-day-tabs" aria-labelledby="title-song-day-tabs" data-demo-area="song-tabs">
+        <h3 id="title-song-day-tabs"><a href="#song-day-tabs">Put the song and practice before the background</a></h3>
+        <blockquote>Order the tabs: The song, One line at a time, Exercises, Vocabulary, About the song.</blockquote>
+        <p><strong>Try</strong> Read the tab order and move across it with the arrow keys. <a href="#song-tabs">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The song comes first, then line practice, exercises, vocabulary and background.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-day-tabs">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-vocabulary-export" aria-labelledby="title-song-vocabulary-export" data-demo-area="vocab">
+        <h3 id="title-song-vocabulary-export"><a href="#song-vocabulary-export">Export the vocabulary list</a></h3>
+        <blockquote>Offer Anki CSV, Quizlet text and plain CSV directly from the vocabulary tab.</blockquote>
+        <p><strong>Try</strong> Open Vocabulary and download each format. <a href="#vocab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Each file contains the curated words. Anki and Quizlet use two fields, plain CSV adds a note.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-vocabulary-export">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-gap-fill" aria-labelledby="title-song-gap-fill" data-demo-area="gaps">
+        <h3 id="title-song-gap-fill"><a href="#song-gap-fill">Fill lyric gaps with authored distractors</a></h3>
+        <blockquote>Use one or two authored gaps in a line and offer practice by line or across the song. Write each distractor by hand. Never use machine-made distractors.</blockquote>
+        <p><strong>Try</strong> Open Exercises and switch between current line and whole verse. <a href="#gaps">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Each gap offers manually written alternatives and tells you how to check the choice.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-gap-fill">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-speed-menu" aria-labelledby="title-song-speed-menu" data-demo-area="song-player">
+        <h3 id="title-song-speed-menu"><a href="#song-speed-menu">Offer song speeds in a menu</a></h3>
+        <blockquote>Use a speed menu. In the song reader the options run from 0.5× to 1.25×, with slower rates first.</blockquote>
+        <p><strong>Try</strong> Open the Speed menu. <a href="#song-player">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Rates start at 0.5× and finish at 1.25×, with slower rates listed first.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-speed-menu">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-language-switch" aria-labelledby="title-song-language-switch" data-demo-area="song-language">
+        <h3 id="title-song-language-switch"><a href="#song-language-switch">Show the song page’s language switch</a></h3>
+        <blockquote>Place the Čeština and English switch near the top of the lesson.</blockquote>
+        <p><strong>Try</strong> Switch to Čeština and back. <a href="#song-language">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The language switch is near the top. Tabs and lesson controls change while the verse and English help remain the same.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-language-switch">Read the full card</a></p>
+      </section></section>
+</main>
+<footer class="site">Learning materials patterns · <a href="../assets/gallery/index.html">Full card catalogue</a></footer>
+<script>
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const listen = (selector, event, fn) => one(selector)?.addEventListener(event, fn);
+const statusText = (selector, text) => { one(selector).textContent = text; };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lmp-v1-' + key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('lmp-v1-' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+function download(name, payload, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([payload], {type}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function showTheme(value) {
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  one('#theme').value = value;
+}
+showTheme(store.get('theme', 'system'));
+listen('#theme', 'change', event => {
+  showTheme(event.target.value);
+  store.set('theme', event.target.value);
+});
+function tabs(root, selected) {
+  const buttons = all('[role="tab"]', root);
+  function choose(id, focus = false) {
+    buttons.forEach(button => {
+      const active = button.dataset.panel === id;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.dataset.panel).hidden = !active;
+      if (focus && active) button.focus();
+    });
+    root.dispatchEvent(new CustomEvent('tab-change', {detail: id}));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => choose(button.dataset.panel));
+    button.addEventListener('keydown', event => {
+      const key = event.key;
+      const target = {ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length, Home: 0, End: buttons.length - 1}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(buttons[target].dataset.panel, true);
+    });
+  });
+  choose(buttons.some(button => button.dataset.panel === selected) ? selected : buttons[0].dataset.panel);
+  return choose;
+}
+function mediaClock(audio, callback) {
+  for (const event of ['timeupdate','seeked','play','pause','ended','loadedmetadata']) {
+    audio.addEventListener(event, callback);
+  }
+}
+const pendingSeeks = new WeakMap();
+function seek(media, time, play = false) {
+  if (!Number.isFinite(time)) return;
+  const pending = pendingSeeks.get(media);
+  if (pending) {
+    media.removeEventListener('loadedmetadata', pending);
+    pendingSeeks.delete(media);
+  }
+  if (media.readyState === 0) {
+    const source = media.src;
+    const afterLoad = () => {
+      pendingSeeks.delete(media);
+      if (media.src === source) seek(media, time, play);
+    };
+    pendingSeeks.set(media, afterLoad);
+    media.addEventListener('loadedmetadata', afterLoad, {once:true});
+    return;
+  }
+  media.currentTime = time;
+  if (play) media.play().catch(() => {});
+}
+
+const timing = {"cz": [{"id": "morning", "text": "Ráno svítí slunce.", "start": 0.0, "end": 2.552}, {"id": "cat", "text": "Kočka tiše spí.", "start": 2.552, "end": 4.843}, {"id": "wind", "text": "Vítr hýbe listím.", "start": 4.843, "end": 7.231}, {"id": "wake", "text": "Kdo se probudí?", "start": 7.231, "end": 9.381}], "rhythm": [{"id": "morning", "text": "Ráno svítí slunce.", "start": 0.0, "end": 3.236}, {"id": "cat", "text": "Kočka tiše spí.", "start": 3.236, "end": 6.082}, {"id": "wind", "text": "Vítr hýbe listím.", "start": 6.082, "end": 9.149}, {"id": "wake", "text": "Kdo se probudí?", "start": 9.149, "end": 11.91}]};
+const material = {"song": [{"id": "morning", "words": [["Ráno", "in the morning", "Adverb of time here."], ["svítí", "shines", "Third-person singular, present."], ["slunce.", "sun", "Neuter subject, nominative singular."]], "translation": "The sun shines in the morning.", "options": ["svítí", "slyší", "spí"], "gap": 1}, {"id": "cat", "words": [["Kočka", "cat", "Feminine subject, nominative singular."], ["tiše", "quietly", "Adverb describing how the cat sleeps."], ["spí.", "sleeps", "Third-person singular here; the same written form can also be plural in a different sentence."]], "translation": "The cat sleeps quietly.", "options": ["běží", "spí", "bdí"], "gap": 2}, {"id": "wind", "words": [["Vítr", "wind", "Masculine subject, nominative singular."], ["hýbe", "moves", "Third-person singular of hýbat."], ["listím.", "foliage", "Instrumental singular after hýbat."]], "translation": "The wind moves the leaves.", "options": ["listím", "větví", "trávou"], "gap": 2}, {"id": "wake", "words": [["Kdo", "who", "Interrogative pronoun, subject."], ["se", "reflexive particle", "Part of the verb probudit se."], ["probudí?", "will wake up", "Perfective present form with future meaning here."]], "translation": "Who will wake up?", "options": ["rozhlédne", "probudí", "posadí"], "gap": 2}]};
+
+const song = material.song;
+const player = one('#song-audio');
+const source = one('#song-source');
+const layerState = {gloss:true, translation:true, grammar:false};
+let lineIndex = 0;
+let locale = 'en';
+let mode = 'through';
+let loopTimer;
+let wordOpener;
+let retryPosition = 0;
+let currentMessage = '';
+
+function songLabel(en, cs) { return locale === 'cs' ? cs : en; }
+function songStatus(en, cs) {
+  currentMessage = [en, cs];
+  statusText('#song-status', songLabel(en, cs));
+}
+function lyricLine(line, index) {
+  const words = line.words.map(([word, gloss, grammar], wordIndex) =>
+    `<button class="word" data-word="${index}:${wordIndex}" aria-label="${escapeHtml(word)}">
+      <span class="gloss" lang="en">${escapeHtml(gloss)}</span><strong lang="cs">${escapeHtml(word)}</strong>
+      <span class="grammar" lang="en">${escapeHtml(grammar)}</span></button>`).join('');
+  return `<article class="unit" data-lyric="${index}"><div class="controls">
+    <button data-play-line="${index}">Play line ${index+1}</button></div>
+    <div class="wordbank">${words}</div><p class="translation" lang="en">${escapeHtml(line.translation)}</p></article>`;
+}
+function syncLayers() {
+  for (const [layer, active] of Object.entries(layerState)) {
+    all(`#song-lab .${layer}`).forEach(node => { node.hidden = !active; });
+    one(`[data-layer="${layer}"]`).setAttribute('aria-pressed', active);
+  }
+}
+function drawPractice() {
+  if (one('#practice-line').firstElementChild?.dataset.lyric !== String(lineIndex)) {
+    one('#practice-line').innerHTML = lyricLine(song[lineIndex], lineIndex);
+    syncLayers();
+  }
+}
+function drawGaps() {
+  const indices = one('#gap-mode').value === 'all' ? song.map((_, index) => index) : [lineIndex];
+  one('#gap-list').innerHTML = indices.map(index => {
+    const line = song[index];
+    const position = line.gap;
+    const prompt = line.words.map(([word], wordIndex) =>
+      wordIndex === position ? '____' : escapeHtml(word)).join(' ');
+    return `<div class="unit"><p lang="cs">${prompt}</p><div class="controls">
+      ${line.options.map(option => `<button lang="cs" data-gap="${index}" data-option="${option}">${option}</button>`).join('')}
+      <output id="answer-${index}" aria-live="polite"></output></div></div>`;
+  }).join('');
+}
+function selectLine(index) {
+  if (index === lineIndex) return;
+  lineIndex = index;
+  drawPractice();
+  if (!one('#gaps').hidden && one('#gap-mode').value === 'line') drawGaps();
+}
+function cancelLoop() {
+  clearTimeout(loopTimer);
+  loopTimer = undefined;
+}
+function phrase(index, nextMode) {
+  cancelLoop();
+  const cues = timing[source.value];
+  if (!cues) {
+    songStatus('This source has no line cues.', 'Tato nahrávka nemá značky řádků.');
+    return;
+  }
+  mode = nextMode;
+  selectLine(index);
+  seek(player, cues[index].start + .015, true);
+}
+function switchSource() {
+  const resume = !player.paused;
+  player.pause();
+  cancelLoop();
+  mode = 'through';
+  retryPosition = timing[source.value]?.[lineIndex]?.start ?? 0;
+  one('#song-retry').hidden = true;
+  songStatus('Loading…', 'Načítání…');
+  if (source.value === 'missing') {
+    // A corrupt local data URL exercises the media-element failure path without a failed HTTP request.
+    player.src = 'data:audio/mpeg;base64,AA==';
+    return;
+  }
+  player.src = `media/${source.value}.mp3`;
+  seek(player, retryPosition + .015, resume);
+  syncSong();
+}
+function syncSong() {
+  const cues = timing[source.value];
+  const seconds = player.currentTime;
+  if (!player.paused && mode !== 'through' && cues && seconds >= cues[lineIndex].end - .055) {
+    const repeated = mode === 'loop';
+    player.pause();
+    if (repeated && loopTimer === undefined) {
+      const target = lineIndex;
+      loopTimer = setTimeout(() => phrase(target, 'loop'), 650);
+    }
+  }
+  if (mode === 'through' && !player.seeking && cues && player.readyState > 0) {
+    const index = cues.findIndex(cue => seconds >= cue.start && seconds < cue.end);
+    if (index >= 0) selectLine(index);
+  }
+  const playing = !player.paused && !player.ended;
+  const activeCue = cues?.[lineIndex];
+  all('[data-lyric]').forEach(block => {
+    const selected = Number(block.dataset.lyric) === lineIndex;
+    block.classList.toggle('current', selected && Boolean(cues));
+    const button = one('[data-play-line]', block);
+    const action = playing && selected && cues ? songLabel('Pause line', 'Pozastavit řádek') : songLabel('Play line', 'Přehrát řádek');
+    const label = `${action} ${Number(block.dataset.lyric)+1}`;
+    if (button.textContent !== label) button.textContent = label;
+    const wordIndex = selected && playing && activeCue && one('#word-cues').checked
+      ? Math.min(2, Math.max(0, Math.floor((seconds - activeCue.start + .25) / ((activeCue.end - activeCue.start - .4) / 3))))
+      : -1;
+    all('[data-word]', block).forEach((word, index) => word.classList.toggle('current', index === wordIndex));
+  });
+  const action = playing ? songLabel('Pause', 'Pozastavit') : songLabel('Play', 'Přehrát');
+  if (one('#song-toggle').textContent !== action) statusText('#song-toggle', action);
+}
+function changeLocale(language) {
+  locale = language;
+  one('#song-lab').lang = language;
+  all('[data-language]').forEach(button => button.setAttribute('aria-pressed', button.dataset.language === language));
+  all('#song-lab [data-en]').forEach(node => node.textContent = node.dataset[language]);
+  one('#song-audio').setAttribute('aria-label',songLabel('Verse recording','Nahrávka sloky'));
+  one('#song-tabs').setAttribute('aria-label',songLabel('Verse activities','Činnosti ke sloce'));
+  if (currentMessage.length) songStatus(...currentMessage);
+  syncSong();
+}
+one('#song-lines').innerHTML = song.map(lyricLine).join('');
+one('#full-translation').innerHTML = song.map(line => `<div>${escapeHtml(line.translation)}</div>`).join('');
+const vocab = [
+  ['slunce', 'sun', 'Neuter noun'], ['tiše', 'quietly', 'Adverb'],
+  ['listí', 'foliage', 'Collective noun'], ['probudit se', 'to wake up', 'Perfective verb']
+];
+one('#vocab-list').innerHTML = vocab.map(([word, gloss]) => `<li><strong lang="cs">${word}</strong> · ${gloss}</li>`).join('');
+drawPractice();
+drawGaps();
+const chooseSongTab = tabs(one('#song-tabs'), 'lyrics');
+function revealSongPanel() {
+  const target = document.getElementById(location.hash.slice(1));
+  const area = target?.dataset.demoArea ? document.getElementById(target.dataset.demoArea) : target;
+  const panel = area?.closest('[role="tabpanel"]');
+  if (panel) {
+    chooseSongTab(panel.id);
+    if (target === area) panel.scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange',revealSongPanel);
+one('.checks').addEventListener('click',event => {
+  const link = event.target.closest('a[href^="#"]');
+  const target = link && document.getElementById(link.hash.slice(1));
+  if (target?.getAttribute('role') === 'tabpanel') chooseSongTab(target.id);
+});
+listen('#song-tabs', 'tab-change', event => {
+  cancelLoop();
+  if (mode === 'loop') mode = 'line';
+  if (event.detail === 'gaps') drawGaps();
+  if (event.detail === 'lyrics') syncSong();
+});
+syncLayers();
+switchSource();
+let previousTick = 0;
+function smoothSync(now) {
+  if (!player.paused && now - previousTick >= 45) {
+    syncSong();
+    previousTick = now;
+  }
+  requestAnimationFrame(smoothSync);
+}
+requestAnimationFrame(smoothSync);
+mediaClock(player, syncSong);
+player.addEventListener('ended', () => {
+  if (mode === 'loop' && loopTimer === undefined) loopTimer = setTimeout(() => phrase(lineIndex, 'loop'), 650);
+});
+for (const [event, en, cs] of [['waiting','Loading…','Načítání…'],['canplay','Ready','Připraveno'],
+  ['playing','Playing','Přehrává se'],['pause','Paused','Pozastaveno'],['ended','Ended','Konec']]) {
+  player.addEventListener(event, () => songStatus(en, cs));
+}
+player.addEventListener('error', () => {
+  songStatus('Recording unavailable.', 'Nahrávka není dostupná.');
+  one('#song-retry').hidden = false;
+});
+listen('#song-source', 'change', switchSource);
+listen('#song-speed', 'change', event => { player.playbackRate = Number(event.target.value); });
+player.addEventListener('loadedmetadata', () => { player.playbackRate = Number(one('#song-speed').value); });
+listen('#song-retry', 'click', switchSource);
+listen('#song-toggle', 'click', () => {
+  cancelLoop();
+  if (!player.paused) { mode = 'line' === mode ? 'line' : 'through'; player.pause(); return; }
+  if (mode === 'loop') mode = 'through';
+  player.play().catch(() => {});
+});
+function stepLine(step) {
+  cancelLoop();
+  player.pause();
+  mode = 'line';
+  selectLine(Math.max(0,Math.min(song.length-1,lineIndex+step)));
+  const cue = timing[source.value]?.[lineIndex];
+  if (cue) seek(player,cue.start + .015);
+  syncSong();
+}
+listen('#previous-line', 'click', () => stepLine(-1));
+listen('#next-line', 'click', () => stepLine(1));
+listen('#replay-line', 'click', () => phrase(lineIndex, 'line'));
+listen('#loop-line', 'click', () => phrase(lineIndex, 'loop'));
+listen('#stop-loop', 'click', () => { cancelLoop(); mode = 'line'; player.pause(); });
+listen('#plain', 'click', () => { Object.keys(layerState).forEach(key => { layerState[key] = false; }); syncLayers(); });
+listen('#gap-mode', 'change', drawGaps);
+const wordHelp = one('#word-help');
+wordHelp.addEventListener('close', () => wordOpener?.focus());
+listen('#word-close', 'click', () => wordHelp.close());
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && wordHelp.open) wordHelp.close(); });
+one('#song-lab').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) {
+    if (wordHelp.open && !wordHelp.contains(event.target)) wordHelp.close();
+    return;
+  }
+  if (button.dataset.layer) {
+    layerState[button.dataset.layer] = !layerState[button.dataset.layer];
+    syncLayers();
+  }
+  if (button.dataset.language) changeLocale(button.dataset.language);
+  if (button.dataset.playLine !== undefined) {
+    const index = Number(button.dataset.playLine);
+    if (!player.paused && index === lineIndex) { cancelLoop(); mode = 'line'; player.pause(); }
+    else phrase(index, 'line');
+  }
+  if (button.dataset.word) {
+    const [line, index] = button.dataset.word.split(':').map(Number);
+    const [word, gloss, grammar] = song[line].words[index];
+    wordOpener = button;
+    statusText('#word-title', word);
+    statusText('#word-meaning', gloss);
+    statusText('#word-grammar', grammar);
+    if (!wordHelp.open) wordHelp.show();
+    const rect = button.getBoundingClientRect();
+    wordHelp.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - wordHelp.offsetWidth - 8))}px`;
+    wordHelp.style.top = `${Math.max(8, Math.min(rect.bottom + 6, innerHeight - wordHelp.offsetHeight - 8))}px`;
+    one('#word-close').focus();
+  } else if (wordHelp.open && !wordHelp.contains(button)) wordHelp.close();
+  if (button.dataset.gap !== undefined) {
+    const index = Number(button.dataset.gap);
+    const line = song[index];
+    const correct = line.words[line.gap][0].replace(/[.!?]$/, '') === button.dataset.option;
+    statusText(`#answer-${index}`, correct ? songLabel('Correct.', 'Správně.') : songLabel('Try the line again.', 'Zkuste řádek znovu.'));
+  }
+  const format = button.dataset.export;
+  if (format) {
+    const rows = format === 'csv' ? [['Czech','English','Note'], ...vocab] : vocab.map(row => row.slice(0,2));
+    const separator = format === 'quizlet' ? '\t' : ',';
+    const data = rows.map(row => row.map(value => format === 'quizlet' ? value : `"${value.replaceAll('"','""')}"`).join(separator)).join('\r\n');
+    download(`vocabulary-${format}.${format === 'quizlet' ? 'txt' : 'csv'}`, data);
+  }
+});
+document.addEventListener('click', event => {
+  if (wordHelp.open && !one('#song-lab').contains(event.target)) wordHelp.close();
+});
+revealSongPanel();
+</script>
+</body>
+</html>

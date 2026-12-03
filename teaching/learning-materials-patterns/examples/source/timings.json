@@ -1,0 +1,176 @@
+{
+  "cz": [
+    {
+      "id": "morning",
+      "text": "Ráno svítí slunce.",
+      "start": 0.0,
+      "end": 2.552
+    },
+    {
+      "id": "cat",
+      "text": "Kočka tiše spí.",
+      "start": 2.552,
+      "end": 4.843
+    },
+    {
+      "id": "wind",
+      "text": "Vítr hýbe listím.",
+      "start": 4.843,
+      "end": 7.231
+    },
+    {
+      "id": "wake",
+      "text": "Kdo se probudí?",
+      "start": 7.231,
+      "end": 9.381
+    }
+  ],
+  "rhythm": [
+    {
+      "id": "morning",
+      "text": "Ráno svítí slunce.",
+      "start": 0.0,
+      "end": 3.236
+    },
+    {
+      "id": "cat",
+      "text": "Kočka tiše spí.",
+      "start": 3.236,
+      "end": 6.082
+    },
+    {
+      "id": "wind",
+      "text": "Vítr hýbe listím.",
+      "start": 6.082,
+      "end": 9.149
+    },
+    {
+      "id": "wake",
+      "text": "Kdo se probudí?",
+      "start": 9.149,
+      "end": 11.91
+    }
+  ],
+  "bilingual-cs": [
+    {
+      "id": "stop",
+      "index": 0,
+      "text": "Počkáme tady, protože přijede autobus.",
+      "start": 0.0,
+      "end": 3.637
+    },
+    {
+      "id": "time",
+      "index": 0,
+      "text": "Přijede v 8 hodin.",
+      "start": 3.637,
+      "end": 5.838
+    },
+    {
+      "id": "ride",
+      "index": 0,
+      "text": "Tam je zastávka.",
+      "start": 5.838,
+      "end": 7.756
+    },
+    {
+      "id": "ride",
+      "index": 1,
+      "text": "Autobus už přijíždí.",
+      "start": 7.756,
+      "end": 10.046
+    }
+  ],
+  "bilingual-en": [
+    {
+      "id": "stop",
+      "index": 0,
+      "text": "We’ll wait here.",
+      "start": 0.0,
+      "end": 1.812
+    },
+    {
+      "id": "stop",
+      "index": 1,
+      "text": "The bus is coming.",
+      "start": 1.812,
+      "end": 3.753
+    },
+    {
+      "id": "time",
+      "index": 0,
+      "text": "It will arrive at eight o’clock.",
+      "start": 3.753,
+      "end": 6.272
+    },
+    {
+      "id": "ride",
+      "index": 0,
+      "text": "The bus is already pulling up over there at the stop.",
+      "start": 6.272,
+      "end": 9.921
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "question",
+      "text": "Does this bus stop at the library?",
+      "voice": "en-us+f3",
+      "start": 0.0,
+      "end": 2.915
+    },
+    {
+      "id": "answer",
+      "text": "Yes. It stops just past the clock tower.",
+      "voice": "en-gb+m3",
+      "start": 2.915,
+      "end": 6.877
+    },
+    {
+      "id": "thanks",
+      "text": "Thanks. I can walk from there.",
+      "voice": "en-us+f3",
+      "start": 6.877,
+      "end": 10.157
+    }
+  ],
+  "audition-a": [
+    {
+      "id": "audition",
+      "text": "Does this bus stop at the library?",
+      "start": 0.0,
+      "end": 2.915
+    }
+  ],
+  "audition-b": [
+    {
+      "id": "audition",
+      "text": "Does this bus stop at the library?",
+      "start": 0.0,
+      "end": 3.18
+    }
+  ],
+  "video": [
+    {
+      "id": "needle",
+      "title": "What the needle does",
+      "text": "A compass needle is a small magnet. It can turn freely until it lines up with Earth’s magnetic field.",
+      "start": 0.0,
+      "end": 7.365
+    },
+    {
+      "id": "map",
+      "title": "Turn the map",
+      "text": "Lay the compass flat on the map. Turn the map until its north arrow points the way the north end of the needle points.",
+      "start": 7.365,
+      "end": 15.392
+    },
+    {
+      "id": "nearby",
+      "title": "Check what is nearby",
+      "text": "A magnet or a large piece of steel nearby can pull the needle off course. Move away from it and check the direction again.",
+      "start": 15.392,
+      "end": 23.829
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a calendar before it opens · Learning materials examples</title>
+<style>
+:root{color-scheme:light dark;--paper:#f9f7f0;--ground:#efede5;--panel:#fffdf8;--ink:#222a22;--muted:#49564b;--line:#6f7b6c;--accent:#245d43;--wash:#dceadd;--focus:#165ac9;--warn:#864116;font:100%/1.55 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header.site{border-bottom:1px solid var(--line);background:var(--ground)}
+header.site>div,main,footer.site{width:min(74rem,100% - 2rem);margin-inline:auto}
+header.site>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.65rem 0}
+header.site a{font-weight:700;letter-spacing:.01em}
+main{padding:clamp(1rem,4vw,3.5rem) 0 4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.15rem,6.4vw,4.6rem);margin:.1em 0 .3em;letter-spacing:-.04em}
+h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.2em 0 .65em}
+h3{line-height:1.28;margin:.25em 0 .6em;font-size:1.15rem}
+p{margin:.55em 0}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type="checkbox"],[type="range"]),textarea{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:.46rem .7rem}
+button,select{min-height:2.75rem}
+button,select,summary,label:has(input[type="checkbox"]){cursor:pointer}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed="true"],button[aria-selected="true"],.current,.matched{background:var(--wash)}
+button[aria-pressed="true"],button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.current{box-shadow:inset 3px 0 0 var(--accent)}
+[aria-current="true"]{font-weight:750}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+audio,video{width:100%;display:block;max-width:100%}
+video{background:#181f1b;border-radius:.45rem;aspect-ratio:16/9}
+.lede{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:56ch}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.demo-link,.box{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2vw,1.25rem);background:var(--panel);min-width:0}
+.demo-link{display:block;text-decoration:none;color:var(--ink);min-height:7rem}
+.demo-link:hover{background:var(--wash)}
+.demo-link strong{display:block;color:var(--accent);font-size:1.1rem}
+.workbench{margin-block:1.65rem 2rem}
+.controls,.inline{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:center}
+.controls label{max-width:100%}
+.toolbar{background:var(--ground);padding:.6rem;border-radius:.5rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.checks{margin-block:3rem}
+.check-list{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem}
+.check{border-top:1px solid var(--line);padding:1rem 0;max-width:76ch}
+.check blockquote{margin:.6rem 0;padding:.25rem .8rem;border-left:3px solid var(--line);color:var(--muted)}
+.check:target{background:var(--wash);padding-inline:.85rem;border-radius:.4rem}
+.check h3 a{text-decoration:none;color:inherit}
+.note,.muted{color:var(--muted)}
+.limit{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.6rem;vertical-align:top;overflow-wrap:anywhere}
+thead{background:var(--ground)}
+tfoot{font-weight:700}
+section.major{margin-block:3rem}
+footer.site{border-top:1px solid var(--line);padding:1rem 0 2.5rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);padding:.7rem;border-radius:.4rem}
+dialog{max-width:min(32rem,100% - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+dialog::backdrop{background:#07130c80}
+.lang{font-size:.82em;color:var(--muted);font-weight:650}
+.dock{position:sticky;bottom:.25rem;z-index:2;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px #0002;padding:.4rem;border-radius:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.unit{border:1px solid transparent;border-radius:.5rem;padding:.6rem;scroll-margin-block:1rem 5rem}
+.wordbank{display:flex;flex-wrap:wrap;gap:.3rem .55rem;align-items:end;margin:.35rem 0}
+.wordbank button,.word{display:inline-grid;gap:.1rem;justify-items:start;align-self:end;padding:.24rem .4rem;line-height:1.22;text-align:left}
+.gloss,.grammar{color:var(--muted);font-size:.83rem}
+.word.current{outline:2px solid var(--accent)}
+.translation{color:var(--muted);margin:.1rem 0}
+.cards img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover;border-radius:.35rem}
+details{margin:.7rem 0}
+summary{font-weight:650}
+.skip{position:absolute;left:-150vw}.skip:focus{position:fixed;left:1rem;top:1rem;z-index:4;background:var(--panel);padding:.6rem}
+@media(max-width:620px){.split{grid-template-columns:minmax(0,1fr)} header.site>div,main,footer.site{width:calc(100% - 1.4rem)} th,td{padding:.45rem .3rem}.dock button{padding:.35rem .42rem}}
+@media print{header.site,footer.site,.checks,.controls,.dock,.tabs,button,video,audio,.lede{display:none!important} body,main,.box{background:white;color:black;width:100%;padding:0;border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div><a href="index.html">Learning materials examples</a>
+<label>Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" tabindex="-1">
+<h1>Check a calendar before it opens</h1>
+<p class="lede">Inspect the sample release as a reviewer, then check the simulated visitor responses at the opening boundary.</p>
+<section class="box workbench" id="review-lab">
+<h2>Visitor and reviewer</h2>
+<p>All lessons on this example site are public test material. The role picker illustrates the application states without signing anyone in.</p>
+<label>View <select id="review-role"><option value="visitor">Visitor</option><option value="reviewer">Reviewer · simulated access</option></select></label>
+<div id="review-output"></div>
+</section>
+<section class="box workbench" id="contract-lab">
+<h2>One content folder per day</h2>
+<p>Each day provides an ID, title, date, explicit readiness, thumbnail theme and article. The first article paragraph supplies the public preview.</p>
+<label>Day folder <select id="folder-select"></select></label>
+<pre id="folder-inspect"></pre>
+</section>
+<section class="box workbench" id="release-lab">
+<h2>Readiness and opening checks</h2>
+<form id="release-form" class="controls">
+<label>Planned lead time in minutes <input id="lead-time" type="number" min="0" value="10" required></label>
+<label>Measured propagation in minutes <input id="propagation" type="number" min="0" value="7" required></label>
+<label>Opening check <select id="opening-clock"><option value="2026-12-01">1 Dec · 23:59</option><option value="2026-12-02">2 Dec · 00:00</option></select></label>
+<button>Run rehearsal</button></form>
+<pre id="release-result" aria-live="polite"></pre>
+</section>
+<section class="box workbench" id="media-lab">
+<h2>Play and seek from the delivery address</h2>
+<p>Local test file <code>media/cz.mp3</code> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Published delivery needs its own HTTP check after release.</p>
+<audio id="delivery-audio" src="media/cz.mp3" controls preload="metadata" aria-label="Delivery check audio"></audio>
+<div class="controls"><button id="delivery-seek">Seek to 2 seconds</button><button id="delivery-headers">Check delivery headers</button></div>
+<pre id="delivery-result" aria-live="polite"></pre>
+</section><section class="checks" aria-labelledby="checks"><h2 id="checks">Pattern checks</h2><nav class="check-list" aria-label="Patterns on this page"><a href="#calendar-private-source">Keep the running calendar’s source private</a><a href="#calendar-review-all">Review all delivered doors together</a><a href="#song-review-copy">Review the day before release</a><a href="#calendar-day-folder">One content folder per day</a><a href="#calendar-deploy-ahead">Deploy ready content before opening time</a><a href="#calendar-opening-checks">Check the open door, the next door and the feeds</a><a href="#hosted-media">Test recordings at the viewing address</a></nav>
+      <section class="check" id="calendar-private-source" aria-labelledby="title-calendar-private-source" data-demo-area="review-lab">
+        <h3 id="title-calendar-private-source"><a href="#calendar-private-source">Keep the running calendar’s source private</a></h3>
+        <blockquote>Keep the working repository private while the calendar runs. Publish day content through the calendar’s own date and readiness rules.</blockquote>
+        <p><strong>Try</strong> Switch the review role from Visitor to Reviewer and back. <a href="#review-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The example exposes a draft only in the reviewer view. An actual private source and access policy must be verified on a deployment.</p><p class="limit">Simulation. The role picker shows the two views. A private working repository, authenticated review and a separate publish surface need a real deployment.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-private-source">Read the full card</a></p>
+      </section>
+      <section class="check" id="calendar-review-all" aria-labelledby="title-calendar-review-all" data-demo-area="review-lab">
+        <h3 id="title-calendar-review-all"><a href="#calendar-review-all">Review all delivered doors together</a></h3>
+        <blockquote>Offer a review copy that shows all delivered days before they open and labels drafts. Leave it out of the calendar grid and feeds. Require access control for restricted material.</blockquote>
+        <p><strong>Try</strong> Select Reviewer and inspect each delivered day before Door 2 opens. <a href="#review-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The review view shows all delivered fixtures and labels the draft. There is no link from the visitor calendar or its feeds to the review view.</p><p class="limit">Simulation. All invented delivered days can be reviewed with draft labels. Restricted material needs an authenticated review route.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-review-all">Read the full card</a></p>
+      </section>
+      <section class="check" id="song-review-copy" aria-labelledby="title-song-review-copy" data-demo-area="review-lab">
+        <h3 id="title-song-review-copy"><a href="#song-review-copy">Review the day before release</a></h3>
+        <blockquote>Keep drafts off public day pages. Give reviewers access to a copy so they can check the material before release.</blockquote>
+        <p><strong>Try</strong> Select Reviewer and expand the draft song. Check the public calendar on 3 December. <a href="#review-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The review view labels the draft and shows its lyrics, timing and rights checks. The public day says Currently unavailable.</p><p class="limit">Simulation. A draft is labelled in the review view and unavailable in the visitor view. A deployment needs real reviewer access and its own protected draft copy.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#song-review-copy">Read the full card</a></p>
+      </section>
+      <section class="check" id="calendar-day-folder" aria-labelledby="title-calendar-day-folder" data-demo-area="contract-lab">
+        <h3 id="title-calendar-day-folder"><a href="#calendar-day-folder">One content folder per day</a></h3>
+        <blockquote>In the Advent project, each author put a day’s content in one folder and submitted it through the same release process.</blockquote>
+        <p><strong>Try</strong> Choose a day folder and inspect its article and metadata. <a href="#contract-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Each example lesson owns one source folder and uses the same fields and first-paragraph preview contract.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-day-folder">Read the full card</a></p>
+      </section>
+      <section class="check" id="calendar-deploy-ahead" aria-labelledby="title-calendar-deploy-ahead" data-demo-area="release-lab">
+        <h3 id="title-calendar-deploy-ahead"><a href="#calendar-deploy-ahead">Deploy ready content before opening time</a></h3>
+        <blockquote>Allow time for propagation before the door opens. The Advent workflow allowed at least ten minutes.</blockquote>
+        <p><strong>Try</strong> Change the measured propagation delay and the planned lead time. Run the readiness check. <a href="#release-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The result says whether the plan meets the measured delay and the ten-minute minimum.</p><p class="limit">Simulation. The rehearsal uses entered measurements. A real deployment check requires measured propagation and the public release address.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-deploy-ahead">Read the full card</a></p>
+      </section>
+      <section class="check" id="calendar-opening-checks" aria-labelledby="title-calendar-opening-checks" data-demo-area="release-lab">
+        <h3 id="title-calendar-opening-checks"><a href="#calendar-opening-checks">Check the open door, the next door and the feeds</a></h3>
+        <blockquote>Check scheduled openings at the first midnights and run a daily morning check. Verify that the current door is available, the next is locked and feeds reflect the same state.</blockquote>
+        <p><strong>Try</strong> Compare just before midnight and midnight. Check the current door, next door and both feed counts. <a href="#release-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The rehearsal runs all checks against the same simulated date. The live public URL still needs a check at release.</p><p class="limit">Simulation. The fixture checks current, next, RSS and JSON together. Production acceptance still requires checks at scheduled openings from the public address.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-opening-checks">Read the full card</a></p>
+      </section>
+      <section class="check" id="hosted-media" aria-labelledby="title-hosted-media" data-demo-area="media-lab">
+        <h3 id="title-hosted-media"><a href="#hosted-media">Test recordings at the viewing address</a></h3>
+        <blockquote>Test playback and seeking from the viewing address with the intended reader access. Check media type, filename and range handling.</blockquote>
+        <p><strong>Try</strong> Load the local file and seek. On GitHub Pages, use Check delivery headers and try a seek again. <a href="#media-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The local clip plays. The hosted check reports actual content type and whether a byte-range request returns 206.</p><p class="limit">Partial. Local playback and seeking work. The page can check the actual HTTP headers after publication, which this task leaves for review.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#hosted-media">Read the full card</a></p>
+      </section></section>
+</main>
+<footer class="site">Learning materials patterns · <a href="../assets/gallery/index.html">Full card catalogue</a></footer>
+<script>
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const listen = (selector, event, fn) => one(selector)?.addEventListener(event, fn);
+const statusText = (selector, text) => { one(selector).textContent = text; };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lmp-v1-' + key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('lmp-v1-' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+function download(name, payload, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([payload], {type}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function showTheme(value) {
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  one('#theme').value = value;
+}
+showTheme(store.get('theme', 'system'));
+listen('#theme', 'change', event => {
+  showTheme(event.target.value);
+  store.set('theme', event.target.value);
+});
+function tabs(root, selected) {
+  const buttons = all('[role="tab"]', root);
+  function choose(id, focus = false) {
+    buttons.forEach(button => {
+      const active = button.dataset.panel === id;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.dataset.panel).hidden = !active;
+      if (focus && active) button.focus();
+    });
+    root.dispatchEvent(new CustomEvent('tab-change', {detail: id}));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => choose(button.dataset.panel));
+    button.addEventListener('keydown', event => {
+      const key = event.key;
+      const target = {ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length, Home: 0, End: buttons.length - 1}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(buttons[target].dataset.panel, true);
+    });
+  });
+  choose(buttons.some(button => button.dataset.panel === selected) ? selected : buttons[0].dataset.panel);
+  return choose;
+}
+function mediaClock(audio, callback) {
+  for (const event of ['timeupdate','seeked','play','pause','ended','loadedmetadata']) {
+    audio.addEventListener(event, callback);
+  }
+}
+const pendingSeeks = new WeakMap();
+function seek(media, time, play = false) {
+  if (!Number.isFinite(time)) return;
+  const pending = pendingSeeks.get(media);
+  if (pending) {
+    media.removeEventListener('loadedmetadata', pending);
+    pendingSeeks.delete(media);
+  }
+  if (media.readyState === 0) {
+    const source = media.src;
+    const afterLoad = () => {
+      pendingSeeks.delete(media);
+      if (media.src === source) seek(media, time, play);
+    };
+    pendingSeeks.set(media, afterLoad);
+    media.addEventListener('loadedmetadata', afterLoad, {once:true});
+    return;
+  }
+  media.currentTime = time;
+  if (play) media.play().catch(() => {});
+}
+
+const calendarDays = [{"id": "one", "title": "A compass and a map", "date": "2026-12-01", "ready": true, "theme": "compass", "article": ["A compass needle turns towards magnetic north. Today’s short lesson uses that movement to line up a paper map.", "## Try it on paper", "Draw a north arrow on a piece of paper. Rotate the paper until its arrow agrees with the north end of a compass needle."]}, {"id": "two", "title": "Waiting for the bus", "date": "2026-12-02", "ready": true, "theme": "bus", "article": ["Waiting for a bus gives you time to notice how people ask when it will arrive. In this lesson, two short texts express the same ideas in Czech and English.", "## Compare the sentences", "Read the first pair aloud. Czech states the reason within the same sentence. English makes it a second sentence."]}, {"id": "three", "title": "Sounds of morning", "date": "2026-12-03", "ready": false, "theme": "morning", "article": ["A Czech verse about a quiet morning. The review copy is waiting for a pronunciation check.", "## Check the draft", "Listen for how the words group in the last line. The teacher still needs to choose a source recording."]}];
+
+const dayById = id => calendarDays.find(day => day.id === id);
+const publicRoot = 'https://techczech.github.io/dominiks-agent-skills/teaching/learning-materials-patterns/examples/';
+const defaultDate = '2026-12-01';
+const params = new URLSearchParams(location.search);
+const canonicalDay = id => new URL(`day.html?day=${id}`, publicRoot).href;
+const dateAt = (first, day) => {
+  const date = new Date(first + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()+day);
+  return date.toISOString().slice(0,10);
+};
+const londonDate = instant => {
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'})
+    .formatToParts(new Date(instant));
+  const component = name => parts.find(part => part.type === name).value;
+  return `${component('year')}-${component('month')}-${component('day')}`;
+};
+const dayState = (day, date) => !day ? 'unknown' : date < day.date ? 'locked' : day.ready ? 'open' : 'unavailable';
+const opened = date => calendarDays.filter(day => dayState(day,date) === 'open');
+function formatDay(date) {
+  return new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
+    .format(new Date(date+'T00:00:00Z'));
+}
+function validateDate(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) return defaultDate;
+  const value = new Date(date+'T00:00:00Z');
+  return Number.isFinite(value.getTime()) && value.toISOString().slice(0,10) === date ? date : defaultDate;
+}
+function articleHtml(day) {
+  return day.article.map(piece =>
+    piece.startsWith('## ') ? `<h3>${escapeHtml(piece.slice(3))}</h3>` : `<p>${escapeHtml(piece)}</p>`).join('');
+}
+function feedJson(date) {
+  return JSON.stringify({version:'https://jsonfeed.org/version/1.1',title:'A few days of learning',
+    home_page_url:new URL('calendar.html',publicRoot).href,
+    items:opened(date).map(day => ({id:canonicalDay(day.id),url:canonicalDay(day.id),
+      title:day.title,content_text:day.article[0],date_published:day.date+'T00:00:00+00:00'}))},null,2);
+}
+function feedRss(date) {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>' +
+    '<title>A few days of learning</title><description>Sample open lessons.</description>' +
+    `<link>${escapeHtml(new URL('calendar.html',publicRoot).href)}</link>` +
+    opened(date).map(day => `<item><title>${escapeHtml(day.title)}</title><description>${escapeHtml(day.article[0])}</description>
+<link>${escapeHtml(canonicalDay(day.id))}</link><guid>${escapeHtml(canonicalDay(day.id))}</guid>
+<pubDate>${new Date(day.date+'T00:00:00Z').toUTCString()}</pubDate></item>`).join('') + '</channel></rss>';
+}
+function scheduleFile(time, alarm) {
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Learning materials patterns//Example//EN',
+    'CALSCALE:GREGORIAN','BEGIN:VTIMEZONE','TZID:Europe/London',
+    'BEGIN:STANDARD','DTSTART:19701025T020000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+    'TZOFFSETFROM:+0100','TZOFFSETTO:+0000','TZNAME:GMT','END:STANDARD',
+    'BEGIN:DAYLIGHT','DTSTART:19700329T010000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+    'TZOFFSETFROM:+0000','TZOFFSETTO:+0100','TZNAME:BST','END:DAYLIGHT','END:VTIMEZONE'];
+  calendarDays.forEach((day,index) => {
+    const start = day.date.replaceAll('-','')+'T'+time.replace(':','')+'00';
+    lines.push('BEGIN:VEVENT',`UID:lmp-2026-${day.id}@techczech.github.io`,`DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Europe/London:${start}`,`SUMMARY:Learning door ${index+1}`,
+      `URL:${canonicalDay(day.id)}`);
+    if (alarm) lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Learning door','TRIGGER:PT0M','END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  const folded = [...lines,'END:VCALENDAR'].map(line => {
+    const pieces = line.match(/.{1,74}/g);
+    return pieces.join('\r\n ');
+  });
+  return [...folded,''].join('\r\n');
+}
+
+
+const folders = one('#folder-select');
+folders.innerHTML = calendarDays.map(day => `<option value="${day.id}">${day.date}/article.md</option>`).join('');
+function inspectFolder() {
+  const day = dayById(folders.value);
+  const {article,...meta} = day;
+  statusText('#folder-inspect',`source/days/${day.date}/article.md\n---\n${JSON.stringify(meta,null,2)}\n---\n${article.join('\n\n')}`);
+}
+function checkReview() {
+  const allow = one('#review-role').value === 'reviewer';
+  const output = one('#review-output');
+  if (!allow) {
+    output.innerHTML = '<p>Visitor view · Only the due, ready lesson is visible.</p><p><a href="calendar.html">Open the visitor calendar</a></p>';
+    return;
+  }
+  output.innerHTML = calendarDays.map(day => `<details><summary>${escapeHtml(day.title)} · ${day.ready ? 'Ready' : 'Draft'}</summary>
+    ${articleHtml(day)}${day.ready ? '' : '<p>Lyrics · Invented verse available. Timing · Separate cue check pending. Rights · Choose an authorised source before release.</p><p><a href="song.html">Open the review verse</a></p>'}</details>`).join('');
+}
+function checkRelease() {
+  const date = one('#opening-clock').value;
+  const lead = Number(one('#lead-time').value);
+  const propagation = Number(one('#propagation').value);
+  const needed = Math.max(10,propagation);
+  const available = opened(date);
+  const current = calendarDays.find(day => day.date === date);
+  const next = calendarDays.find(day => day.date > date);
+  const rss = new DOMParser().parseFromString(feedRss(date),'application/xml');
+  const json = JSON.parse(feedJson(date));
+  const rssCount = rss.querySelectorAll('item').length;
+  const jsonCount = json.items.length;
+  statusText('#release-result',
+    `Deployment lead · ${lead >= needed ? 'passes' : 'too short'} · ${lead} min planned / ${needed} min required\n`+
+    `Current door · ${dayState(current,date)}\nNext door · ${dayState(next,date)}\nRSS · ${rssCount} open lessons\nJSON Feed · ${jsonCount} open lessons\n`+
+    `Consistency · ${rssCount === available.length && jsonCount === available.length ? 'passes' : 'check feed items'}`);
+}
+listen('#folder-select','change',inspectFolder);
+listen('#review-role','change',checkReview);
+listen('#release-form','submit',event => {event.preventDefault();checkRelease();});
+listen('#delivery-seek','click',() => seek(one('#delivery-audio'),2));
+one('#delivery-audio').addEventListener('seeked',event => {
+  statusText('#delivery-result',`Recording position · ${event.target.currentTime.toFixed(2)} s`);
+});
+listen('#delivery-headers','click',async () => {
+  if (location.protocol === 'file:') {
+    statusText('#delivery-result','This file opened from disk. HTTP Content-Type and Range checks become available at the published address.');
+    return;
+  }
+  try {
+    const result = await fetch('media/cz.mp3',{headers:{Range:'bytes=0-15'}});
+    const type = result.headers.get('Content-Type') ?? '(missing)';
+    const range = result.headers.get('Content-Range') ?? '(missing)';
+    await result.body?.cancel();
+    statusText('#delivery-result',`HTTP ${result.status}\nContent-Type: ${type}\nContent-Range: ${range}\n`+
+      (result.status === 206 && range.startsWith('bytes 0-15/') && type.split(';')[0] === 'audio/mpeg' ?
+        'Range and media type pass.' : 'Check the range response and media type on this host.'));
+  } catch { statusText('#delivery-result','HTTP delivery check failed. Try the native player or confirm the published media URL.'); }
+});
+inspectFolder();
+checkReview();
+checkRelease();
+</script>
+</body>
+</html>

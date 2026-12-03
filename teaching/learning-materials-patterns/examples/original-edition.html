@@ -1,0 +1,189 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter reading · 2025 · Learning materials examples</title>
+<style>
+:root{color-scheme:light dark;--paper:#f9f7f0;--ground:#efede5;--panel:#fffdf8;--ink:#222a22;--muted:#49564b;--line:#6f7b6c;--accent:#245d43;--wash:#dceadd;--focus:#165ac9;--warn:#864116;font:100%/1.55 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header.site{border-bottom:1px solid var(--line);background:var(--ground)}
+header.site>div,main,footer.site{width:min(74rem,100% - 2rem);margin-inline:auto}
+header.site>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.65rem 0}
+header.site a{font-weight:700;letter-spacing:.01em}
+main{padding:clamp(1rem,4vw,3.5rem) 0 4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.15rem,6.4vw,4.6rem);margin:.1em 0 .3em;letter-spacing:-.04em}
+h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.2em 0 .65em}
+h3{line-height:1.28;margin:.25em 0 .6em;font-size:1.15rem}
+p{margin:.55em 0}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type="checkbox"],[type="range"]),textarea{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:.46rem .7rem}
+button,select{min-height:2.75rem}
+button,select,summary,label:has(input[type="checkbox"]){cursor:pointer}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed="true"],button[aria-selected="true"],.current,.matched{background:var(--wash)}
+button[aria-pressed="true"],button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.current{box-shadow:inset 3px 0 0 var(--accent)}
+[aria-current="true"]{font-weight:750}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+audio,video{width:100%;display:block;max-width:100%}
+video{background:#181f1b;border-radius:.45rem;aspect-ratio:16/9}
+.lede{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:56ch}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.demo-link,.box{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2vw,1.25rem);background:var(--panel);min-width:0}
+.demo-link{display:block;text-decoration:none;color:var(--ink);min-height:7rem}
+.demo-link:hover{background:var(--wash)}
+.demo-link strong{display:block;color:var(--accent);font-size:1.1rem}
+.workbench{margin-block:1.65rem 2rem}
+.controls,.inline{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:center}
+.controls label{max-width:100%}
+.toolbar{background:var(--ground);padding:.6rem;border-radius:.5rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.checks{margin-block:3rem}
+.check-list{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem}
+.check{border-top:1px solid var(--line);padding:1rem 0;max-width:76ch}
+.check blockquote{margin:.6rem 0;padding:.25rem .8rem;border-left:3px solid var(--line);color:var(--muted)}
+.check:target{background:var(--wash);padding-inline:.85rem;border-radius:.4rem}
+.check h3 a{text-decoration:none;color:inherit}
+.note,.muted{color:var(--muted)}
+.limit{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.6rem;vertical-align:top;overflow-wrap:anywhere}
+thead{background:var(--ground)}
+tfoot{font-weight:700}
+section.major{margin-block:3rem}
+footer.site{border-top:1px solid var(--line);padding:1rem 0 2.5rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);padding:.7rem;border-radius:.4rem}
+dialog{max-width:min(32rem,100% - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+dialog::backdrop{background:#07130c80}
+.lang{font-size:.82em;color:var(--muted);font-weight:650}
+.dock{position:sticky;bottom:.25rem;z-index:2;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px #0002;padding:.4rem;border-radius:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.unit{border:1px solid transparent;border-radius:.5rem;padding:.6rem;scroll-margin-block:1rem 5rem}
+.wordbank{display:flex;flex-wrap:wrap;gap:.3rem .55rem;align-items:end;margin:.35rem 0}
+.wordbank button,.word{display:inline-grid;gap:.1rem;justify-items:start;align-self:end;padding:.24rem .4rem;line-height:1.22;text-align:left}
+.gloss,.grammar{color:var(--muted);font-size:.83rem}
+.word.current{outline:2px solid var(--accent)}
+.translation{color:var(--muted);margin:.1rem 0}
+.cards img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover;border-radius:.35rem}
+details{margin:.7rem 0}
+summary{font-weight:650}
+.skip{position:absolute;left:-150vw}.skip:focus{position:fixed;left:1rem;top:1rem;z-index:4;background:var(--panel);padding:.6rem}
+@media(max-width:620px){.split{grid-template-columns:minmax(0,1fr)} header.site>div,main,footer.site{width:calc(100% - 1.4rem)} th,td{padding:.45rem .3rem}.dock button{padding:.35rem .42rem}}
+@media print{header.site,footer.site,.checks,.controls,.dock,.tabs,button,video,audio,.lede{display:none!important} body,main,.box{background:white;color:black;width:100%;padding:0;border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div><a href="archive.html">Back to the archive</a>
+<label>Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" tabindex="-1">
+<h1>Winter reading · 2025</h1>
+<p class="lede">An invented earlier edition in its own simple list layout.</p>
+<ol style="background:var(--wash);padding:1.5rem 1.5rem 1.5rem 3rem">
+<li><a href="day.html?day=one" target="_top">A compass and a map</a></li>
+<li><a href="parallel.html" target="_top">Read and listen at the bus stop</a></li>
+</ol>
+</main>
+<footer class="site">Learning materials patterns · <a href="../assets/gallery/index.html">Full card catalogue</a></footer>
+<script>
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const listen = (selector, event, fn) => one(selector)?.addEventListener(event, fn);
+const statusText = (selector, text) => { one(selector).textContent = text; };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lmp-v1-' + key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('lmp-v1-' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+function download(name, payload, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([payload], {type}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function showTheme(value) {
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  one('#theme').value = value;
+}
+showTheme(store.get('theme', 'system'));
+listen('#theme', 'change', event => {
+  showTheme(event.target.value);
+  store.set('theme', event.target.value);
+});
+function tabs(root, selected) {
+  const buttons = all('[role="tab"]', root);
+  function choose(id, focus = false) {
+    buttons.forEach(button => {
+      const active = button.dataset.panel === id;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.dataset.panel).hidden = !active;
+      if (focus && active) button.focus();
+    });
+    root.dispatchEvent(new CustomEvent('tab-change', {detail: id}));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => choose(button.dataset.panel));
+    button.addEventListener('keydown', event => {
+      const key = event.key;
+      const target = {ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length, Home: 0, End: buttons.length - 1}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(buttons[target].dataset.panel, true);
+    });
+  });
+  choose(buttons.some(button => button.dataset.panel === selected) ? selected : buttons[0].dataset.panel);
+  return choose;
+}
+function mediaClock(audio, callback) {
+  for (const event of ['timeupdate','seeked','play','pause','ended','loadedmetadata']) {
+    audio.addEventListener(event, callback);
+  }
+}
+const pendingSeeks = new WeakMap();
+function seek(media, time, play = false) {
+  if (!Number.isFinite(time)) return;
+  const pending = pendingSeeks.get(media);
+  if (pending) {
+    media.removeEventListener('loadedmetadata', pending);
+    pendingSeeks.delete(media);
+  }
+  if (media.readyState === 0) {
+    const source = media.src;
+    const afterLoad = () => {
+      pendingSeeks.delete(media);
+      if (media.src === source) seek(media, time, play);
+    };
+    pendingSeeks.set(media, afterLoad);
+    media.addEventListener('loadedmetadata', afterLoad, {once:true});
+    return;
+  }
+  media.currentTime = time;
+  if (play) media.play().catch(() => {});
+}
+
+</script>
+</body>
+</html>

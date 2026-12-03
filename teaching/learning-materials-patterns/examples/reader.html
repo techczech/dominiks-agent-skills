@@ -1,0 +1,498 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A two-chapter pocket reader · Learning materials examples</title>
+<style>
+:root{color-scheme:light dark;--paper:#f9f7f0;--ground:#efede5;--panel:#fffdf8;--ink:#222a22;--muted:#49564b;--line:#6f7b6c;--accent:#245d43;--wash:#dceadd;--focus:#165ac9;--warn:#864116;font:100%/1.55 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header.site{border-bottom:1px solid var(--line);background:var(--ground)}
+header.site>div,main,footer.site{width:min(74rem,100% - 2rem);margin-inline:auto}
+header.site>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.65rem 0}
+header.site a{font-weight:700;letter-spacing:.01em}
+main{padding:clamp(1rem,4vw,3.5rem) 0 4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.15rem,6.4vw,4.6rem);margin:.1em 0 .3em;letter-spacing:-.04em}
+h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.2em 0 .65em}
+h3{line-height:1.28;margin:.25em 0 .6em;font-size:1.15rem}
+p{margin:.55em 0}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type="checkbox"],[type="range"]),textarea{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:.46rem .7rem}
+button,select{min-height:2.75rem}
+button,select,summary,label:has(input[type="checkbox"]){cursor:pointer}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed="true"],button[aria-selected="true"],.current,.matched{background:var(--wash)}
+button[aria-pressed="true"],button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.current{box-shadow:inset 3px 0 0 var(--accent)}
+[aria-current="true"]{font-weight:750}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+audio,video{width:100%;display:block;max-width:100%}
+video{background:#181f1b;border-radius:.45rem;aspect-ratio:16/9}
+.lede{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:56ch}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.demo-link,.box{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2vw,1.25rem);background:var(--panel);min-width:0}
+.demo-link{display:block;text-decoration:none;color:var(--ink);min-height:7rem}
+.demo-link:hover{background:var(--wash)}
+.demo-link strong{display:block;color:var(--accent);font-size:1.1rem}
+.workbench{margin-block:1.65rem 2rem}
+.controls,.inline{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:center}
+.controls label{max-width:100%}
+.toolbar{background:var(--ground);padding:.6rem;border-radius:.5rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.checks{margin-block:3rem}
+.check-list{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem}
+.check{border-top:1px solid var(--line);padding:1rem 0;max-width:76ch}
+.check blockquote{margin:.6rem 0;padding:.25rem .8rem;border-left:3px solid var(--line);color:var(--muted)}
+.check:target{background:var(--wash);padding-inline:.85rem;border-radius:.4rem}
+.check h3 a{text-decoration:none;color:inherit}
+.note,.muted{color:var(--muted)}
+.limit{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.6rem;vertical-align:top;overflow-wrap:anywhere}
+thead{background:var(--ground)}
+tfoot{font-weight:700}
+section.major{margin-block:3rem}
+footer.site{border-top:1px solid var(--line);padding:1rem 0 2.5rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);padding:.7rem;border-radius:.4rem}
+dialog{max-width:min(32rem,100% - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+dialog::backdrop{background:#07130c80}
+.lang{font-size:.82em;color:var(--muted);font-weight:650}
+.dock{position:sticky;bottom:.25rem;z-index:2;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px #0002;padding:.4rem;border-radius:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.unit{border:1px solid transparent;border-radius:.5rem;padding:.6rem;scroll-margin-block:1rem 5rem}
+.wordbank{display:flex;flex-wrap:wrap;gap:.3rem .55rem;align-items:end;margin:.35rem 0}
+.wordbank button,.word{display:inline-grid;gap:.1rem;justify-items:start;align-self:end;padding:.24rem .4rem;line-height:1.22;text-align:left}
+.gloss,.grammar{color:var(--muted);font-size:.83rem}
+.word.current{outline:2px solid var(--accent)}
+.translation{color:var(--muted);margin:.1rem 0}
+.cards img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover;border-radius:.35rem}
+details{margin:.7rem 0}
+summary{font-weight:650}
+.skip{position:absolute;left:-150vw}.skip:focus{position:fixed;left:1rem;top:1rem;z-index:4;background:var(--panel);padding:.6rem}
+@media(max-width:620px){.split{grid-template-columns:minmax(0,1fr)} header.site>div,main,footer.site{width:calc(100% - 1.4rem)} th,td{padding:.45rem .3rem}.dock button{padding:.35rem .42rem}}
+@media print{header.site,footer.site,.checks,.controls,.dock,.tabs,button,video,audio,.lede{display:none!important} body,main,.box{background:white;color:black;width:100%;padding:0;border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div><a href="index.html">Learning materials examples</a>
+<label>Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" tabindex="-1">
+<h1>A two-chapter pocket reader</h1>
+<p class="lede">Move between a poem and a short prose passage. Try the controls for finding, following and returning to a passage.</p>
+<section id="theme-area" class="workbench box">
+<h2>Poem and prose</h2>
+<p class="muted">Invented text and synthetic recordings · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. The reading controls are modelled on the <a href="https://github.com/techczech/onlinereaderframework">Online Reader Framework</a>.</p>
+<div id="reader-controls" class="toolbar">
+<div class="controls">
+<label>Contents <select id="reader-section"><option value="verse">Quiet morning · verse</option><option value="bus">Waiting for the bus · prose</option></select></label>
+<label>Step by <select id="reader-unit"></select></label>
+<button id="cards-toggle" aria-pressed="false">Cards</button><button id="focus-toggle" aria-pressed="false">Focus</button>
+<label><input type="checkbox" id="follow" checked> Follow</label>
+<label><input type="checkbox" id="reader-gloss" checked> Word meanings</label>
+<button id="find-current">Find current</button>
+</div>
+<form id="reader-search" role="search" class="controls"><label>Search text and glosses <input id="reader-query" type="search"></label><button>Search</button></form>
+<div id="search-results"></div>
+</div>
+<div id="reader-text" tabindex="0" aria-label="Scrollable reading text" style="max-height:22rem;overflow:auto;overscroll-behavior:contain;margin:.5rem 0"></div>
+<div id="reader-dock" class="dock">
+<button id="reader-prev">Previous passage</button><button id="reader-play">Play</button><button id="reader-next">Next passage</button>
+</div>
+<audio id="reader-audio" controls preload="metadata" aria-label="Chapter recording"></audio>
+<div class="controls"><button id="media-skip">Skip 2 seconds</button><button id="marks-export">Export notes and bookmarks</button></div>
+<p class="muted" id="storage-status">Notes and bookmarks are stored in this browser. Export a copy to take them to another device.</p>
+<p id="reader-share">Share this view <a id="reader-url" href="?chapter=verse">Open link to this passage</a> <code id="share-path"></code></p>
+</section><section class="checks" aria-labelledby="checks"><h2 id="checks">Pattern checks</h2><nav class="check-list" aria-label="Patterns on this page"><a href="#follow-reading">Follow playback and let the reader scroll away</a><a href="#focus-reading">Focus on the current passage</a><a href="#slideshow">Present the text as cards</a><a href="#section-navigation">Navigate by section or passage</a><a href="#progress-and-resume">Resume reading and listening</a><a href="#notes-and-marks">Notes and bookmarks on the text</a><a href="#compact-responsive-dock">Compact playback and navigation bar</a><a href="#theme">Readable light and dark themes</a><a href="#keyboard-controls">Keyboard access that preserves reading</a><a href="#url-state">Link to a reading position or view</a><a href="#framework-reader">Use the Online Reader Framework for glossed text</a><a href="#reading-unit-choice">Choose line, sentence or stanza</a></nav>
+      <section class="check" id="follow-reading" aria-labelledby="title-follow-reading" data-demo-area="reader-controls">
+        <h3 id="title-follow-reading"><a href="#follow-reading">Follow playback and let the reader scroll away</a></h3>
+        <blockquote>While Follow is on, keep the active passage in view. Do not override manual scrolling or text selection, and respect the reader’s reduced-motion setting. Offer a way back to the current passage.</blockquote>
+        <p><strong>Try</strong> Start playback with Follow on. Scroll the text pane manually, select text, then press Find current. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Normal playback keeps the current unit in view. Scrolling or selecting suspends Follow until you ask to return.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#follow-reading">Read the full card</a></p>
+      </section>
+      <section class="check" id="focus-reading" aria-labelledby="title-focus-reading" data-demo-area="reader-controls">
+        <h3 id="title-focus-reading"><a href="#focus-reading">Focus on the current passage</a></h3>
+        <blockquote>Hide or dim the surrounding text. When Focus closes, restore the same reading position and put keyboard focus somewhere sensible.</blockquote>
+        <p><strong>Try</strong> Select a passage and turn Focus on and off. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Surrounding passages hide and then return. The same passage stays selected and Focus keeps keyboard focus.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#focus-reading">Read the full card</a></p>
+      </section>
+      <section class="check" id="slideshow" aria-labelledby="title-slideshow" data-demo-area="reader-controls">
+        <h3 id="title-slideshow"><a href="#slideshow">Present the text as cards</a></h3>
+        <blockquote>Show one card at a time with next and previous controls. Check the video cues again if the unit size changes.</blockquote>
+        <p><strong>Try</strong> Switch to Cards and use Previous and Next passage. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The reader shows one unit at a time and its audio cue matches the selected unit.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#slideshow">Read the full card</a></p>
+      </section>
+      <section class="check" id="section-navigation" aria-labelledby="title-section-navigation" data-demo-area="reader-controls">
+        <h3 id="title-section-navigation"><a href="#section-navigation">Navigate by section or passage</a></h3>
+        <blockquote>Offer a contents list or passage controls, as the text needs. Keep media skip as a separate control. Leave out the section arrows when there is only one section.</blockquote>
+        <p><strong>Try</strong> Jump to the bus chapter. Try Next passage in the dock and then Skip 2 seconds. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The chapter and passage controls change the reading unit. The media skip moves only by time.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#section-navigation">Read the full card</a></p>
+      </section>
+      <section class="check" id="progress-and-resume" aria-labelledby="title-progress-and-resume" data-demo-area="reader-controls">
+        <h3 id="title-progress-and-resume"><a href="#progress-and-resume">Resume reading and listening</a></h3>
+        <blockquote>Save the reading position separately from each recording’s time. Browser storage belongs to one device, so do not rely on it elsewhere, and cope when it is unavailable.</blockquote>
+        <p><strong>Try</strong> Listen in both chapters, go back to the first, then reload. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Reading location and the time for each recording are stored separately. Swap chapters to check each clock.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#progress-and-resume">Read the full card</a></p>
+      </section>
+      <section class="check" id="notes-and-marks" aria-labelledby="title-notes-and-marks" data-demo-area="reader-text">
+        <h3 id="title-notes-and-marks"><a href="#notes-and-marks">Notes and bookmarks on the text</a></h3>
+        <blockquote>Put the note and bookmark actions near the selected text and leave the reading position where it is. Say where marks are saved, and offer export where readers need it.</blockquote>
+        <p><strong>Try</strong> Select a passage and save a note or bookmark beneath it. Then export marks. <a href="#reader-text">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The note remains attached to the same passage and export includes the text version and stable ID.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#notes-and-marks">Read the full card</a></p>
+      </section>
+      <section class="check" id="compact-responsive-dock" aria-labelledby="title-compact-responsive-dock" data-demo-area="reader-dock">
+        <h3 id="title-compact-responsive-dock"><a href="#compact-responsive-dock">Compact playback and navigation bar</a></h3>
+        <blockquote>Fit the essential controls on a screen 390 px wide. Make touch targets easy to hit and give every control a full accessible name. Test large text, landscape orientation and the Next control.</blockquote>
+        <p><strong>Try</strong> At 390 px use Play, Previous passage and Next passage. Also try landscape and zoomed text. <a href="#reader-dock">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The full button names remain usable. The dock stays reachable while the text pane scrolls.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#compact-responsive-dock">Read the full card</a></p>
+      </section>
+      <section class="check" id="theme" aria-labelledby="title-theme" data-demo-area="theme-area">
+        <h3 id="title-theme"><a href="#theme">Readable light and dark themes</a></h3>
+        <blockquote>Offer light, dark and system appearance. Check each kind of annotation and state in both themes.</blockquote>
+        <p><strong>Try</strong> Use Appearance in the page header to try System, Light and Dark. Select a passage and focus a button. <a href="#theme-area">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Highlights, glosses and focus remain visible across appearances.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#theme">Read the full card</a></p>
+      </section>
+      <section class="check" id="keyboard-controls" aria-labelledby="title-keyboard-controls" data-demo-area="reader-controls">
+        <h3 id="title-keyboard-controls"><a href="#keyboard-controls">Keyboard access that preserves reading</a></h3>
+        <blockquote>Make standard keyboard navigation work first. Limit any extra shortcuts to the control they belong to. Keep normal text editing and browser behaviour working.</blockquote>
+        <p><strong>Try</strong> Tab through the reader, activate a button with Enter and type arrows or spaces in a note. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Focus is visible and the dock, search and notes work with keyboard input. Typing and normal browser shortcuts retain their usual meaning.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#keyboard-controls">Read the full card</a></p>
+      </section>
+      <section class="check" id="url-state" aria-labelledby="title-url-state" data-demo-area="reader-share">
+        <h3 id="title-url-state"><a href="#url-state">Link to a reading position or view</a></h3>
+        <blockquote>Put the settings that are safe to share in the URL. Handle links to missing targets without an error. Keep private notes out of the link.</blockquote>
+        <p><strong>Try</strong> Select a passage and turn on Focus, then open the share address shown below. <a href="#reader-share">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The selected passage and display mode reopen. Private notes never appear in the URL. An unknown target opens a sensible default.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#url-state">Read the full card</a></p>
+      </section>
+      <section class="check" id="framework-reader" aria-labelledby="title-framework-reader" data-demo-area="reader-controls">
+        <h3 id="title-framework-reader"><a href="#framework-reader">Use the Online Reader Framework for glossed text</a></h3>
+        <blockquote>Use the Online Reader Framework for navigation, search, preferences and listening. Where a section needs glosses, add a component that draws them from the annotation data.</blockquote>
+        <p><strong>Try</strong> Search for foliage, open the result and turn off Word meanings. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The glossed passage shares the publication’s search, controls and reading position. This static example implements the reader behaviour.</p><p class="limit">Partial. The controls work in the self-contained reader. To verify framework integration, run the upstream framework with an annotation component in a real publication.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#framework-reader">Read the full card</a></p>
+      </section>
+      <section class="check" id="reading-unit-choice" aria-labelledby="title-reading-unit-choice" data-demo-area="reader-controls">
+        <h3 id="title-reading-unit-choice"><a href="#reading-unit-choice">Choose line, sentence or stanza</a></h3>
+        <blockquote>Default to lines for poems and dialogue, and sentences for prose. Recheck cue IDs whenever the unit changes.</blockquote>
+        <p><strong>Try</strong> Choose Stanza in the poem. Switch to the bus chapter, where Sentence is the default. <a href="#reader-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The selected unit scale uses stable IDs and cue ranges. A stanza covers the cue range of both its lines.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#reading-unit-choice">Read the full card</a></p>
+      </section></section>
+</main>
+<footer class="site">Learning materials patterns · <a href="../assets/gallery/index.html">Full card catalogue</a></footer>
+<script>
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const listen = (selector, event, fn) => one(selector)?.addEventListener(event, fn);
+const statusText = (selector, text) => { one(selector).textContent = text; };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lmp-v1-' + key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('lmp-v1-' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+function download(name, payload, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([payload], {type}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function showTheme(value) {
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  one('#theme').value = value;
+}
+showTheme(store.get('theme', 'system'));
+listen('#theme', 'change', event => {
+  showTheme(event.target.value);
+  store.set('theme', event.target.value);
+});
+function tabs(root, selected) {
+  const buttons = all('[role="tab"]', root);
+  function choose(id, focus = false) {
+    buttons.forEach(button => {
+      const active = button.dataset.panel === id;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.dataset.panel).hidden = !active;
+      if (focus && active) button.focus();
+    });
+    root.dispatchEvent(new CustomEvent('tab-change', {detail: id}));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => choose(button.dataset.panel));
+    button.addEventListener('keydown', event => {
+      const key = event.key;
+      const target = {ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length, Home: 0, End: buttons.length - 1}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(buttons[target].dataset.panel, true);
+    });
+  });
+  choose(buttons.some(button => button.dataset.panel === selected) ? selected : buttons[0].dataset.panel);
+  return choose;
+}
+function mediaClock(audio, callback) {
+  for (const event of ['timeupdate','seeked','play','pause','ended','loadedmetadata']) {
+    audio.addEventListener(event, callback);
+  }
+}
+const pendingSeeks = new WeakMap();
+function seek(media, time, play = false) {
+  if (!Number.isFinite(time)) return;
+  const pending = pendingSeeks.get(media);
+  if (pending) {
+    media.removeEventListener('loadedmetadata', pending);
+    pendingSeeks.delete(media);
+  }
+  if (media.readyState === 0) {
+    const source = media.src;
+    const afterLoad = () => {
+      pendingSeeks.delete(media);
+      if (media.src === source) seek(media, time, play);
+    };
+    pendingSeeks.set(media, afterLoad);
+    media.addEventListener('loadedmetadata', afterLoad, {once:true});
+    return;
+  }
+  media.currentTime = time;
+  if (play) media.play().catch(() => {});
+}
+
+const timing = {"cz": [{"id": "morning", "text": "Ráno svítí slunce.", "start": 0.0, "end": 2.552}, {"id": "cat", "text": "Kočka tiše spí.", "start": 2.552, "end": 4.843}, {"id": "wind", "text": "Vítr hýbe listím.", "start": 4.843, "end": 7.231}, {"id": "wake", "text": "Kdo se probudí?", "start": 7.231, "end": 9.381}], "bilingual-en": [{"id": "stop", "index": 0, "text": "We’ll wait here.", "start": 0.0, "end": 1.812}, {"id": "stop", "index": 1, "text": "The bus is coming.", "start": 1.812, "end": 3.753}, {"id": "time", "index": 0, "text": "It will arrive at eight o’clock.", "start": 3.753, "end": 6.272}, {"id": "ride", "index": 0, "text": "The bus is already pulling up over there at the stop.", "start": 6.272, "end": 9.921}]};
+const material = {"song": [{"id": "morning", "words": [["Ráno", "in the morning", "Adverb of time here."], ["svítí", "shines", "Third-person singular, present."], ["slunce.", "sun", "Neuter subject, nominative singular."]], "translation": "The sun shines in the morning.", "options": ["svítí", "slyší", "spí"], "gap": 1}, {"id": "cat", "words": [["Kočka", "cat", "Feminine subject, nominative singular."], ["tiše", "quietly", "Adverb describing how the cat sleeps."], ["spí.", "sleeps", "Third-person singular here; the same written form can also be plural in a different sentence."]], "translation": "The cat sleeps quietly.", "options": ["běží", "spí", "bdí"], "gap": 2}, {"id": "wind", "words": [["Vítr", "wind", "Masculine subject, nominative singular."], ["hýbe", "moves", "Third-person singular of hýbat."], ["listím.", "foliage", "Instrumental singular after hýbat."]], "translation": "The wind moves the leaves.", "options": ["listím", "větví", "trávou"], "gap": 2}, {"id": "wake", "words": [["Kdo", "who", "Interrogative pronoun, subject."], ["se", "reflexive particle", "Part of the verb probudit se."], ["probudí?", "will wake up", "Perfective present form with future meaning here."]], "translation": "Who will wake up?", "options": ["rozhlédne", "probudí", "posadí"], "gap": 2}], "pairs": [{"id": "stop", "cs": ["Počkáme tady, protože přijede autobus."], "en": ["We’ll wait here.", "The bus is coming."]}, {"id": "time", "cs": ["Přijede v 8 hodin."], "en": ["It will arrive at eight o’clock."]}, {"id": "ride", "cs": ["Tam je zastávka.", "Autobus už přijíždí."], "en": ["The bus is already pulling up over there at the stop."]}]};
+
+const player = one('#reader-audio');
+const versions = {
+  verse: {file:'cz', defaultUnit:'line', supported:[['line','Line'],['stanza','Stanza']]},
+  bus: {file:'bilingual-en',defaultUnit:'sentence', supported:[['sentence','Sentence'],['pair','Meaning pair']]}
+};
+const url = new URL(location.href);
+const restored = store.get('reading-position', {});
+let section = Object.hasOwn(versions,url.searchParams.get('chapter')) ? url.searchParams.get('chapter') :
+  Object.hasOwn(versions,restored.chapter) ? restored.chapter : 'verse';
+let scale = versions[section].defaultUnit;
+const requestedScale = url.searchParams.get('unit') ?? restored.scale;
+if (versions[section].supported.some(([id]) => id === requestedScale)) scale = requestedScale;
+let index = 0;
+let focusMode = url.searchParams.get('focus') === '1';
+let cards = url.searchParams.get('cards') === '1';
+let marks = store.get('reader-marks', {});
+const clocks = store.get('reading-clock', {});
+let loading = true;
+let chapterRequest = 0;
+
+function makeUnits() {
+  if (section === 'verse') {
+    const lines = material.song.map((line,i) => ({
+      id:line.id, lines:[line], start:timing.cz[i].start, end:timing.cz[i].end
+    }));
+    if (scale === 'line') return lines;
+    return [0,2].map(i => ({id:`stanza-${i/2+1}`, lines:[...lines[i].lines,...lines[i+1].lines],
+      start:lines[i].start,end:lines[i+1].end}));
+  }
+  const rows = timing['bilingual-en'];
+  if (scale === 'sentence') return rows.map(cue => ({...cue, id:`${cue.id}-${cue.index+1}`, plain:[cue.text]}));
+  return material.pairs.map(pair => {
+    const matching = rows.filter(cue => cue.id === pair.id);
+    return {id:pair.id, start:matching[0].start, end:matching.at(-1).end, plain:pair.en};
+  });
+}
+let units = makeUnits();
+const initial = units.findIndex(unit => unit.id === (url.searchParams.get('at') ?? restored.at));
+if (initial >= 0) index = initial;
+else if (!url.searchParams.has('at') && clocks[versions[section].file]) {
+  index = Math.max(0,units.findIndex(unit => clocks[versions[section].file] >= unit.start && clocks[versions[section].file] < unit.end));
+}
+function canonical() {
+  const params = new URLSearchParams({chapter:section,unit:scale,at:units[index].id});
+  if (focusMode) params.set('focus','1');
+  if (cards) params.set('cards','1');
+  one('#reader-url').href = `?${params}`;
+  statusText('#share-path', `?${params}`);
+  store.set('reading-position',{chapter:section, scale, at:units[index].id});
+}
+function selectedMarkup(unit) {
+  const record = marks[`${section}:${unit.id}`] ?? {note:'',bookmark:false};
+  return `<form data-mark="${unit.id}" class="controls" style="margin-top:.4rem">
+    <label>Note on this passage <input name="note" value="${escapeHtml(record.note)}"></label>
+    <button>Save note</button><button type="button" data-bookmark aria-pressed="${record.bookmark}">Bookmark</button>
+    <output aria-live="polite"></output></form>`;
+}
+function drawReader() {
+  one('#reader-section').value = section;
+  one('#reader-unit').innerHTML = versions[section].supported.map(([id,label]) =>
+    `<option value="${id}">${label}</option>`).join('');
+  one('#reader-unit').value = scale;
+  one('#reader-text').innerHTML = units.map((unit,i) => `<article class="unit" data-reader-unit="${i}">
+    <button data-go="${i}">${scale[0].toUpperCase()+scale.slice(1)} ${i+1}</button>
+    ${unit.lines ? unit.lines.map(line => `<div class="wordbank" lang="cs">${line.words.map(([word,gloss]) =>
+      `<span class="word"><span>${escapeHtml(word)}</span><span class="gloss" lang="en">${escapeHtml(gloss)}</span></span>`).join('')}</div>`).join('')
+      : unit.plain.map(sentence => `<p>${escapeHtml(sentence)}</p>`).join('')}
+    ${selectedMarkup(unit)}</article>`).join('');
+  updateDisplay();
+}
+function updateDisplay() {
+  const narrow = focusMode || cards;
+  all('[data-reader-unit]').forEach(block => {
+    const active = Number(block.dataset.readerUnit) === index;
+    block.hidden = narrow && !active;
+    block.classList.toggle('current',active);
+    one('[data-go]',block).setAttribute('aria-current',active);
+  });
+  one('#focus-toggle').setAttribute('aria-pressed',focusMode);
+  one('#cards-toggle').setAttribute('aria-pressed',cards);
+  all('#reader-text .gloss').forEach(gloss => {gloss.hidden = !one('#reader-gloss').checked;});
+  one('#reader-prev').disabled = index === 0;
+  one('#reader-next').disabled = index === units.length - 1;
+  canonical();
+}
+function reveal() {
+  const reader = one('#reader-text');
+  const current = one(`[data-reader-unit="${index}"]`);
+  const frame = reader.getBoundingClientRect();
+  const rect = current.getBoundingClientRect();
+  if (rect.top < frame.top || rect.bottom > frame.bottom) {
+    const delta = rect.top - frame.top;
+    reader.scrollBy({top:delta, behavior:'instant'});
+  }
+}
+function jump(candidate, play = false) {
+  index = Math.max(0,Math.min(units.length-1,candidate));
+  updateDisplay();
+  seek(player,units[index].start + .025,play);
+  reveal();
+}
+function loadChapter(time, play = false) {
+  const token = ++chapterRequest;
+  loading = true;
+  player.src = `media/${versions[section].file}.mp3`;
+  player.addEventListener('loadedmetadata', () => {
+    if (token !== chapterRequest) return;
+    loading = false;
+    seek(player,time,play);
+  },{once:true});
+}
+function swapChapter(chapter) {
+  section = chapter;
+  scale = versions[section].defaultUnit;
+  units = makeUnits();
+  const time = clocks[versions[section].file] ?? 0;
+  index = Math.max(0,units.findIndex(unit => time >= unit.start && time < unit.end));
+  loadChapter(time);
+  drawReader();
+  reveal();
+}
+function toggleFollowOff() { one('#follow').checked = false; }
+one('#reader-text').addEventListener('wheel',toggleFollowOff,{passive:true});
+one('#reader-text').addEventListener('touchmove',toggleFollowOff,{passive:true});
+one('#reader-text').addEventListener('pointerdown', event => {
+  // A scrollbar drag also counts as manual browsing.
+  if (event.target === event.currentTarget) toggleFollowOff();
+});
+one('#reader-text').addEventListener('keydown',event => {
+  if (event.target === event.currentTarget && ['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(event.key)) toggleFollowOff();
+});
+document.addEventListener('selectionchange',() => {
+  const selection = document.getSelection();
+  if (!selection.isCollapsed && one('#reader-text').contains(selection.anchorNode)) toggleFollowOff();
+});
+listen('#find-current','click',() => {one('#follow').checked=true; reveal();});
+listen('#reader-section','change',event => swapChapter(event.target.value));
+listen('#reader-unit','change',event => {
+  const old = units[index].start;
+  scale = event.target.value;
+  units = makeUnits();
+  index = Math.max(0,units.findIndex(unit => old >= unit.start && old < unit.end));
+  drawReader(); reveal();
+});
+listen('#cards-toggle','click',() => {cards=!cards;updateDisplay();reveal();});
+listen('#focus-toggle','click',() => {focusMode=!focusMode;updateDisplay();reveal();});
+listen('#reader-gloss','change',updateDisplay);
+listen('#reader-prev','click',() => jump(index-1,!player.paused));
+listen('#reader-next','click',() => jump(index+1,!player.paused));
+listen('#reader-play','click',() => player.paused ? player.play().catch(() => {}) : player.pause());
+listen('#media-skip','click',() => seek(player,Math.min(player.duration || 0,player.currentTime+2)));
+listen('#reader-search','submit',event => {
+  event.preventDefault();
+  const query = one('#reader-query').value.trim().toLowerCase();
+  if (!query) {statusText('#search-results','Enter a word or phrase.');return;}
+  const found = [];
+  material.song.forEach(row => {
+    if ([...row.words.flat(),row.translation].some(text => text.toLowerCase().includes(query))) {
+      found.push(['verse',row.id,row.words.map(word => word[0]).join(' ')]);
+    }
+  });
+  timing['bilingual-en'].forEach(row => {
+    if (row.text.toLowerCase().includes(query)) found.push(['bus',`${row.id}-${row.index+1}`,row.text]);
+  });
+  one('#search-results').innerHTML = found.length ? found.map(([chapter,id,text]) =>
+    `<a href="?chapter=${chapter}&unit=${versions[chapter].defaultUnit}&at=${id}">${escapeHtml(text)}</a>`).join('<br>') : 'No matching passages.';
+});
+listen('#reader-text','click',event => {
+  const button = event.target.closest('button');
+  if (button?.dataset.go !== undefined) jump(Number(button.dataset.go),!player.paused);
+  const form = button?.closest('[data-mark]');
+  if (button?.hasAttribute('data-bookmark')) saveMark(form,true);
+});
+listen('#reader-text','submit',event => {event.preventDefault();saveMark(event.target,false);});
+function saveMark(form, toggle) {
+  const id = `${section}:${form.dataset.mark}`;
+  const bookmark = one('[data-bookmark]',form);
+  const marked = toggle ? bookmark.getAttribute('aria-pressed') !== 'true' : bookmark.getAttribute('aria-pressed') === 'true';
+  marks[id] = {note:form.elements.note.value, bookmark:marked, version:'1'};
+  bookmark.setAttribute('aria-pressed',marked);
+  one('output',form).textContent = store.set('reader-marks',marks) ? 'Saved in this browser.' : 'Kept for this visit. Export to keep a copy.';
+}
+listen('#marks-export','click',() => download('pocket-reader-marks.json',JSON.stringify(marks,null,2),'application/json'));
+mediaClock(player,() => {
+  statusText('#reader-play',player.paused ? 'Play' : 'Pause');
+  if (loading || player.seeking) return;
+  const key = versions[section].file;
+  clocks[key] = player.currentTime;
+  store.set('reading-clock',clocks);
+  const active = units.findIndex(unit => player.currentTime >= unit.start && player.currentTime < unit.end);
+  if (active >= 0 && active !== index) {
+    index = active;
+    updateDisplay();
+    if(one('#follow').checked) reveal();
+  }
+});
+drawReader();
+const file = versions[section].file;
+const savedTime = Number(clocks[file]);
+loadChapter(!url.searchParams.has('at') && savedTime >= units[index].start && savedTime < units[index].end
+  ? savedTime : units[index].start+.025);
+reveal();
+</script>
+</body>
+</html>

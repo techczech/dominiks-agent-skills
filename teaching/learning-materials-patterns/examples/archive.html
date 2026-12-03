@@ -1,0 +1,268 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browse earlier editions · Learning materials examples</title>
+<style>
+:root{color-scheme:light dark;--paper:#f9f7f0;--ground:#efede5;--panel:#fffdf8;--ink:#222a22;--muted:#49564b;--line:#6f7b6c;--accent:#245d43;--wash:#dceadd;--focus:#165ac9;--warn:#864116;font:100%/1.55 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header.site{border-bottom:1px solid var(--line);background:var(--ground)}
+header.site>div,main,footer.site{width:min(74rem,100% - 2rem);margin-inline:auto}
+header.site>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.65rem 0}
+header.site a{font-weight:700;letter-spacing:.01em}
+main{padding:clamp(1rem,4vw,3.5rem) 0 4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.15rem,6.4vw,4.6rem);margin:.1em 0 .3em;letter-spacing:-.04em}
+h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.2em 0 .65em}
+h3{line-height:1.28;margin:.25em 0 .6em;font-size:1.15rem}
+p{margin:.55em 0}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type="checkbox"],[type="range"]),textarea{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:.46rem .7rem}
+button,select{min-height:2.75rem}
+button,select,summary,label:has(input[type="checkbox"]){cursor:pointer}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed="true"],button[aria-selected="true"],.current,.matched{background:var(--wash)}
+button[aria-pressed="true"],button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.current{box-shadow:inset 3px 0 0 var(--accent)}
+[aria-current="true"]{font-weight:750}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+audio,video{width:100%;display:block;max-width:100%}
+video{background:#181f1b;border-radius:.45rem;aspect-ratio:16/9}
+.lede{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:56ch}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.demo-link,.box{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2vw,1.25rem);background:var(--panel);min-width:0}
+.demo-link{display:block;text-decoration:none;color:var(--ink);min-height:7rem}
+.demo-link:hover{background:var(--wash)}
+.demo-link strong{display:block;color:var(--accent);font-size:1.1rem}
+.workbench{margin-block:1.65rem 2rem}
+.controls,.inline{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:center}
+.controls label{max-width:100%}
+.toolbar{background:var(--ground);padding:.6rem;border-radius:.5rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.checks{margin-block:3rem}
+.check-list{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem}
+.check{border-top:1px solid var(--line);padding:1rem 0;max-width:76ch}
+.check blockquote{margin:.6rem 0;padding:.25rem .8rem;border-left:3px solid var(--line);color:var(--muted)}
+.check:target{background:var(--wash);padding-inline:.85rem;border-radius:.4rem}
+.check h3 a{text-decoration:none;color:inherit}
+.note,.muted{color:var(--muted)}
+.limit{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.6rem;vertical-align:top;overflow-wrap:anywhere}
+thead{background:var(--ground)}
+tfoot{font-weight:700}
+section.major{margin-block:3rem}
+footer.site{border-top:1px solid var(--line);padding:1rem 0 2.5rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);padding:.7rem;border-radius:.4rem}
+dialog{max-width:min(32rem,100% - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+dialog::backdrop{background:#07130c80}
+.lang{font-size:.82em;color:var(--muted);font-weight:650}
+.dock{position:sticky;bottom:.25rem;z-index:2;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px #0002;padding:.4rem;border-radius:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.unit{border:1px solid transparent;border-radius:.5rem;padding:.6rem;scroll-margin-block:1rem 5rem}
+.wordbank{display:flex;flex-wrap:wrap;gap:.3rem .55rem;align-items:end;margin:.35rem 0}
+.wordbank button,.word{display:inline-grid;gap:.1rem;justify-items:start;align-self:end;padding:.24rem .4rem;line-height:1.22;text-align:left}
+.gloss,.grammar{color:var(--muted);font-size:.83rem}
+.word.current{outline:2px solid var(--accent)}
+.translation{color:var(--muted);margin:.1rem 0}
+.cards img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover;border-radius:.35rem}
+details{margin:.7rem 0}
+summary{font-weight:650}
+.skip{position:absolute;left:-150vw}.skip:focus{position:fixed;left:1rem;top:1rem;z-index:4;background:var(--panel);padding:.6rem}
+@media(max-width:620px){.split{grid-template-columns:minmax(0,1fr)} header.site>div,main,footer.site{width:calc(100% - 1.4rem)} th,td{padding:.45rem .3rem}.dock button{padding:.35rem .42rem}}
+@media print{header.site,footer.site,.checks,.controls,.dock,.tabs,button,video,audio,.lede{display:none!important} body,main,.box{background:white;color:black;width:100%;padding:0;border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div><a href="index.html">Learning materials examples</a>
+<label>Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" tabindex="-1">
+<h1>Browse earlier editions</h1>
+<p class="lede">Open a finished lesson from its thumbnail or browse an older edition in its original layout.</p>
+<section class="box workbench" id="finished-grid">
+<h2>2026 · Finished collection</h2>
+<p>Invented sample editions and illustrations · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</p>
+<div class="grid cards">
+<a class="demo-link" href="day.html?day=one"><img src="media/compass.png" alt=""><strong>A compass and a map</strong></a>
+<a class="demo-link" href="day.html?day=two"><img src="media/bus.png" alt=""><strong>Waiting for the bus</strong></a>
+<a class="demo-link" href="song.html"><img src="media/morning.png" alt=""><strong>Ráno svítí slunce</strong></a>
+</div>
+</section>
+<section class="box workbench" id="past-edition">
+<h2>Earlier editions</h2>
+<div class="controls"><button id="show-earlier">Open 2025 edition</button><a href="original-edition.html">Open the original page directly</a></div>
+<div id="archive-frame"></div>
+</section>
+<section class="box workbench" id="edition-route">
+<h2>Try a host or year address</h2>
+<p>These <code>.example</code> addresses are invented fixtures for testing routing. The results show what a deployed engine would return.</p>
+<form id="year-form" class="controls">
+<label>HTTPS address <input id="edition-url" type="url" value="https://reading.example/calendar/2025" size="38" required></label>
+<button>Resolve address</button></form>
+<div class="controls"><button data-url="https://reading.example/2026">Reading site · 2026</button>
+<button data-url="https://stories.example/2026">Stories site · 2026</button>
+<button data-url="https://reading.example/calendar/2025">Old long address</button></div>
+<pre id="route-result" aria-live="polite"></pre>
+</section><section class="checks" aria-labelledby="checks"><h2 id="checks">Pattern checks</h2><nav class="check-list" aria-label="Patterns on this page"><a href="#finished-calendar-grid">Keep a finished calendar as a photo grid</a><a href="#finished-calendar-embed">Keep earlier editions at their year addresses</a><a href="#calendar-year-address">Short year addresses</a><a href="#calendar-host-editions">Share an engine across sites and editions</a></nav>
+      <section class="check" id="finished-calendar-grid" aria-labelledby="title-finished-calendar-grid" data-demo-area="finished-grid">
+        <h3 id="title-finished-calendar-grid"><a href="#finished-calendar-grid">Keep a finished calendar as a photo grid</a></h3>
+        <blockquote>Show the completed edition as a grid and link each item to its own page.</blockquote>
+        <p><strong>Try</strong> Open each image tile in the completed edition. <a href="#finished-grid">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> All tiles stay available for browsing and each opens its own stable lesson address.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#finished-calendar-grid">Read the full card</a></p>
+      </section>
+      <section class="check" id="finished-calendar-embed" aria-labelledby="title-finished-calendar-embed" data-demo-area="past-edition">
+        <h3 id="title-finished-calendar-embed"><a href="#finished-calendar-embed">Keep earlier editions at their year addresses</a></h3>
+        <blockquote>Show the original calendar in a frame at the current site’s address for that year. List the year alongside the editions built by the engine.</blockquote>
+        <p><strong>Try</strong> Choose 2025 and use the link inside the embedded calendar. <a href="#past-edition">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The current archive presents the older edition in its own layout. You can also open the older page directly.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#finished-calendar-embed">Read the full card</a></p>
+      </section>
+      <section class="check" id="calendar-year-address" aria-labelledby="title-calendar-year-address" data-demo-area="edition-route">
+        <h3 id="title-calendar-year-address"><a href="#calendar-year-address">Short year addresses</a></h3>
+        <blockquote>Use a short path such as /2026 and permanently redirect the old longer path.</blockquote>
+        <p><strong>Try</strong> Try the older long address and the short year address. <a href="#edition-route">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The example resolves both to the short path and shows the intended permanent redirect. GitHub Pages serves the controls but provides no HTTP redirect rule here.</p><p class="limit">Simulation. An address resolver exercises the mapping and illustrates an HTTP 301. This path on GitHub Pages has no such HTTP redirect.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-year-address">Read the full card</a></p>
+      </section>
+      <section class="check" id="calendar-host-editions" aria-labelledby="title-calendar-host-editions" data-demo-area="edition-route">
+        <h3 id="title-calendar-host-editions"><a href="#calendar-host-editions">Share an engine across sites and editions</a></h3>
+        <blockquote>Choose the site from the host name in the address and the edition from the year. Show earlier editions inside the site, either as a grid built by the engine or as the embedded original.</blockquote>
+        <p><strong>Try</strong> Change the sample host and year, then resolve the address. <a href="#edition-route">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The host selects a site and the year selects that site’s edition. An unknown host or edition returns a clear fallback.</p><p class="limit">Simulation. The example switches between invented hosts. Actual host routing and archive embedding policy must be tested on a shared deployment.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#calendar-host-editions">Read the full card</a></p>
+      </section></section>
+</main>
+<footer class="site">Learning materials patterns · <a href="../assets/gallery/index.html">Full card catalogue</a></footer>
+<script>
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const listen = (selector, event, fn) => one(selector)?.addEventListener(event, fn);
+const statusText = (selector, text) => { one(selector).textContent = text; };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lmp-v1-' + key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('lmp-v1-' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+function download(name, payload, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([payload], {type}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function showTheme(value) {
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  one('#theme').value = value;
+}
+showTheme(store.get('theme', 'system'));
+listen('#theme', 'change', event => {
+  showTheme(event.target.value);
+  store.set('theme', event.target.value);
+});
+function tabs(root, selected) {
+  const buttons = all('[role="tab"]', root);
+  function choose(id, focus = false) {
+    buttons.forEach(button => {
+      const active = button.dataset.panel === id;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.dataset.panel).hidden = !active;
+      if (focus && active) button.focus();
+    });
+    root.dispatchEvent(new CustomEvent('tab-change', {detail: id}));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => choose(button.dataset.panel));
+    button.addEventListener('keydown', event => {
+      const key = event.key;
+      const target = {ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length, Home: 0, End: buttons.length - 1}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(buttons[target].dataset.panel, true);
+    });
+  });
+  choose(buttons.some(button => button.dataset.panel === selected) ? selected : buttons[0].dataset.panel);
+  return choose;
+}
+function mediaClock(audio, callback) {
+  for (const event of ['timeupdate','seeked','play','pause','ended','loadedmetadata']) {
+    audio.addEventListener(event, callback);
+  }
+}
+const pendingSeeks = new WeakMap();
+function seek(media, time, play = false) {
+  if (!Number.isFinite(time)) return;
+  const pending = pendingSeeks.get(media);
+  if (pending) {
+    media.removeEventListener('loadedmetadata', pending);
+    pendingSeeks.delete(media);
+  }
+  if (media.readyState === 0) {
+    const source = media.src;
+    const afterLoad = () => {
+      pendingSeeks.delete(media);
+      if (media.src === source) seek(media, time, play);
+    };
+    pendingSeeks.set(media, afterLoad);
+    media.addEventListener('loadedmetadata', afterLoad, {once:true});
+    return;
+  }
+  media.currentTime = time;
+  if (play) media.play().catch(() => {});
+}
+
+
+const hosts = {
+  'reading.example': {name:'Reading together', editions:{'2025':'embedded archive','2026':'finished grid'}},
+  'stories.example': {name:'Stories and sketches', editions:{'2026':'current edition'}}
+};
+listen('#show-earlier','click',() => {
+  const frame = document.createElement('iframe');
+  frame.src = 'original-edition.html';
+  frame.title = 'The 2025 calendar in its original layout';
+  frame.style.cssText = 'width:100%;height:27rem;border:1px solid var(--line);margin-top:.7rem';
+  one('#archive-frame').replaceChildren(frame);
+});
+function route() {
+  const field = one('#edition-url');
+  if (!field.reportValidity()) return;
+  const address = new URL(field.value);
+  const host = Object.hasOwn(hosts,address.hostname) ? hosts[address.hostname] : undefined;
+  const path = address.pathname.match(/^\/(calendar\/)?(\d{4})\/?$/);
+  if (address.protocol !== 'https:' || !host || !path || !host.editions[path[2]]) {
+    statusText('#route-result','404 · This example host or edition does not exist.');
+    return;
+  }
+  const year = path[2];
+  const canonical = `https://${address.hostname}/${year}`;
+  const redirect = path[1] ? `301 · Location: ${canonical}\n` : '';
+  statusText('#route-result',`${redirect}200 · ${host.name} · ${year} · ${host.editions[year]}\nCanonical address · ${canonical}`);
+}
+listen('#year-form','submit',event => {event.preventDefault();route();});
+all('[data-url]').forEach(button => button.addEventListener('click',() => {one('#edition-url').value=button.dataset.url;route();}));
+route();
+</script>
+</body>
+</html>

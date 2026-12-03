@@ -1,0 +1,358 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use a compass · Learning materials examples</title>
+<style>
+:root{color-scheme:light dark;--paper:#f9f7f0;--ground:#efede5;--panel:#fffdf8;--ink:#222a22;--muted:#49564b;--line:#6f7b6c;--accent:#245d43;--wash:#dceadd;--focus:#165ac9;--warn:#864116;font:100%/1.55 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c211e;--ground:#171b18;--panel:#242d26;--ink:#eff3e9;--muted:#becbbd;--line:#8a9a8c;--accent:#a3dfbc;--wash:#324d3b;--focus:#a7caff;--warn:#ffc195}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header.site{border-bottom:1px solid var(--line);background:var(--ground)}
+header.site>div,main,footer.site{width:min(74rem,100% - 2rem);margin-inline:auto}
+header.site>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.65rem 0}
+header.site a{font-weight:700;letter-spacing:.01em}
+main{padding:clamp(1rem,4vw,3.5rem) 0 4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.15rem,6.4vw,4.6rem);margin:.1em 0 .3em;letter-spacing:-.04em}
+h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.2em 0 .65em}
+h3{line-height:1.28;margin:.25em 0 .6em;font-size:1.15rem}
+p{margin:.55em 0}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type="checkbox"],[type="range"]),textarea{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:.46rem .7rem}
+button,select{min-height:2.75rem}
+button,select,summary,label:has(input[type="checkbox"]){cursor:pointer}
+button:hover,a:hover{color:var(--accent)}
+button[aria-pressed="true"],button[aria-selected="true"],.current,.matched{background:var(--wash)}
+button[aria-pressed="true"],button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.current{box-shadow:inset 3px 0 0 var(--accent)}
+[aria-current="true"]{font-weight:750}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+audio,video{width:100%;display:block;max-width:100%}
+video{background:#181f1b;border-radius:.45rem;aspect-ratio:16/9}
+.lede{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:56ch}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.demo-link,.box{border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2vw,1.25rem);background:var(--panel);min-width:0}
+.demo-link{display:block;text-decoration:none;color:var(--ink);min-height:7rem}
+.demo-link:hover{background:var(--wash)}
+.demo-link strong{display:block;color:var(--accent);font-size:1.1rem}
+.workbench{margin-block:1.65rem 2rem}
+.controls,.inline{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:center}
+.controls label{max-width:100%}
+.toolbar{background:var(--ground);padding:.6rem;border-radius:.5rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.checks{margin-block:3rem}
+.check-list{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem}
+.check{border-top:1px solid var(--line);padding:1rem 0;max-width:76ch}
+.check blockquote{margin:.6rem 0;padding:.25rem .8rem;border-left:3px solid var(--line);color:var(--muted)}
+.check:target{background:var(--wash);padding-inline:.85rem;border-radius:.4rem}
+.check h3 a{text-decoration:none;color:inherit}
+.note,.muted{color:var(--muted)}
+.limit{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.6rem;vertical-align:top;overflow-wrap:anywhere}
+thead{background:var(--ground)}
+tfoot{font-weight:700}
+section.major{margin-block:3rem}
+footer.site{border-top:1px solid var(--line);padding:1rem 0 2.5rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);padding:.7rem;border-radius:.4rem}
+dialog{max-width:min(32rem,100% - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:1rem}
+dialog::backdrop{background:#07130c80}
+.lang{font-size:.82em;color:var(--muted);font-weight:650}
+.dock{position:sticky;bottom:.25rem;z-index:2;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px #0002;padding:.4rem;border-radius:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.unit{border:1px solid transparent;border-radius:.5rem;padding:.6rem;scroll-margin-block:1rem 5rem}
+.wordbank{display:flex;flex-wrap:wrap;gap:.3rem .55rem;align-items:end;margin:.35rem 0}
+.wordbank button,.word{display:inline-grid;gap:.1rem;justify-items:start;align-self:end;padding:.24rem .4rem;line-height:1.22;text-align:left}
+.gloss,.grammar{color:var(--muted);font-size:.83rem}
+.word.current{outline:2px solid var(--accent)}
+.translation{color:var(--muted);margin:.1rem 0}
+.cards img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover;border-radius:.35rem}
+details{margin:.7rem 0}
+summary{font-weight:650}
+.skip{position:absolute;left:-150vw}.skip:focus{position:fixed;left:1rem;top:1rem;z-index:4;background:var(--panel);padding:.6rem}
+@media(max-width:620px){.split{grid-template-columns:minmax(0,1fr)} header.site>div,main,footer.site{width:calc(100% - 1.4rem)} th,td{padding:.45rem .3rem}.dock button{padding:.35rem .42rem}}
+@media print{header.site,footer.site,.checks,.controls,.dock,.tabs,button,video,audio,.lede{display:none!important} body,main,.box{background:white;color:black;width:100%;padding:0;border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div><a href="index.html">Learning materials examples</a>
+<label>Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div></header>
+<main id="main" tabindex="-1">
+<h1>How to use a compass</h1>
+<p class="lede">Use the chapter list to move between a short captioned video and its written explanation.</p>
+<section class="box workbench" aria-label="Compass explainer">
+<h2>Use a compass with a map</h2>
+<p class="muted">Original diagrams and script with synthetic narration · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Chapter controls follow the <a href="https://github.com/techczech/advent-calendar-engine">Advent Calendar Engine</a> video-day pattern.</p>
+<div id="compass-controls" class="toolbar">
+<div class="controls">
+<button id="video-toggle" aria-controls="video-panel" aria-expanded="true">Hide video</button>
+<button id="video-play">Play</button>
+<label>Playback speed <select id="video-speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select> ×</label>
+</div>
+<div id="chapters" class="controls" aria-label="Chapter contents"></div>
+<p id="video-state" class="muted"></p>
+</div>
+<div id="video-layout" class="split" style="margin-top:1rem">
+<div id="video-panel">
+<video id="compass" src="media/compass.mp4" poster="media/compass.png" controls preload="metadata" playsinline aria-label="Compass explainer video">
+<track kind="captions" label="English" srclang="en" src="data:text/vtt;base64,V0VCVlRUCgowMDowMDowMC4wMDAgLS0+IDAwOjAwOjA3LjM2NQpBIGNvbXBhc3MgbmVlZGxlIGlzIGEgc21hbGwgbWFnbmV0LiBJdCBjYW4gdHVybiBmcmVlbHkgdW50aWwgaXQgbGluZXMgdXAgd2l0aCBFYXJ0aOKAmXMgbWFnbmV0aWMgZmllbGQuCgowMDowMDowNy4zNjUgLS0+IDAwOjAwOjE1LjM5MgpMYXkgdGhlIGNvbXBhc3MgZmxhdCBvbiB0aGUgbWFwLiBUdXJuIHRoZSBtYXAgdW50aWwgaXRzIG5vcnRoIGFycm93IHBvaW50cyB0aGUgd2F5IHRoZSBub3J0aCBlbmQgb2YgdGhlIG5lZWRsZSBwb2ludHMuCgowMDowMDoxNS4zOTIgLS0+IDAwOjAwOjIzLjgyOQpBIG1hZ25ldCBvciBhIGxhcmdlIHBpZWNlIG9mIHN0ZWVsIG5lYXJieSBjYW4gcHVsbCB0aGUgbmVlZGxlIG9mZiBjb3Vyc2UuIE1vdmUgYXdheSBmcm9tIGl0IGFuZCBjaGVjayB0aGUgZGlyZWN0aW9uIGFnYWluLgo=">
+</video>
+<div class="controls">
+<button data-skip="-5">Back 5 seconds</button><button data-skip="5">Forward 5 seconds</button>
+<button id="caption-toggle" aria-pressed="false">Captions</button></div>
+<p><a href="media/compass.mp4">Open the recording directly</a></p>
+</div>
+<article id="compass-article" aria-label="Written companion"></article>
+</div>
+<details id="video-config"><summary>Edition settings</summary><dl><dt>Interface languages</dt><dd>English</dd><dt>Language of the lesson</dt><dd>English</dd></dl></details>
+<details id="outline"><summary>Lesson outline and recording source</summary><ol><li>Explain why the needle turns.</li><li>Show how to orient the map.</li><li>Give the reader one local check before using the compass.</li></ol><p>The recording uses synthetic narration. To test this pattern in full, record the teacher delivering their own outline, then check the captions and companion against that recording.</p></details>
+</section>
+<section class="box workbench" id="embed-lab">
+<h2>When an embed is blocked</h2>
+<div class="controls"><button id="show-embed">Open example embed</button><button id="block-embed">Simulate blocked embed</button></div>
+<div id="embed-slot"></div>
+<p><a href="media/compass.mp4">Open the CC0 recording directly</a> · <a href="#compass-article">Read the explanation</a></p>
+</section><section class="checks" aria-labelledby="checks"><h2 id="checks">Pattern checks</h2><nav class="check-list" aria-label="Patterns on this page"><a href="#video-sync">Link video and text</a><a href="#timed-chapters">Jump to sections of a recording</a><a href="#media-beside-text">Keep media beside its text</a><a href="#external-media-fallback">Direct link for an unavailable embed</a><a href="#video-panel-toggle">Hide video while continuing to read</a><a href="#skip-and-captions">Media skip and captions</a><a href="#video-written-companion">Pair a short video with the full written explanation</a><a href="#video-chapter-contents">Make the contents jump to the chapter</a><a href="#video-speed-menu">Offer more fast speeds than slow speeds for explainer video</a><a href="#video-single-language">Configure a single-language calendar</a><a href="#video-author-narration">Have the author outline and narrate the explanation</a></nav>
+      <section class="check" id="video-sync" aria-labelledby="title-video-sync" data-demo-area="compass-controls">
+        <h3 id="title-video-sync"><a href="#video-sync">Link video and text</a></h3>
+        <blockquote>Selecting a text unit moves the video to it. As the video plays, the active text unit follows. Provide a direct link to the video, if its owner allows it.</blockquote>
+        <p><strong>Try</strong> Play the movie, then select the last written section’s Go to video button. <a href="#compass-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Playback marks the matching section. Choosing a written section seeks the same recording.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-sync">Read the full card</a></p>
+      </section>
+      <section class="check" id="timed-chapters" aria-labelledby="title-timed-chapters" data-demo-area="compass-controls">
+        <h3 id="title-timed-chapters"><a href="#timed-chapters">Jump to sections of a recording</a></h3>
+        <blockquote>Link each chapter to its time in the recording and to its written section. Use finer cues where the text must be highlighted as it plays.</blockquote>
+        <p><strong>Try</strong> Choose a named chapter in the contents. <a href="#compass-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The movie seeks to the chapter and the page marks its written heading.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#timed-chapters">Read the full card</a></p>
+      </section>
+      <section class="check" id="media-beside-text" aria-labelledby="title-media-beside-text" data-demo-area="video-layout">
+        <h3 id="title-media-beside-text"><a href="#media-beside-text">Keep media beside its text</a></h3>
+        <blockquote>Show the player and text side by side where there is room. On phones, stack them. Make clear which recording is selected and whether it is playing.</blockquote>
+        <p><strong>Try</strong> Compare the layout on a wide screen and a phone. <a href="#video-layout">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Player and text sit beside each other on wide screens and stack on a phone.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#media-beside-text">Read the full card</a></p>
+      </section>
+      <section class="check" id="external-media-fallback" aria-labelledby="title-external-media-fallback" data-demo-area="embed-lab">
+        <h3 id="title-external-media-fallback"><a href="#external-media-fallback">Direct link for an unavailable embed</a></h3>
+        <blockquote>Show a direct link and keep the text or activity available when the embed is blocked or stalls.</blockquote>
+        <p><strong>Try</strong> Open the example embed. Then choose Simulate blocked embed and use the direct recording link. <a href="#embed-lab">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Even with the embed blocked, the source link and complete explanation still work.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#external-media-fallback">Read the full card</a></p>
+      </section>
+      <section class="check" id="video-panel-toggle" aria-labelledby="title-video-panel-toggle" data-demo-area="compass-controls">
+        <h3 id="title-video-panel-toggle"><a href="#video-panel-toggle">Hide video while continuing to read</a></h3>
+        <blockquote>Let the text widen when the video is hidden. Keep the player state and reading position when the panel is reopened.</blockquote>
+        <p><strong>Try</strong> Play the movie, hide the video and then show it again. <a href="#compass-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Text uses the full width while the hidden player continues. The original position is retained.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-panel-toggle">Read the full card</a></p>
+      </section>
+      <section class="check" id="skip-and-captions" aria-labelledby="title-skip-and-captions" data-demo-area="video-layout">
+        <h3 id="title-skip-and-captions"><a href="#skip-and-captions">Media skip and captions</a></h3>
+        <blockquote>Add labelled skip-by-seconds buttons and caption controls next to the volume and full-screen controls. Keep navigation through the text separate.</blockquote>
+        <p><strong>Try</strong> Use Back 5 seconds, Forward 5 seconds and Captions. Find volume and full screen in the native controls. <a href="#video-layout">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> Time jumps change the movie clock by five seconds. Captions follow the spoken text.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#skip-and-captions">Read the full card</a></p>
+      </section>
+      <section class="check" id="video-written-companion" aria-labelledby="title-video-written-companion" data-demo-area="compass-article">
+        <h3 id="title-video-written-companion"><a href="#video-written-companion">Pair a short video with the full written explanation</a></h3>
+        <blockquote>Give the video captions and publish the same explanation as readable text on the day page.</blockquote>
+        <p><strong>Try</strong> Read the three sections with the video hidden. Turn on captions and compare the two. <a href="#compass-article">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The explanation and caption track cover the same ideas, and the text stands alone.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-written-companion">Read the full card</a></p>
+      </section>
+      <section class="check" id="video-chapter-contents" aria-labelledby="title-video-chapter-contents" data-demo-area="compass-controls">
+        <h3 id="title-video-chapter-contents"><a href="#video-chapter-contents">Make the contents jump to the chapter</a></h3>
+        <blockquote>On chapter selection, seek the recording and show the matching section. Mark the current chapter as playback moves.</blockquote>
+        <p><strong>Try</strong> Select Turn the map in Contents and watch until the next chapter. <a href="#compass-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The active chapter and written section follow playback.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-chapter-contents">Read the full card</a></p>
+      </section>
+      <section class="check" id="video-speed-menu" aria-labelledby="title-video-speed-menu" data-demo-area="compass-controls">
+        <h3 id="title-video-speed-menu"><a href="#video-speed-menu">Offer more fast speeds than slow speeds for explainer video</a></h3>
+        <blockquote>Use a speed menu with more steps above 1× than below.</blockquote>
+        <p><strong>Try</strong> Open the speed menu and try 1.5×. <a href="#compass-controls">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The recording speeds up. There are more steps above 1× than below.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-speed-menu">Read the full card</a></p>
+      </section>
+      <section class="check" id="video-single-language" aria-labelledby="title-video-single-language" data-demo-area="video-config">
+        <h3 id="title-video-single-language"><a href="#video-single-language">Configure a single-language calendar</a></h3>
+        <blockquote>Set interface languages separately from the lesson language. Omit the switch when the edition supports only one interface language.</blockquote>
+        <p><strong>Try</strong> Inspect the edition settings, then look at the lesson controls. <a href="#video-config">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The edition and lesson languages are both English and the lesson has no language switch.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-single-language">Read the full card</a></p>
+      </section>
+      <section class="check" id="video-author-narration" aria-labelledby="title-video-author-narration" data-demo-area="outline">
+        <h3 id="title-video-author-narration"><a href="#video-author-narration">Have the author outline and narrate the explanation</a></h3>
+        <blockquote>Let the author write the outline and record the narration. Use production tools for the captions and the written companion.</blockquote>
+        <p><strong>Try</strong> Compare the three-point lesson outline with the written companion and the video. <a href="#outline">Go to controls ↑</a></p>
+        <p><strong>Look for</strong> The script and outline are inspectable. The recording is synthesised, so the teacher’s own narration remains to be demonstrated.</p><p class="limit">Not fully buildable in this demo. The outline and written companion are present. There is no teacher-authored recording in the supplied material, so the soundtrack is synthetic.</p>
+        <p class="muted"><a href="../assets/gallery/index.html#video-author-narration">Read the full card</a></p>
+      </section></section>
+</main>
+<footer class="site">Learning materials patterns · <a href="../assets/gallery/index.html">Full card catalogue</a></footer>
+<script>
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const listen = (selector, event, fn) => one(selector)?.addEventListener(event, fn);
+const statusText = (selector, text) => { one(selector).textContent = text; };
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lmp-v1-' + key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('lmp-v1-' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+function download(name, payload, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([payload], {type}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function showTheme(value) {
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  one('#theme').value = value;
+}
+showTheme(store.get('theme', 'system'));
+listen('#theme', 'change', event => {
+  showTheme(event.target.value);
+  store.set('theme', event.target.value);
+});
+function tabs(root, selected) {
+  const buttons = all('[role="tab"]', root);
+  function choose(id, focus = false) {
+    buttons.forEach(button => {
+      const active = button.dataset.panel === id;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.dataset.panel).hidden = !active;
+      if (focus && active) button.focus();
+    });
+    root.dispatchEvent(new CustomEvent('tab-change', {detail: id}));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => choose(button.dataset.panel));
+    button.addEventListener('keydown', event => {
+      const key = event.key;
+      const target = {ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length, Home: 0, End: buttons.length - 1}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(buttons[target].dataset.panel, true);
+    });
+  });
+  choose(buttons.some(button => button.dataset.panel === selected) ? selected : buttons[0].dataset.panel);
+  return choose;
+}
+function mediaClock(audio, callback) {
+  for (const event of ['timeupdate','seeked','play','pause','ended','loadedmetadata']) {
+    audio.addEventListener(event, callback);
+  }
+}
+const pendingSeeks = new WeakMap();
+function seek(media, time, play = false) {
+  if (!Number.isFinite(time)) return;
+  const pending = pendingSeeks.get(media);
+  if (pending) {
+    media.removeEventListener('loadedmetadata', pending);
+    pendingSeeks.delete(media);
+  }
+  if (media.readyState === 0) {
+    const source = media.src;
+    const afterLoad = () => {
+      pendingSeeks.delete(media);
+      if (media.src === source) seek(media, time, play);
+    };
+    pendingSeeks.set(media, afterLoad);
+    media.addEventListener('loadedmetadata', afterLoad, {once:true});
+    return;
+  }
+  media.currentTime = time;
+  if (play) media.play().catch(() => {});
+}
+
+const timing = {"video": [{"id": "needle", "title": "What the needle does", "text": "A compass needle is a small magnet. It can turn freely until it lines up with Earth’s magnetic field.", "start": 0.0, "end": 7.365}, {"id": "map", "title": "Turn the map", "text": "Lay the compass flat on the map. Turn the map until its north arrow points the way the north end of the needle points.", "start": 7.365, "end": 15.392}, {"id": "nearby", "title": "Check what is nearby", "text": "A magnet or a large piece of steel nearby can pull the needle off course. Move away from it and check the direction again.", "start": 15.392, "end": 23.829}]};
+
+const compass = one('#compass');
+const chapters = timing.video;
+let chapterIndex = 0;
+one('#chapters').innerHTML = chapters.map((chapter,index) =>
+  `<button data-chapter="${index}">${escapeHtml(chapter.title)}</button>`).join('');
+one('#compass-article').innerHTML = chapters.map((chapter,index) =>
+  `<section class="unit" data-video-section="${index}" id="${chapter.id}" tabindex="-1"><h3>${escapeHtml(chapter.title)}</h3>
+    <p>${escapeHtml(chapter.text)}</p><button data-text-chapter="${index}">Go to video · ${escapeHtml(chapter.title)}</button></section>`).join('');
+
+function setChapter(index) {
+  chapterIndex = index;
+  all('[data-chapter]').forEach(button => {
+    const active = Number(button.dataset.chapter) === index;
+    button.setAttribute('aria-current',active);
+    button.classList.toggle('current',active);
+  });
+  all('[data-video-section]').forEach(section => section.classList.toggle('current',Number(section.dataset.videoSection) === index));
+}
+function chapterJump(index, scroll) {
+  const play = !compass.paused;
+  seek(compass,chapters[index].start + .03,play);
+  setChapter(index);
+  if (scroll) one(`[data-video-section="${index}"]`).scrollIntoView({block:'nearest'});
+}
+mediaClock(compass,() => {
+  const match = chapters.findLastIndex(chapter => compass.currentTime >= chapter.start);
+  if (match >= 0 && match !== chapterIndex) setChapter(match);
+  statusText('#video-play',compass.paused ? 'Play' : 'Pause');
+  statusText('#video-state', `Compass explainer · ${compass.paused ? 'Paused' : 'Playing'} · ${chapters[chapterIndex].title}`);
+});
+listen('#video-play','click',() => compass.paused ? compass.play().catch(() => {}) : compass.pause());
+listen('#video-speed','change',event => {compass.playbackRate=Number(event.target.value);});
+listen('#video-toggle','click',event => {
+  const panel = one('#video-panel');
+  panel.hidden = !panel.hidden;
+  one('#video-layout').classList.toggle('split',!panel.hidden);
+  event.currentTarget.setAttribute('aria-expanded',!panel.hidden);
+  event.currentTarget.textContent = panel.hidden ? 'Show video' : 'Hide video';
+});
+listen('#caption-toggle','click',event => {
+  const active = event.currentTarget.getAttribute('aria-pressed') !== 'true';
+  compass.textTracks[0].mode = active ? 'showing' : 'disabled';
+  event.currentTarget.setAttribute('aria-pressed',active);
+});
+compass.textTracks.addEventListener('change',() => {
+  one('#caption-toggle').setAttribute('aria-pressed',compass.textTracks[0].mode === 'showing');
+});
+all('[data-skip]').forEach(button => button.addEventListener('click',() => {
+  seek(compass,Math.max(0,Math.min(compass.duration,compass.currentTime+Number(button.dataset.skip))));
+}));
+all('[data-chapter]').forEach(button => button.addEventListener('click',() => chapterJump(Number(button.dataset.chapter),true)));
+all('[data-text-chapter]').forEach(button => button.addEventListener('click',() => chapterJump(Number(button.dataset.textChapter),false)));
+listen('#show-embed','click',() => {
+  const embedded = document.createElement('iframe');
+  embedded.title = 'Compass video inside an embed';
+  embedded.style.cssText = 'width:100%;max-width:36rem;aspect-ratio:16/9;border:0';
+  embedded.srcdoc = '<!doctype html><html lang="en"><body style="margin:0;background:#181f1b"><video style="width:100%" controls src="media/compass.mp4" aria-label="Compass video"></video></body></html>';
+  one('#embed-slot').replaceChildren(embedded);
+});
+listen('#block-embed','click',() => statusText('#embed-slot','Embed blocked in this simulation.'));
+setChapter(0);
+</script>
+</body>
+</html>

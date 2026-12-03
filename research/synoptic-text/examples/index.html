@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Synoptic text examples · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+
+  #example > section + section { margin-top: 2.75rem; }
+  .gallery { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .gallery li { border: 1px solid var(--line); background: var(--surface); border-radius: .4rem; padding: 1rem; }
+  .gallery a { display: inline-block; font-size: 1.12rem; font-weight: 650; }
+  .gallery p { margin-bottom: 0; }
+  iframe { display: block; width: 100%; height: 34rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+  .gaps { max-width: 57rem; padding-left: 1.7rem; }
+  .gaps li { padding: 1rem .15rem; border-bottom: 1px solid var(--line); }
+  .gaps li::marker { color: var(--accent); font-weight: 700; }
+  @media(max-width: 36rem) { iframe { height: 44rem; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <header><h1>Synoptic text examples</h1><p>Nine working examples show how to put the text and the context a reader needs in the same view. Each page quotes the part of the skill it exercises and tells you what to try.</p></header>
+  <div id="example" tabindex="-1">
+<section aria-labelledby="gallery-title">
+  <h2 id="gallery-title">Examples</h2>
+  <ul class="gallery columns">
+    <li><a href="groups.html">Compare survey groups</a><p>Filter one question, then return from an answer to the same place.</p></li>
+    <li><a href="context.html">Read an answer in context</a><p>Read the translation, definition, neighbouring text and related answers.</p></li>
+    <li><a href="person.html">Follow one person</a><p>Follow a stable survey ID and inspect three kinds of missing answer.</p></li>
+    <li><a href="versions.html">Compare three versions</a><p>Focus aligned passages with split, merged and unmatched units.</p></li>
+    <li><a href="highlights.html">Highlight, search and annotate</a><p>Try diffs, literal overlap, concordance hits, collocates and overlapping notes.</p></li>
+    <li><a href="audio.html">Follow the recording</a><p>Seek through cue gaps and switch between mapped recordings.</p></li>
+    <li><a href="embed.html">Use an embedded comparison</a><p>Try the same comparison alone or in the frame below.</p></li>
+    <li><a href="feedback.html">Return notes and scores</a><p>Rate an arm, export feedback and read it back by source unit.</p></li>
+    <li><a href="prompt-review.html">Inspect a scoring prompt</a><p>Check the exact input, rubric, settings and expected JSON for a scoring case.</p></li>
+  </ul>
+</section>
+<section aria-labelledby="frame-title">
+  <h2 id="frame-title">Comparison inside this page</h2>
+  <p>Change the line or hide its translation inside the frame. Open the full example from the frame to see the page with its regular navigation.</p>
+  <iframe title="Embedded English and Spanish reading-room notice comparison" src="embed.html?embed=1"></iframe>
+</section>
+<section aria-labelledby="gaps-title">
+  <h2 id="gaps-title">Where the skill fell short</h2>
+  <p>These ten decisions came up while turning the skill and its template into working examples.</p>
+  <ol class="gaps">
+    <li><h3>Returning to a comparison</h3><p class="meta">SKILL.md · Choose the view by the reader’s question</p><blockquote><p>Let a reader open an answer in context from a group column and return to the same position.</p></blockquote><p>Define the state to preserve: selected question, initiating answer, scroll position and focus. Add an example using a modal with Escape and explicit focus restoration.</p></li>
+    <li><h3>Representing unavailable, unanswered and blank</h3><p class="meta">View patterns · Keys and alignment</p><blockquote><p>Preserve the difference between missing, excluded and explicitly blank.</p></blockquote><p>Give a small status schema with an example of each case. Say when an unavailable record may show an ID and when even its existence must be withheld. The sample marks record existence explicitly.</p></li>
+    <li><h3>Rendering split and unmatched records</h3><p class="meta">SKILL.md · Build one comparison end to end</p><blockquote><p>Separate the display row or alignment ID from source and version IDs.</p></blockquote><p>The reference shows arrays of IDs. The HTML template uses one original and one revision string per row. Add an array-based row to the template and check for unknown or duplicate member IDs.</p></li>
+    <li><h3>Explaining the diff and literal overlap</h3><p class="meta">View patterns · What to highlight</p><blockquote><p>State any case-folding, punctuation removal or tokenisation.</p></blockquote><p>Give a worked example showing how to record token boundaries, choose a tie rule for diffs and describe repeated shared words. This demo marks every occurrence of each shared word type.</p></li>
+    <li><h3>Reproducing concordance and collocate counts</h3><p class="meta">View patterns · What to highlight</p><blockquote><p>Collocates — make the window, boundaries, overlap/counting policy and query form visible.</p></blockquote><p>Give a sentence with two nearby hits and the expected counts. Include offset indexing, behaviour at sentence edges and an example of linking a count to all contributing hits.</p></li>
+    <li><h3>Making overlapping spans inspectable</h3><p class="meta">View patterns · What to highlight</p><blockquote><p>Allow overlapping annotations to be inspected together.</p></blockquote><p>Specify the offset unit and use half-open intervals. Show how to split a crossing overlap into three visible segments and give the shared segment one keyboard control that reveals both records.</p></li>
+    <li><h3>Preserving place when columns are hidden</h3><p class="meta">SKILL.md · Build one comparison end to end</p><blockquote><p>Provide a way to hide highlights or columns without losing alignment, notes or position.</p></blockquote><p>Give a narrow-screen test and an implementation choice: keep the occupied layout space or restore the anchored unit after reflow. Remove hidden controls from keyboard navigation. The highlights example reserves the column’s space.</p></li>
+    <li><h3>Switching tracks inside a cue gap</h3><p class="meta">View patterns · Audio, focus and embedding</p><blockquote><p>When switching tracks, seek to the mapped sentence on the new track or show that the counterpart is unavailable.</p></blockquote><p>Define what to map when there is no active cue. This demo uses the currently selected passage in a gap and reports an unavailable counterpart. Add a seek-and-switch test for that case.</p></li>
+    <li><h3>Demonstrating embed mode</h3><p class="meta">SKILL.md · Build one comparison end to end</p><blockquote><p>For an iframe, offer an embed mode such as ?embed=1 and test it in the actual host.</p></blockquote><p>The template has no embed branch or host example. Add a minimal iframe with a title and a direct link, and show how to remove redundant navigation while keeping the comparison controls.</p></li>
+    <li><h3>Specifying the feedback contract</h3><p class="meta">Feedback return · Download, then paste or upload</p><blockquote><p>Key it by the relevant unit and arm or version.</p></blockquote><p>The template exports unit-level notes only. Document an example payload with arm labels, permitted ratings and a phrase ID. Add a validation and read-back example with wrong-revision and unknown-unit cases.</p></li>
+  </ol>
+</section>
+  </div>
+</main>
+
+</body>
+</html>

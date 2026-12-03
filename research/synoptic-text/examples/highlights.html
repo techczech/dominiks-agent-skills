@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Highlight, search and annotate · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+
+  .rules { min-height: 3.1em; }
+  .version { padding: .75rem; background: var(--soft); }
+  .version .reading { white-space: pre-wrap; }
+  .concealed { visibility: hidden; }
+  del { background: var(--delete); text-decoration: line-through; }
+  ins { background: var(--add); text-decoration: underline; }
+  .hit { padding-block: .45rem; border-top: 1px solid var(--line); }
+  .kwic { display: grid; grid-template-columns: minmax(0,1fr) max-content minmax(0,1fr); gap: .45rem; }
+  .kwic span:first-child { text-align: end; }
+  .kwic mark { padding-inline: .25rem; }
+  .span { border: 0; border-radius: 0; padding: 0; min-height: 0; background: var(--mark); color: var(--mark-ink); text-decoration: underline; white-space: pre-wrap; }
+  .span[aria-pressed=true] { outline: 2px solid var(--accent); color: var(--ink); }
+  .plain .span, .plain .kwic mark { background: transparent; color: inherit; }
+  .plain .span { text-decoration: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <nav class="site-nav" aria-label="Examples"><a href="index.html">All synoptic text examples</a></nav>
+  <header><p class="section-label embed-hide">View patterns · What to highlight</p><h1>Highlight, search and annotate</h1><blockquote class="embed-hide"><p>Shared wording — highlight literal shared words or phrases.</p></blockquote><p>Flip between word diff, character diff and shared words. Try “room” in the concordance, expand a hit, follow a collocate count to its hits, then select “reading” to inspect two annotations together.</p></header>
+  <div id="example" tabindex="-1">
+<p class="meta">Invented reading-room notice and six invented corpus sentences</p>
+<section class="panel" aria-labelledby="diff-title" id="comparison">
+  <h2 id="diff-title">Compare the wording</h2>
+  <div class="controls">
+    <label>Highlight method
+      <select id="method">
+        <option value="word">Word diff</option>
+        <option value="character">Character diff</option>
+        <option value="shared">Shared words</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="show-highlights" checked> Show highlights</label>
+    <label><input type="checkbox" id="show-revision" checked> Show revision column</label>
+  </div>
+  <p id="rules" class="rules"></p>
+  <div class="columns" id="diff-columns">
+    <section class="version"><h3>Baseline · notice:1</h3><p class="reading" id="baseline"></p></section>
+    <section class="version" id="revision-column"><h3>Revision · notice:2</h3><p class="reading" id="revision"></p></section>
+  </div>
+</section>
+<section class="panel" aria-labelledby="kwic-title" id="kwic">
+  <h2 id="kwic-title">Key word in context</h2>
+  <form class="controls" id="search">
+    <label>Exact word <input type="search" id="query" value="room" size="12" required></label>
+    <button>Find hits</button>
+    <label><input id="sort-right" type="checkbox"> Sort by next word</label>
+  </form>
+  <p class="meta">Up to two words on either side. Search ignores case and punctuation. Offsets count UTF-16 code units from zero.</p>
+  <p id="hit-count" role="status"></p>
+  <div id="hits"></div>
+</section>
+<section class="panel" aria-labelledby="collocates-title">
+  <h2 id="collocates-title">Collocates</h2>
+  <p id="counting"></p>
+  <div id="collocates"></div>
+</section>
+<section class="panel" aria-labelledby="annotation-title">
+  <h2 id="annotation-title">Overlapping inline annotations</h2>
+  <p class="meta">Visiting · visiting:s01a. Offsets count UTF-16 code units from zero, with an exclusive end. Select a marked span to see its codes.</p>
+  <p class="reading" id="annotated"></p>
+  <div id="annotation-detail" role="status">Select “reading” to see both annotations.</div>
+</section>
+  </div>
+</main>
+<script id="samples" type="application/json">
+{
+  "baseline": "Bring your card to the reading room. The desk closes at six.",
+  "revision": "Bring your library card to the reading room. The desk closes at seven.",
+  "corpus": [
+    {
+      "document": "Visiting",
+      "unit": "visiting:s01",
+      "text": "The quiet room opens early."
+    },
+    {
+      "document": "Visiting",
+      "unit": "visiting:s02",
+      "text": "The reading room has large windows."
+    },
+    {
+      "document": "Visiting",
+      "unit": "visiting:s03",
+      "text": "The room beside the reading room stays quiet."
+    },
+    {
+      "document": "Facilities",
+      "unit": "facilities:s01",
+      "text": "A small room has two lamps."
+    },
+    {
+      "document": "Facilities",
+      "unit": "facilities:s02",
+      "text": "The study room has a blue door."
+    },
+    {
+      "document": "Facilities",
+      "unit": "facilities:s03",
+      "text": "Every reader can use the desk beside the window."
+    }
+  ],
+  "annotation": "The quiet reading room opens early.",
+  "spans": [
+    {
+      "start": 4,
+      "end": 17,
+      "code": "Atmosphere",
+      "gloss": "“quiet reading” describes the activity expected in the room."
+    },
+    {
+      "start": 10,
+      "end": 22,
+      "code": "Place",
+      "gloss": "“reading room” names the space."
+    }
+  ]
+}
+</script><script>
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const samples = JSON.parse(document.querySelector('#samples').textContent);
+  const method = document.querySelector('#method');
+  const highlights = document.querySelector('#show-highlights');
+  const showRevision = document.querySelector('#show-revision');
+  const baseline = document.querySelector('#baseline');
+  const revision = document.querySelector('#revision');
+  const tokens = /[\p{L}\p{M}\p{N}]+|\s+|[^\p{L}\p{M}\p{N}\s]/gu;
+  const words = /[\p{L}\p{M}\p{N}]+/gu;
+  const wordList = text => text.toLowerCase().match(words) ?? [];
+
+  function diff(left, right) {
+    // A longest common subsequence aligns literal tokens in order.
+    const lengths = Array.from({ length: left.length + 1 }, () => Array(right.length + 1).fill(0));
+    for (let i = left.length - 1; i >= 0; i--) {
+      for (let j = right.length - 1; j >= 0; j--) {
+        lengths[i][j] = left[i] === right[j]
+          ? 1 + lengths[i + 1][j + 1]
+          : Math.max(lengths[i + 1][j], lengths[i][j + 1]);
+      }
+    }
+    const before = new Set();
+    const after = new Set();
+    let i = 0;
+    let j = 0;
+    while (i < left.length && j < right.length) {
+      if (left[i] === right[j]) { i++; j++; }
+      else if (lengths[i + 1][j] >= lengths[i][j + 1]) { before.add(i); i++; }
+      else { after.add(j); j++; }
+    }
+    while (i < left.length) before.add(i++);
+    while (j < right.length) after.add(j++);
+    return [before, after];
+  }
+
+  function showTokens(target, units, mark, tag) {
+    const children = [];
+    let run = '';
+    let marked = false;
+    function flush() {
+      if (run) children.push(marked ? element(tag, run) : document.createTextNode(run));
+    }
+    for (const [index, text] of units.entries()) {
+      if (mark.has(index) !== marked) {
+        flush();
+        run = '';
+        marked = !marked;
+      }
+      run += text;
+    }
+    flush();
+    target.replaceChildren(...children);
+  }
+
+  function renderDiff() {
+    const descriptions = {
+      word: 'Case-sensitive word diff. Words, punctuation and whitespace are separate units. Struck-through text was removed; underlined text was added.',
+      character: 'Case-sensitive character diff by Unicode code point. Struck-through text was removed; underlined text was added.',
+      shared: 'Literal overlap. Match runs of Unicode letters, marks or numbers after lowercasing; ignore punctuation and spaces. Every occurrence of a shared word is marked.'
+    };
+    document.querySelector('#rules').textContent = descriptions[method.value];
+    let left = samples.baseline.match(tokens);
+    let right = samples.revision.match(tokens);
+    if (method.value === 'character') {
+      left = Array.from(samples.baseline);
+      right = Array.from(samples.revision);
+    }
+    if (!highlights.checked) {
+      baseline.textContent = samples.baseline;
+      revision.textContent = samples.revision;
+    } else if (method.value === 'shared') {
+      const leftWords = new Set(wordList(samples.baseline));
+      const rightWords = new Set(wordList(samples.revision));
+      const matches = (units, others) => new Set(units.flatMap((unit, index) =>
+        others.has(unit.toLowerCase()) ? [index] : []));
+      showTokens(baseline, left, matches(left, rightWords), 'mark');
+      showTokens(revision, right, matches(right, leftWords), 'mark');
+    } else {
+      const [removed, added] = diff(left, right);
+      showTokens(baseline, left, removed, 'del');
+      showTokens(revision, right, added, 'ins');
+    }
+  }
+
+  method.addEventListener('change', renderDiff);
+  highlights.addEventListener('change', () => {
+    renderDiff();
+    document.querySelector('#annotated').classList.toggle('plain', !highlights.checked);
+    document.querySelector('#kwic').classList.toggle('plain', !highlights.checked);
+  });
+  showRevision.addEventListener('change', () => {
+    // Keep the comparison row and the surrounding scroll position stable.
+    const column = document.querySelector('#revision-column');
+    column.classList.toggle('concealed', !showRevision.checked);
+    column.inert = !showRevision.checked;
+  });
+  renderDiff();
+
+  const query = document.querySelector('#query');
+  const sortRight = document.querySelector('#sort-right');
+  const windowSize = 2;
+  let searchTerm = 'room';
+
+  function renderCorpus() {
+    const hits = [];
+    for (const source of samples.corpus) {
+      const entries = [...source.text.matchAll(words)];
+      const folded = entries.map(entry => entry[0].toLowerCase());
+      for (const [index, word] of folded.entries()) {
+        if (word !== searchTerm) continue;
+        const from = Math.max(0, index - windowSize);
+        const to = Math.min(entries.length, index + windowSize + 1);
+        hits.push({
+          source, index, offset: entries[index].index,
+          left: entries.slice(from, index).map(entry => entry[0]).join(' '),
+          centre: entries[index][0],
+          right: entries.slice(index + 1, to).map(entry => entry[0]).join(' '),
+          next: folded[index + 1] ?? '',
+          neighbors: [...folded.slice(from, index), ...folded.slice(index + 1, to)],
+          id: 'hit-' + source.unit.replace(':', '-') + '-' + index
+        });
+      }
+    }
+    if (sortRight.checked) hits.sort((a, b) => a.next.localeCompare(b.next));
+    const container = document.querySelector('#hits');
+    container.replaceChildren();
+    document.querySelector('#hit-count').textContent = hits.length + (hits.length === 1 ? ' hit for “' : ' hits for “') + searchTerm + '”.';
+    const collocates = new Map();
+    for (const hit of hits) {
+      const row = element('article', undefined, 'hit');
+      row.id = hit.id;
+      row.tabIndex = -1;
+      row.append(element('p', hit.source.document + ' · ' + hit.source.unit + ' · character offset ' + hit.offset, 'meta'));
+      const context = element('div', undefined, 'kwic');
+      context.append(element('span', hit.left || '—'), element('mark', hit.centre), element('span', hit.right || '—'));
+      const details = element('details');
+      details.append(element('summary', 'Expand full passage'), element('p', hit.source.text, 'reading'));
+      row.append(context, details);
+      container.append(row);
+      for (const neighbor of hit.neighbors) {
+        if (!collocates.has(neighbor)) collocates.set(neighbor, []);
+        collocates.get(neighbor).push(hit);
+      }
+    }
+
+    document.querySelector('#counting').textContent =
+      'Exact word “' + searchTerm + '”, lowercased. Count up to two tokens on each side within one sentence. Exclude the centre. Count a token again if it occurs in two overlapping windows.';
+    const frequencies = document.querySelector('#collocates');
+    frequencies.replaceChildren();
+    if (!collocates.size) frequencies.append(element('p', 'No collocates in this sample.'));
+    for (const [word, matches] of [...collocates].sort((a,b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))) {
+      const item = element('details');
+      item.append(element('summary', word + ' · ' + matches.length));
+      const list = element('ul');
+      for (const hit of new Set(matches)) {
+        const row = element('li');
+        const count = matches.filter(item => item === hit).length;
+        const link = element('a', hit.source.unit + ' · offset ' + hit.offset + (count > 1 ? ' · ' + count + ' occurrences' : ''));
+        link.href = '#' + hit.id;
+        link.addEventListener('click', () => {
+          const target = document.getElementById(hit.id);
+          target.querySelector('details').open = true;
+          target.focus();
+        });
+        row.append(link);
+        list.append(row);
+      }
+      item.append(list);
+      frequencies.append(item);
+    }
+  }
+
+  document.querySelector('#search').addEventListener('submit', event => {
+    event.preventDefault();
+    const normalized = wordList(query.value.trim());
+    if (normalized.length !== 1) {
+      document.querySelector('#hit-count').textContent = 'Enter a single word to search.';
+      return;
+    }
+    searchTerm = normalized[0];
+    renderCorpus();
+  });
+  sortRight.addEventListener('change', renderCorpus);
+  renderCorpus();
+
+  const sentence = samples.annotation;
+  const boundaries = [...new Set([0, sentence.length, ...samples.spans.flatMap(span => [span.start, span.end])])]
+    .sort((a, b) => a - b);
+  const annotated = document.querySelector('#annotated');
+  const annotationDetail = document.querySelector('#annotation-detail');
+  for (let i = 0; i < boundaries.length - 1; i++) {
+    const start = boundaries[i];
+    const end = boundaries[i + 1];
+    const part = sentence.slice(start, end);
+    const active = samples.spans.filter(span => span.start <= start && span.end >= end);
+    if (!active.length) {
+      annotated.append(document.createTextNode(part));
+      continue;
+    }
+    const span = element('button', part, 'span');
+    span.type = 'button';
+    span.setAttribute('aria-pressed', 'false');
+    span.setAttribute('aria-label', part.trim() + ' · ' + active.map(item => item.code).join(', '));
+    span.addEventListener('click', () => {
+      for (const button of annotated.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === span));
+      const notes = element('dl');
+      for (const item of active) notes.append(element('dt', item.code), element('dd', item.gloss));
+      annotationDetail.replaceChildren(notes);
+    });
+    annotated.append(span);
+  }
+</script>
+</body>
+</html>

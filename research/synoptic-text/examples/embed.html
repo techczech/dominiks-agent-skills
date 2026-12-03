@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Use an embedded comparison · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <nav class="site-nav" aria-label="Examples"><a href="index.html">All synoptic text examples</a></nav>
+  <header><p class="section-label embed-hide">View patterns · Audio, focus and embedding</p><h1>Use an embedded comparison</h1><blockquote class="embed-hide"><p>In embed mode, remove duplicate page chrome while keeping essential navigation, headings and media controls.</p></blockquote><p>Choose a line and show or hide its translation. The same controls and headings appear in the index page’s frame.</p></header>
+  <div id="example" tabindex="-1">
+<section class="panel" aria-labelledby="line-heading">
+  <h2 id="line-heading">Reading-room notice</h2>
+  <p class="meta">Invented excerpt · English source and Spanish translation</p>
+  <div class="controls">
+    <label>Line <select id="line"></select></label>
+    <label><input type="checkbox" id="show-translation" checked> Show translation</label>
+  </div>
+  <div class="columns">
+    <section><h3>English source</h3><p class="reading" id="source"></p></section>
+    <section id="translation-section"><h3>Spanish translation</h3><p class="reading" id="translation" lang="es"></p></section>
+  </div>
+</section>
+<p><a id="open-separately" href="embed.html" target="_blank" rel="noopener" hidden>Open the full example in a new tab</a></p>
+  </div>
+</main>
+<script id="lines" type="application/json">
+[
+  {
+    "id": "notice:01",
+    "label": "Opening hours",
+    "en": "The reading room stays open late on Thursdays.",
+    "es": "La sala de lectura abre hasta más tarde los jueves."
+  },
+  {
+    "id": "notice:02",
+    "label": "Entrance",
+    "en": "Use the side door after six.",
+    "es": "Después de las seis, entre por la puerta lateral."
+  }
+]
+</script><script>
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const embedded = new URLSearchParams(location.search).get('embed') === '1';
+  document.body.classList.toggle('embed', embedded);
+  document.querySelector('#open-separately').hidden = !embedded;
+
+  const lines = JSON.parse(document.querySelector('#lines').textContent);
+  const line = document.querySelector('#line');
+  const toggle = document.querySelector('#show-translation');
+  for (const [index, item] of lines.entries()) {
+    const option = element('option', item.label + ' · ' + item.id);
+    option.value = index;
+    line.append(option);
+  }
+
+  function update() {
+    const item = lines[Number(line.value)];
+    document.querySelector('#source').textContent = item.en;
+    document.querySelector('#translation').textContent = item.es;
+    document.querySelector('#translation-section').hidden = !toggle.checked;
+  }
+  line.addEventListener('change', update);
+  toggle.addEventListener('change', update);
+  update();
+</script>
+</body>
+</html>

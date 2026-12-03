@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Return notes and scores · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+
+  #units fieldset { border-radius: .3rem; padding: .75rem; }
+  #units fieldset > label { display: block; margin-block: .65rem; }
+  #units textarea { margin-top: .25rem; }
+  #return-file { display: block; max-width: 100%; margin-top: .35rem; }
+  #read-back p { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <nav class="site-nav" aria-label="Examples"><a href="index.html">All synoptic text examples</a></nav>
+  <header><p class="section-label embed-hide">View patterns · Review workbooks / Feedback return · Download, then paste or upload</p><h1>Return notes and scores</h1><blockquote class="embed-hide"><p>Export by package revision, unit ID and arm label.</p></blockquote><p>Rate a candidate and add a comment. Download the JSON, then choose the downloaded file to validate it and display one entry beside its source unit.</p></header>
+  <div id="example" tabindex="-1">
+<p class="meta">Invented notice and anonymous comparison arms · Package reading-room-workbook · Revision demo-1</p>
+<div class="controls">
+  <label>Focus <select id="unit-filter"><option value="">All units</option></select></label>
+  <button id="export" type="button">Download feedback JSON</button>
+</div>
+<p id="export-status" role="status"></p>
+<div id="units"></div>
+<section class="panel" aria-labelledby="return-title">
+  <h2 id="return-title">Read back an exported entry</h2>
+  <p>In a real review, paste a short export or attach the file in the agreed return channel. Here, choose your downloaded file to check the revision, unit, arm and values in your browser.</p>
+  <label for="return-file">Select a feedback JSON file</label>
+  <input type="file" id="return-file" accept=".json,application/json">
+  <p id="read-status" role="status"></p>
+  <div id="read-back"></div>
+</section>
+  </div>
+</main>
+<script id="workbook" type="application/json">
+{
+  "id": "reading-room-workbook",
+  "revision": "demo-1",
+  "arms": [
+    "A",
+    "B"
+  ],
+  "units": [
+    {
+      "id": "notice:01",
+      "label": "Opening hours",
+      "source": "The reading room stays open late on Thursdays.",
+      "arms": {
+        "A": "The reading room closes later on Thursdays.",
+        "B": "The reading room opens later on Thursdays."
+      },
+      "phrases": {
+        "A": {
+          "id": "later-close",
+          "text": "closes later"
+        },
+        "B": {
+          "id": "later-open",
+          "text": "opens later"
+        }
+      }
+    },
+    {
+      "id": "notice:02",
+      "label": "Entrance",
+      "source": "Use the side door after six.",
+      "arms": {
+        "A": "Use the main entrance after six.",
+        "B": "After six, enter through the side door."
+      },
+      "phrases": {
+        "A": {
+          "id": "main-entrance",
+          "text": "main entrance"
+        },
+        "B": {
+          "id": "side-door",
+          "text": "side door"
+        }
+      }
+    }
+  ]
+}
+</script><script>
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const dataset = JSON.parse(document.querySelector('#workbook').textContent);
+  const units = document.querySelector('#units');
+  const filter = document.querySelector('#unit-filter');
+  const exportStatus = document.querySelector('#export-status');
+  const input = document.querySelector('#return-file');
+  const readStatus = document.querySelector('#read-status');
+  const readBack = document.querySelector('#read-back');
+  const fields = [];
+  const ratings = {
+    1: '1 · Meaning changed',
+    2: '2 · Meaning partly preserved',
+    3: '3 · Meaning preserved'
+  };
+  const schema = 'synoptic-feedback/1';
+
+  function label(text, control) {
+    const node = element('label', text);
+    node.append(control);
+    return node;
+  }
+
+  for (const unit of dataset.units) {
+    const option = element('option', unit.label);
+    option.value = unit.id;
+    filter.append(option);
+    const article = element('article', undefined, 'panel');
+    article.dataset.unit = unit.id;
+    article.append(element('h2', unit.label), element('p', 'Source · ' + unit.id, 'meta'), element('p', unit.source, 'reading'));
+    const arms = element('div', undefined, 'columns');
+    for (const arm of dataset.arms) {
+      const section = element('fieldset');
+      section.append(element('legend', 'Arm ' + arm), element('p', unit.arms[arm], 'reading'));
+      const rating = element('select');
+      const unscored = element('option', 'Choose a rating');
+      unscored.value = '';
+      rating.append(unscored);
+      for (const [value, title] of Object.entries(ratings)) {
+        const choice = element('option', title);
+        choice.value = value;
+        rating.append(choice);
+      }
+      const note = element('textarea');
+      note.rows = 2;
+      note.maxLength = 500;
+      const phrase = unit.phrases[arm];
+      const phraseNote = element('textarea');
+      phraseNote.rows = 2;
+      phraseNote.maxLength = 500;
+      const detail = element('details');
+      detail.append(element('summary', 'Add a phrase note'), label('Note on “' + phrase.text + '”', phraseNote));
+      section.append(label('Rating ', rating), label('Comment', note), detail);
+      arms.append(section);
+      fields.push({ unit, arm, rating, note, phrase, phraseNote });
+    }
+    article.append(arms);
+    units.append(article);
+  }
+
+  filter.addEventListener('change', () => {
+    for (const article of units.children) article.hidden = Boolean(filter.value && article.dataset.unit !== filter.value);
+  });
+
+  document.querySelector('#export').addEventListener('click', () => {
+    const feedback = {};
+    let count = 0;
+    for (const row of fields) {
+      const item = {};
+      if (row.rating.value) item.rating = Number(row.rating.value);
+      if (row.note.value.trim()) item.note = row.note.value;
+      if (row.phraseNote.value.trim()) item.phrase_notes = { [row.phrase.id]: row.phraseNote.value };
+      if (!Object.keys(item).length) continue;
+      (feedback[row.unit.id] ??= {})[row.arm] = item;
+      count += 1;
+    }
+    if (!count) {
+      exportStatus.textContent = 'Add at least one rating or note to export.';
+      return;
+    }
+    const payload = { schema, dataset_id: dataset.id, dataset_revision: dataset.revision, feedback };
+    const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type:'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const download = element('a');
+    download.href = url;
+    download.download = 'reading-room-feedback-demo-1.json';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    exportStatus.textContent = 'Download requested for ' + count + (count === 1 ? ' reviewed arm.' : ' reviewed arms.');
+  });
+
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  const nonEmpty = value => record(value) && Object.keys(value).length > 0;
+  const validNote = text => typeof text === 'string' && text.trim() && text.length <= 500;
+
+  function validate(payload) {
+    if (!record(payload) || payload.schema !== schema || Object.keys(payload).length !== 4) {
+      throw Error('Unrecognised feedback format.');
+    }
+    if (payload.dataset_id !== dataset.id || payload.dataset_revision !== dataset.revision) {
+      throw Error('This file is for a different dataset or revision.');
+    }
+    if (!nonEmpty(payload.feedback)) throw Error('The file has no feedback.');
+    const entries = [];
+    for (const [unitId, arms] of Object.entries(payload.feedback)) {
+      const unit = dataset.units.find(candidate => candidate.id === unitId);
+      if (!unit || !nonEmpty(arms)) throw Error('Unknown unit or empty arm list.');
+      for (const [arm, item] of Object.entries(arms)) {
+        if (!dataset.arms.includes(arm) || !nonEmpty(item)) throw Error('Unknown arm or empty feedback.');
+        for (const [key, value] of Object.entries(item)) {
+          if (key === 'rating' && Number.isInteger(value) && Object.hasOwn(ratings, value)) continue;
+          if (key === 'note' && validNote(value)) continue;
+          if (key === 'phrase_notes' && nonEmpty(value) && Object.keys(value).length === 1 &&
+              validNote(value[unit.phrases[arm].id])) continue;
+          throw Error('Invalid rating, comment or phrase note.');
+        }
+        entries.push({ unit, arm, item });
+      }
+    }
+    return entries;
+  }
+
+  let readGeneration = 0;
+  input.addEventListener('change', async () => {
+    const generation = ++readGeneration;
+    readBack.replaceChildren();
+    readStatus.textContent = '';
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 32768) throw Error('Choose an export no larger than 32 KB.');
+      const entries = validate(JSON.parse(await file.text()));
+      if (generation !== readGeneration) return;
+      const { unit, arm, item } = entries[0];
+      readStatus.textContent = 'Validated ' + entries.length + (entries.length === 1 ? ' entry' : ' entries') + ' for revision ' + dataset.revision + '. Showing the first entry.';
+      readBack.append(element('h3', unit.id + ' · Arm ' + arm), element('p', 'Source: ' + unit.source));
+      if ('rating' in item) readBack.append(element('p', 'Rating: ' + ratings[item.rating]));
+      if ('note' in item) readBack.append(element('p', 'Comment: ' + item.note));
+      if ('phrase_notes' in item) {
+        const phrase = unit.phrases[arm];
+        readBack.append(element('p', 'Note on “' + phrase.text + '”: ' + item.phrase_notes[phrase.id]));
+      }
+    } catch (error) {
+      if (generation === readGeneration) readStatus.textContent =
+        error instanceof SyntaxError ? 'This file is not valid JSON.' : error.message;
+    }
+  });
+</script>
+</body>
+</html>

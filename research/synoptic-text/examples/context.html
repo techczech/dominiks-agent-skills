@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Read an answer in context · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <nav class="site-nav" aria-label="Examples"><a href="index.html">All synoptic text examples</a></nav>
+  <header><p class="section-label embed-hide">Choose the view by the reader’s question · Read one item in context</p><h1>Read an answer in context</h1><blockquote class="embed-hide"><p>Put essentials inline and make longer context available at the point of use.</p></blockquote><p>Read the answer and its translation together. Open the definition, neighbouring text and other-answer disclosures beside the answer that prompted them.</p></header>
+  <div id="example" tabindex="-1">
+<section class="panel" aria-labelledby="record-title">
+  <h2 id="record-title">Finding your way</h2>
+  <p class="meta">Invented reading-room survey · Spanish source response and English translation</p>
+  <div id="item-context"></div>
+  <details>
+    <summary>Neighbouring text in the questionnaire</summary>
+    <dl>
+      <dt>Before this question · Instructions · rr:prompt:0</dt>
+      <dd>Think of a visit when you looked for a seat.</dd>
+      <dt>After this question · Question 2 · rr:prompt:q2</dt>
+      <dd>When would you use the reading room?</dd>
+    </dl>
+  </details>
+</section>
+  </div>
+</main>
+<script id="survey-data" type="application/json">
+{
+  "id": "reading-room-survey",
+  "revision": "demo-1",
+  "questions": [
+    {
+      "id": "q1",
+      "label": "What helps you find your way in the reading room?"
+    },
+    {
+      "id": "q2",
+      "label": "When would you use the reading room?"
+    },
+    {
+      "id": "q3",
+      "label": "What would you change about the room?"
+    }
+  ],
+  "people": [
+    {
+      "id": "demo:p01",
+      "group": "First-time visitors"
+    },
+    {
+      "id": "demo:p02",
+      "group": "First-time visitors"
+    },
+    {
+      "id": "demo:p03",
+      "group": "First-time visitors"
+    },
+    {
+      "id": "demo:p04",
+      "group": "First-time visitors"
+    },
+    {
+      "id": "demo:p05",
+      "group": "First-time visitors"
+    },
+    {
+      "id": "demo:p06",
+      "group": "First-time visitors"
+    },
+    {
+      "id": "demo:p07",
+      "group": "Returning visitors"
+    },
+    {
+      "id": "demo:p08",
+      "group": "Returning visitors"
+    },
+    {
+      "id": "demo:p09",
+      "group": "Returning visitors"
+    },
+    {
+      "id": "demo:p10",
+      "group": "Returning visitors"
+    }
+  ],
+  "answers": [
+    {
+      "id": "rr:p01:q1",
+      "person": "demo:p01",
+      "question": "q1",
+      "text": "El plano junto a la entrada me orienta.",
+      "lang": "es"
+    },
+    {
+      "id": "rr:p01:q2",
+      "person": "demo:p01",
+      "question": "q2",
+      "text": "Iría los jueves después de trabajar.",
+      "lang": "es"
+    },
+    {
+      "id": "rr:p02:q1",
+      "person": "demo:p02",
+      "question": "q1",
+      "text": "The blue line on the floor took me to the stairs.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p02:q2",
+      "person": "demo:p02",
+      "question": "q2",
+      "text": "Saturday mornings, before shopping.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p02:q3",
+      "person": "demo:p02",
+      "question": "q3",
+      "text": "A wider gap between the tables.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p03:q1",
+      "person": "demo:p03",
+      "question": "q1",
+      "text": "I followed the signs for the quiet area.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p03:q2",
+      "person": "demo:p03",
+      "question": "q2",
+      "text": "Whenever I need to finish a long article.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p04:q1",
+      "person": "demo:p04",
+      "question": "q1",
+      "text": "A shelf number beside each aisle helps me check the map.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p04:q3",
+      "person": "demo:p04",
+      "question": "q3",
+      "text": "A desk lamp that I can move.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p05:q1",
+      "person": "demo:p05",
+      "question": "q1",
+      "text": "A volunteer showed me which door led to the desks.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p06:q1",
+      "person": "demo:p06",
+      "question": "q1",
+      "text": "I looked through the glass door to see where people were sitting.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p07:q1",
+      "person": "demo:p07",
+      "question": "q1",
+      "text": "I can see the information desk as soon as I come in.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p07:q2",
+      "person": "demo:p07",
+      "question": "q2",
+      "text": "Early on Tuesday, before the group arrives.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p08:q1",
+      "person": "demo:p08",
+      "question": "q1",
+      "text": "The map is on the wall by the lift.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p08:q2",
+      "person": "demo:p08",
+      "question": "q2",
+      "text": "I often take the last hour on a Friday.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p09:q1",
+      "person": "demo:p09",
+      "question": "q1",
+      "text": "I use the signs that point to the window seats.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p09:q3",
+      "person": "demo:p09",
+      "question": "q3",
+      "text": "A seat where the sun does not reach my screen.",
+      "lang": "en"
+    },
+    {
+      "id": "rr:p10:q1",
+      "person": "demo:p10",
+      "question": "q1",
+      "text": "There are less confusing arrows on the new signs.",
+      "lang": "en"
+    }
+  ],
+  "missing": [
+    {
+      "person": "demo:p01",
+      "question": "q3",
+      "status": "unavailable",
+      "source": "rr:p01:q3"
+    },
+    {
+      "person": "demo:p07",
+      "question": "q3",
+      "status": "blank",
+      "source": "rr:p07:q3"
+    }
+  ]
+}
+</script><script>
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const survey = JSON.parse(document.querySelector('#survey-data').textContent);
+  const people = new Map(survey.people.map(person => [person.id, person]));
+  const questions = new Map(survey.questions.map(question => [question.id, question.label]));
+
+  function answerContext(answer) {
+    const person = people.get(answer.person);
+    const context = document.createDocumentFragment();
+    const original = element('p', answer.text, 'reading');
+    original.lang = answer.lang;
+    context.append(
+      element('p', questions.get(answer.question)),
+      original,
+      element('p', 'Invented survey · ' + person.group + ' · ' + answer.id + ' · ' + answer.person, 'meta')
+    );
+    if (answer.id === 'rr:p01:q1') {
+      context.append(element('p', 'English translation: The map by the entrance helps me find my way.'));
+      const gloss = element('details');
+      gloss.append(element('summary', 'Definition of plano'),
+        element('p', 'In this answer, plano means a floor plan or map of the building.'));
+      context.append(gloss);
+    }
+    const others = survey.answers.filter(row => row.person === answer.person && row.id !== answer.id);
+    const related = element('details');
+    related.append(element('summary', 'Other available answers (' + others.length + ')'));
+    if (!others.length) related.append(element('p', 'There are no other available answers for this person.'));
+    for (const row of others) {
+      const text = element('p', row.text);
+      text.lang = row.lang;
+      related.append(element('h3', questions.get(row.question)), text, element('p', row.id, 'meta'));
+    }
+    const all = element('a', 'Follow this person across all questions');
+    all.href = 'person.html?person=' + encodeURIComponent(answer.person);
+    related.append(all);
+    context.append(related);
+    return context;
+  }
+
+  const chosen = survey.answers.find(answer => answer.id === 'rr:p01:q1');
+  document.querySelector('#item-context').append(answerContext(chosen));
+</script>
+</body>
+</html>

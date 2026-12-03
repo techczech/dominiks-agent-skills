@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Inspect a scoring prompt · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+
+  details + h3 { margin-top: 1rem; }
+  pre { padding: .65rem; background: var(--soft); }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <nav class="site-nav" aria-label="Examples"><a href="index.html">All synoptic text examples</a></nav>
+  <header><p class="section-label embed-hide">View patterns · Review workbooks</p><h1>Inspect a scoring prompt</h1><blockquote class="embed-hide"><p>Keep prompt review in a separate working view with rubric text, exact visible inputs, settings and expected output.</p></blockquote><p>Switch between the two cases. Expand the exact inputs and settings, then check the expected JSON against the rubric and the cited wording.</p></header>
+  <div id="example" tabindex="-1">
+<p class="meta">Invented scoring fixture · Prompt revision demo-1 · Expected outputs written for this example</p>
+<section class="panel" aria-labelledby="rubric-title">
+  <h2 id="rubric-title">Rubric</h2>
+  <ol>
+    <li>Meaning changed. The candidate reverses or replaces one or more source instructions.</li>
+    <li>Meaning partly preserved. The main instruction survives but a constraint is lost.</li>
+    <li>Meaning preserved. The candidate retains the action and its constraints.</li>
+  </ol>
+</section>
+<div class="controls"><label>Case <select id="case"></select></label></div>
+<section class="panel" aria-labelledby="case-title">
+  <h2 id="case-title"></h2>
+  <details>
+    <summary>Exact prompt and input</summary>
+    <h3>System prompt</h3>
+    <pre>Score the candidate against the rubric above. Return a JSON object with integer rating and a short reason. Use only the source and candidate supplied.</pre>
+    <h3>Case input</h3>
+    <pre id="case-input"></pre>
+  </details>
+  <details>
+    <summary>Fixture settings</summary>
+    <dl><dt>Output format</dt><dd>One JSON object</dd><dt>Temperature</dt><dd>0 in this mock configuration</dd><dt>Run mode</dt><dd>Review recorded fixtures</dd></dl>
+  </details>
+  <h3>Expected output</h3>
+  <pre id="expected"></pre>
+  <details>
+    <summary>Check against the rubric</summary>
+    <p id="criterion"></p>
+    <p id="evidence"></p>
+  </details>
+</section>
+  </div>
+</main>
+<script id="prompt-items" type="application/json">
+[
+  {
+    "id": "notice:01",
+    "arm": "B",
+    "input": "Source: The reading room stays open late on Thursdays.\nCandidate: The reading room opens later on Thursdays.",
+    "expected": "{\"rating\":1,\"reason\":\"The candidate changes closing time to opening time.\"}",
+    "criterion": "1 · Meaning changed",
+    "evidence": "“stays open late” versus “opens later”"
+  },
+  {
+    "id": "notice:02",
+    "arm": "B",
+    "input": "Source: Use the side door after six.\nCandidate: After six, enter through the side door.",
+    "expected": "{\"rating\":3,\"reason\":\"The time and entrance are both preserved.\"}",
+    "criterion": "3 · Meaning preserved",
+    "evidence": "Both sentences specify the side door and after six."
+  }
+]
+</script><script>
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const items = JSON.parse(document.querySelector('#prompt-items').textContent);
+  const picker = document.querySelector('#case');
+  for (const [index, item] of items.entries()) {
+    const option = element('option', item.id + ' · Arm ' + item.arm);
+    option.value = index;
+    picker.append(option);
+  }
+  function showCase() {
+    const item = items[Number(picker.value)];
+    document.querySelector('#case-title').textContent = item.id + ' · Arm ' + item.arm;
+    document.querySelector('#case-input').textContent = item.input;
+    document.querySelector('#expected').textContent = item.expected;
+    document.querySelector('#criterion').textContent = item.criterion;
+    document.querySelector('#evidence').textContent = item.evidence;
+  }
+  picker.addEventListener('change', showCase);
+  showCase();
+</script>
+</body>
+</html>

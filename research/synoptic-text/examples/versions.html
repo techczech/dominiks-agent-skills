@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Compare three versions · Synoptic text</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4ee; --ink: #172924; --muted: #4e6159; --accent: #086451;
+    --surface: #fffefa; --soft: #e8f1e9; --line: #778a7d;
+    --mark: #ffeb98; --mark-ink: #282207; --add: #d9efda; --delete: #f9dbd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161e1b; --ink: #eef5ef; --muted: #bbccc2; --accent: #8ee1c3;
+      --surface: #202a25; --soft: #2a3c32; --line: #718478;
+      --mark: #59491c; --mark-ink: #fff4c8; --add: #254533; --delete: #552e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 72rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3.25rem); }
+  main > header { max-width: 52rem; padding-bottom: 1rem; }
+  h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
+  h1 { font: 500 clamp(2.1rem, 6vw, 4.2rem)/1.05 Georgia, serif; margin: .4em 0 .35em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.06rem; margin: 0 0 .4rem; }
+  p { margin: .5em 0 .85em; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, iframe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input[type=search], textarea { border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+  button, select, input[type=search] { padding: .42rem .65rem; max-width: 100%; min-height: 2.75rem; }
+  button, summary { cursor: pointer; }
+  button:hover, button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  textarea { display: block; padding: .5rem; width: 100%; }
+  fieldset { border: 1px solid var(--line); min-inline-size: 0; }
+  legend { padding-inline: .3rem; }
+  blockquote { margin: .75rem 0; padding: .35rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--soft); }
+  blockquote p { margin: .3rem 0; }
+  .section-label, .meta { color: var(--muted); }
+  .section-label { margin-bottom: .15rem; font-weight: 650; font-size: .9rem; }
+  .meta { font-size: .875rem; overflow-wrap: anywhere; }
+  .reading { font: 1.28rem/1.55 Georgia, serif; overflow-wrap: anywhere; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(.8rem, 3vw, 1.35rem); margin: .75rem 0; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; align-items: center; margin-block: .75rem; }
+  .controls label { max-width: 100%; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .columns > * { min-width: 0; }
+  .skip { position: absolute; left: .75rem; top: .75rem; padding: .5rem; background: var(--surface); z-index: 5; }
+  .skip:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [tabindex="-1"] { scroll-margin-top: 1rem; }
+  details { margin: .65rem 0; }
+  summary { color: var(--accent); font-weight: 620; padding-block: .25rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0 0 .45rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: var(--mark-ink); }
+  [role=status]:empty { margin: 0; }
+  body.embed .site-nav, body.embed .embed-hide { display: none; }
+  body.embed main { padding: .8rem; }
+  body.embed h1 { font-size: 1.7rem; }
+  body.embed main > header { padding-bottom: 0; }
+
+  .version { padding: .8rem; background: var(--soft); }
+  .version .meta { margin-bottom: .15rem; }
+  .version .reading { margin-top: 0; }
+  .focused .reading { font-size: 1.5rem; }
+  .focus-row { margin-top: .75rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#example">Skip to the example</a>
+<main>
+  <nav class="site-nav" aria-label="Examples"><a href="index.html">All synoptic text examples</a></nav>
+  <header><p class="section-label embed-hide">View patterns · Keys and alignment</p><h1>Compare three versions</h1><blockquote class="embed-hide"><p>Allow one-to-many, many-to-one and unmatched units. Flag uncertain matches for review.</p></blockquote><p>Focus “Late opening and entry” to see one source unit aligned to two translated units. “Map at the desk” combines two source units. “Reserved seats” and “Submitting a request” show different kinds of gaps.</p></header>
+  <div id="example" tabindex="-1">
+<p class="meta">Invented reading-room notice · Semantic alignment of reading units</p>
+<div class="controls">
+  <label>Focus <select id="focus"><option value="">All units</option></select></label>
+  <button id="return" type="button" hidden>Back to all units</button>
+</div>
+<fieldset><legend>Versions to show</legend><div class="controls" id="version-controls"></div></fieldset>
+<div id="alignment"></div>
+  </div>
+</main>
+<script id="version-data" type="application/json">
+{
+  "columns": [
+    {
+      "id": "original",
+      "label": "Original · English",
+      "lang": "en"
+    },
+    {
+      "id": "translation",
+      "label": "Translation · Spanish",
+      "lang": "es"
+    },
+    {
+      "id": "back_translation",
+      "label": "Back-translation · English",
+      "lang": "en"
+    }
+  ],
+  "records": {
+    "original:p01": "The reading room is open late on Thursdays; use the side door after six.",
+    "translation:p01": "La sala de lectura abre hasta más tarde los jueves.",
+    "translation:p02": "Después de las seis, entre por la puerta lateral.",
+    "back_translation:p01": "The reading room stays open later on Thursdays. After six, enter through the side door.",
+    "original:p02": "Leave wet coats on the rack.",
+    "translation:p03": "Deje los abrigos mojados en el perchero.",
+    "back_translation:p02": "Leave wet coats on the clothes rack.",
+    "original:p03": "There is a small map on the desk.",
+    "original:p04": "Ask the attendant if you need a larger copy.",
+    "translation:p04": "Si necesita un plano más grande que el del mostrador, pídaselo al personal.",
+    "back_translation:p03": "If you need a bigger map than the one at the desk, ask the staff.",
+    "original:p05": "The window seats are reserved on Friday.",
+    "translation:p05": "Los asientos junto a la ventana están reservados los viernes.",
+    "translation:p06": "Puede dejar aquí su solicitud."
+  },
+  "alignment": [
+    {
+      "row_id": "hours",
+      "label": "Late opening and entry",
+      "status": "Checked · one-to-many",
+      "members": {
+        "original": [
+          "original:p01"
+        ],
+        "translation": [
+          "translation:p01",
+          "translation:p02"
+        ],
+        "back_translation": [
+          "back_translation:p01"
+        ]
+      }
+    },
+    {
+      "row_id": "coats",
+      "label": "Coat rack",
+      "status": "Checked · one-to-one",
+      "members": {
+        "original": [
+          "original:p02"
+        ],
+        "translation": [
+          "translation:p03"
+        ],
+        "back_translation": [
+          "back_translation:p02"
+        ]
+      }
+    },
+    {
+      "row_id": "map",
+      "label": "Map at the desk",
+      "status": "Checked · many-to-one",
+      "members": {
+        "original": [
+          "original:p03",
+          "original:p04"
+        ],
+        "translation": [
+          "translation:p04"
+        ],
+        "back_translation": [
+          "back_translation:p03"
+        ]
+      }
+    },
+    {
+      "row_id": "seats",
+      "label": "Reserved seats",
+      "status": "Unmatched · back-translation unavailable",
+      "members": {
+        "original": [
+          "original:p05"
+        ],
+        "translation": [
+          "translation:p05"
+        ],
+        "back_translation": []
+      }
+    },
+    {
+      "row_id": "request",
+      "label": "Submitting a request",
+      "status": "Uncertain · no source match",
+      "members": {
+        "original": [],
+        "translation": [
+          "translation:p06"
+        ],
+        "back_translation": []
+      }
+    }
+  ]
+}
+</script><script>
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const dataset = JSON.parse(document.querySelector('#version-data').textContent);
+  const focus = document.querySelector('#focus');
+  const back = document.querySelector('#return');
+  const alignment = document.querySelector('#alignment');
+  const controls = document.querySelector('#version-controls');
+  let opener;
+  let position;
+
+  for (const column of dataset.columns) {
+    const label = element('label');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = true;
+    checkbox.dataset.version = column.id;
+    label.append(checkbox, ' ' + column.label);
+    controls.append(label);
+  }
+
+  for (const row of dataset.alignment) {
+    const option = element('option', row.label);
+    option.value = row.row_id;
+    focus.append(option);
+    const article = element('article', undefined, 'panel');
+    article.id = row.row_id;
+    const title = element('h2', row.label);
+    title.tabIndex = -1;
+    const button = element('button', 'Focus ' + row.label.toLowerCase());
+    button.type = 'button';
+    button.className = 'focus-row';
+    button.addEventListener('click', () => {
+      opener = button;
+      position = window.scrollY;
+      focus.value = row.row_id;
+      updateFocus();
+      title.focus();
+    });
+    const columns = element('div', undefined, 'columns');
+    for (const column of dataset.columns) {
+      const section = element('section', undefined, 'version');
+      section.dataset.version = column.id;
+      section.append(element('h3', column.label));
+      const members = row.members[column.id];
+      if (!members.length) section.append(element('p', 'No corresponding unit', 'meta'));
+      for (const id of members) {
+        const text = element('p', dataset.records[id], 'reading');
+        text.lang = column.lang;
+        section.append(element('p', id, 'meta'), text);
+      }
+      columns.append(section);
+    }
+    article.append(title, element('p', row.status + ' · ' + row.row_id, 'meta'), columns, button);
+    alignment.append(article);
+  }
+
+  function updateFocus() {
+    for (const row of alignment.children) {
+      row.hidden = Boolean(focus.value && row.id !== focus.value);
+      row.classList.toggle('focused', Boolean(focus.value));
+      row.querySelector('.focus-row').hidden = Boolean(focus.value);
+    }
+    back.hidden = !focus.value;
+  }
+
+  focus.addEventListener('change', () => {
+    opener = undefined;
+    updateFocus();
+  });
+  back.addEventListener('click', () => {
+    focus.value = '';
+    updateFocus();
+    if (opener) {
+      opener.focus({ preventScroll: true });
+      window.scrollTo(0, position);
+    } else {
+      focus.focus();
+    }
+    opener = undefined;
+  });
+  controls.addEventListener('change', event => {
+    const input = event.target;
+    const checks = [...controls.querySelectorAll('input')];
+    // Keep at least one readable version visible.
+    if (!checks.some(check => check.checked)) input.checked = true;
+    const anchor = focus.value ? document.getElementById(focus.value) : alignment;
+    const top = anchor.getBoundingClientRect().top;
+    for (const column of alignment.querySelectorAll('.version')) {
+      if (column.dataset.version === input.dataset.version) column.hidden = !input.checked;
+    }
+    window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+  });
+</script>
+</body>
+</html>

@@ -18,6 +18,8 @@ Put the text and the information needed to read, compare or check it in the same
 
 Combine views when they serve the same task. Let a reader open an answer in context from a group column and return to the same position.
 
+For learner-facing parallel bilingual text and audio-driven sentence highlighting, see [learning-materials-patterns](../../teaching/learning-materials-patterns/SKILL.md).
+
 ## Build one comparison end to end
 
 1. **Choose units and keys.** Use a question with its options, a survey answer, a sentence, a turn or a passage. Preserve exact source wording and stable IDs. Separate the display row or alignment ID from source and version IDs. Join on keys and check counts, duplicates, missing values and one-to-many matches before rendering.

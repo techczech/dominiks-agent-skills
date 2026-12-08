@@ -21,6 +21,8 @@ export const css = `
 .ttl .by { font-family: var(--mono); font-size: 26px; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 40px; color: var(--muted); }
 .sect .pic, .ttl .pic { position: absolute; right: 150px; top: 360px; width: 640px; height: 360px; border-radius: 28px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--tint-green); font-size: 180px; color: var(--green); }
 .sect .pic img, .ttl .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sect.quick .pic img { object-fit: contain; }
+.sect.quick h1 { font-size: 96px; }
 .sect.has-pic .wrap { width: 900px; } .ttl.has-pic .wrap { width: 900px; }
 .ttl .bar { position: absolute; left: 100px; top: 330px; width: 12px; height: 380px; transform-origin: top center; }
 `
@@ -33,6 +35,10 @@ export function render(slide, ctx) {
   const picJs = pic ? k.show(`#${ctx.sid}pic`, T + 1.0, 'none') : ''
   const hp = pic ? ' has-pic' : ''
   if (v === 'section') {
+    if (slide.quick) {
+      const html = `<div class="bar" style="background:${A}"></div><div class="wrap"><h1>${words}</h1></div>${pic}`
+      return { html, js: '', cls: 'sect quick' + hp, style: `background:var(--tint-${slide.accent ?? 'orange'})` }
+    }
     const html = `<div class="bar" style="background:${A}"></div><div class="wrap">${slide.kicker ? `<div class="kicker" style="color:${A}">${esc(slide.kicker)}</div>` : ''}<h1>${words}</h1></div>${pic}`
     const js = picJs + k.draw(k.q('.bar'), T, 'Y', 0.9) + (slide.kicker ? k.show(k.q('.kicker'), T + 0.2, 'u', { travel: 20 }) : '') +
       (k.P.travel ? `tl.from(${JSON.stringify(k.q('h1 .w'))}, { opacity: 0, y: 60, duration: 0.8, stagger: ${k.P.stagger}, ease: "power3.out" }, ${T + 0.5});\n`

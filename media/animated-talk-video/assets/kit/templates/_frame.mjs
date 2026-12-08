@@ -21,12 +21,27 @@
 import * as D from './_draw.mjs'
 import * as C from './_cast.mjs'
 import * as G from './_geom.mjs'
+import { PICTURE_TYPES, pictureGroup } from './_picture.mjs'
+import { EMBEDDING_TYPES } from './_embedding.mjs'
 
 const P = (o, k, d) => (o[k] ?? d)
 const pt = (v, d) => (Array.isArray(v) ? v : d)
 
 // type -> (element, id) => svg string. `id` is the element's id (inner ids are derived from it).
+function drawPictureChild(child, id, group) {
+  const type = TYPES[child.type]
+  if (child.type === 'focus') {
+    const byId = new Map((group.children ?? []).filter(e => e.id).map(e => [e.id, e]))
+    return D.focusEl(id + '-f', child, Array.isArray(child.target) ? child.target : G.resolveTarget(child.target, { byId }))
+  }
+  if (!type || ['focus', 'pointer'].includes(child.type)) throw new Error(`Unsupported group child "${child.type}"`)
+  return type(child, id)
+}
+
 export const TYPES = {
+  ...PICTURE_TYPES,
+  ...EMBEDDING_TYPES,
+  pictureGroup: (e, id) => pictureGroup(e, id, drawPictureChild),
   // scenery
   floor: (e) => D.floor(P(e, 'y', D.FLOOR), P(e, 'x1', 0), P(e, 'x2', 1920)),
   plant: (e) => D.plant(e.x, e.y ?? D.FLOOR, P(e, 's', 1)),
@@ -65,7 +80,10 @@ export const TYPES = {
   chart: (e, id) => D.chartFrame(id + '-ch', e.x, e.y, e.w ?? 1100, e.h ?? 640, e),
   ladder: (e, id) => D.laddered(id + '-lad', e.x, P(e, 'ytop', 220), P(e, 'ybot', D.FLOOR), P(e, 'w', 290), e.labels ?? ['One', 'Two', 'Three', 'Four'], P(e, 'at', 1)),
   // marks and small things
-  logo: (e) => D.logo(e.logo ?? e.icon, e.x, e.y, P(e, 'size', 120), e.name),
+  logo: (e, id) => {
+    const mark = D.logo(e.logo ?? e.icon, e.x, e.y, P(e, 'size', 120), e.name)
+    return e.monochrome ? D.g(id + '-mono', mark, 'style="filter:grayscale(1)"') : mark
+  },
   logoCard: (e, id) => D.logoCard(id + '-c', e.x, e.y, { logo: e.logo ?? e.icon, name: e.name }, e),
   logoRow: (e, id) => D.logoRow(id + '-row', e.x, e.y, e.items ?? [], e),
   icon: (e) => D.icon(e.icon, e.x, e.y, P(e, 'size', 64), e.color ?? D.INK, P(e, 'sw', 2)),
@@ -92,9 +110,11 @@ export const TYPES = {
   chat: (e, id) => D.chatEl(id + '-ch', e),                       // {messages:[{who:"user"|"agent",text,kind?}],title?,x,y,w,h}  parts: frame msg:i
   seriesOpen: (e, id) => D.seriesOpenEl(id + '-so', e),            // {series,day,of,term}  opening card of a numbered series  parts: mast num term
   seriesClose: (e, id) => D.seriesCloseEl(id + '-sc', e),          // {series,day,of,term,definition}  closing definition card  parts: term def mast
+  contextWindow: (e, id) => D.contextWindowEl(id + '-cw', e),
+  tokenBill: (e, id) => D.tokenBillEl(id + '-bill', e),
   tokens: (e, id) => D.tokensEl(id + '-tk', e),                    // {items,ids?,count?,strong?,size?,x?,y?,w?,groups?}  token chips  parts: chip:i id:i count
   // text and shapes
-  text: (e) => D.text(e.x, e.y, e.text ?? '', P(e, 'size', 32), P(e, 'weight', 400), e.color ?? D.INK, P(e, 'anchor', 'start')),
+  text: (e) => D.text(e.x, e.y, e.text ?? '', P(e, 'size', 32), P(e, 'weight', 400), e.color ?? D.INK, P(e, 'anchor', 'start'), ['source','axis'].includes(e.role) ? `data-text-role="${e.role}"` : ''),
   lines: (e) => D.lines(e.x, e.y, e.rows ?? [], P(e, 'size', 32), e.step ?? null, P(e, 'weight', 400), e.color ?? D.INK, P(e, 'anchor', 'start')),
   chip: (e) => D.chip(e.x, e.y, e.text ?? '', P(e, 'size', 44), { ic: e.icon, w: e.w, h: e.h, fill: e.green ? D.GT : D.PAPER, stroke: e.green ? D.GREEN : D.INK, tcolor: e.green ? D.GREEN : D.INK, weight: P(e, 'weight', 400) }),
   tag: (e) => { const t = e.text ?? 'Illustrative example', w = D.chipW(t, 44); return D.chip(P(e, 'x', 1880 - w), P(e, 'y', 40), t, 44, { fill: D.GT, stroke: D.GREEN }) },   // a small green label, e.g. top right on a worked example
@@ -167,12 +187,13 @@ export function frameToSvg(frame, opts = {}) {
       const d = draw(e, `build ${i + 1}`)
       const mo = e.motion ?? DEFAULT_MOTION[e.type] ?? b.motion ?? 'rise'
       if (!MOTIONS.has(String(mo).split(':')[0])) throw new Error(`${frame.id}: element "${d.id}": unknown motion "${mo}"`)
-      inner += d.svg.replace(`<g id="${d.id}"`, `<g id="${d.id}" class="build" data-build="${i + 1}"`)
+      const group = d.svg.replace(`<g id="${d.id}"`, `<g id="${d.id}" class="build" data-build="${i + 1}"${b.cut ? ' data-cut=""' : ''}`)
+      inner += frame.clipPictures && e.type === 'image' ? `<g clip-path="url(#picture-clip)">${group}</g>` : group
       return { id: d.id, motion: mo }
     })
     for (const h of b.hide ?? []) if (![...seen].includes(h)) warn(`build ${i + 1} hides "${h}", which is not an element`)
     if (!b.cue && b.at == null) warn(`build ${i + 1} has no cue (words) and no at (seconds); it will be spread by the planner`)
-    return { cue: b.cue ?? b.text ?? `build ${i + 1}`, at: b.at ?? null, items, hide: b.hide ?? [], dim: b.dim ?? {}, stagger: b.stagger ?? 0.14, zoom: b.zoom }
+    return { cue: b.cue ?? b.text ?? `build ${i + 1}`, at: b.at ?? null, items, hide: b.hide ?? [], dim: b.dim ?? {}, actions: b.actions ?? [], stagger: b.stagger ?? 0.14, zoom: b.zoom, cut: b.cut === true }
   })
   // ids a build hides or dims must exist
   for (const b of builds) for (const id of Object.keys(b.dim)) if (!seen.has(id)) warn(`dim names "${id}", which is not an element`)
@@ -203,6 +224,25 @@ export function frameStill(frame, opts = {}) {
   for (const b of [...new Map(r.builds.filter(b => b.zoom).map(b => [b.zoom.id, b])).values()]) { const z = zoomTransform(b.zoom); svg = svg.replace(`<g id="${b.zoom.id}"`, `<g transform="translate(${z.x} ${z.y}) scale(${z.scale})" id="${b.zoom.id}"`); }
   return { ...r, svg }
 }
+// A karaoke quote names the zero-based start of a contiguous span in words.json.
+export function karaokeWords(e, words) {
+  if (e.type !== 'quote' || !e.karaoke || !G.wants(e)('text')) return []
+  const start = e.karaoke.start
+  const terms = String(e.text ?? '').trim().split(/\s+/)
+  const canon = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  if (!Number.isInteger(start) || start < 0) throw new Error('karaoke.start must be a zero-based word index')
+  return terms.map((term, i) => {
+    const w = words[start + i]
+    if (!w || canon(w.w) !== canon(term) || !Number.isFinite(w.s) || !Number.isFinite(w.e) || w.e <= w.s) throw new Error(`karaoke word ${start + i} does not match “${term}” in words.json`)
+    return w
+  })
+}
+
+export function timingWords(raw) {
+  return (Array.isArray(raw) ? raw.flatMap(g => g.words ?? [g]) : raw?.segments?.flatMap(g => g.words ?? []) ?? [])
+    .map(w => ({ w: w.w ?? w.word, s: w.s ?? w.start, e: w.e ?? w.end }))
+}
+
 export function zoomTransform(z) { const scale = z.scale ?? 1; return { scale, x: 960 - scale * (z.cx ?? 960), y: 490 - scale * (z.cy ?? 490) }; }
 function removeGroup(svg, id) {
   const open = svg.indexOf(`<g id="${id}"`)

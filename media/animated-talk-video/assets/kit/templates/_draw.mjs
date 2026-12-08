@@ -172,11 +172,17 @@ export function bubble(id, x, y, w, h, tail = null, fill = PAPER, dash = null, r
   let s = '', bx, by
   if (tail) {
     const [tx, ty] = tail
-    bx = Math.min(Math.max(tx, x + 60), x + w - 60); by = ty > y + h / 2 ? y + h : y
-    s += path(`M${bx - 26} ${by} L${tx} ${ty} L${bx + 26} ${by}`, fill)
-  }
-  s += rect(x, y, w, h, rx, fill, INK, SW, dash ? `stroke-dasharray="${dash}"` : '')
-  if (tail) s += line(bx - 24, by, bx + 24, by, fill, SW + 2)
+    const horizontal = ty > y + 26 && ty < y + h - 26 && (tx < x || tx > x + w)
+    if (horizontal) {
+      bx = tx < x ? x : x + w; by = ty
+      s += path(`M${bx} ${by - 25} L${tx} ${ty} L${bx} ${by + 25}`, fill)
+    } else {
+      bx = Math.min(Math.max(tx, x + 60), x + w - 60); by = ty > y + h / 2 ? y + h : y
+      s += path(`M${bx - 26} ${by} L${tx} ${ty} L${bx + 26} ${by}`, fill)
+    }
+    s += rect(x, y, w, h, rx, fill, INK, SW, dash ? `stroke-dasharray="${dash}"` : '')
+    s += horizontal ? line(bx, by - 23, bx, by + 23, fill, SW + 2) : line(bx - 24, by, bx + 24, by, fill, SW + 2)
+  } else s += rect(x, y, w, h, rx, fill, INK, SW, dash ? `stroke-dasharray="${dash}"` : '')
   return g(id, s)
 }
 export function thought(id, x, y, w, h, tail, fill = PAPER) {
@@ -393,6 +399,13 @@ export function inbox(id, x, y, w = 760, h = 520, o = {}) {
 // Chart frame: axes, a title, optional y labels, a polyline / bars from data (the talk's own numbers), or an embedded image (the talk's chart PNG).
 // data = [[x, y], ...] in 0..1 units of the plot box; or image = path/data URI of a chart still. Axis labels are 26 px or larger.
 export function chartFrame(id, x, y, w, h, o = {}) {
+  if (o.bars) {
+    const { rows } = G.frequencyLayout(o)
+    return g(id, rows.map(r => {
+      const bar = r.width ? `<g data-bar-grow="">${rect(r.x, r.cy - r.h / 2, r.width, r.h, Math.min(8, r.width / 2), o.color ?? GREEN, null, 0)}</g>` : ''
+      return tbText(r.label, 400) + bar + tbText(r.value, 400)
+    }).join(''))
+  }
   const { title = '', xLabel = '', yLabel = '', data = [], kind = 'line', image = null, accent = true } = o
   let s = rect(x, y, w, h, 16, PAPER, INK, 3)
   if (image) {
@@ -400,7 +413,7 @@ export function chartFrame(id, x, y, w, h, o = {}) {
     return g(id, s)
   }
   const px = x + 110, py = y + 80, pw = w - 160, ph = h - 190
-  if (title) s += text(x + 28, y + 52, title, 30, 700)
+  if (title) s += text(x + 28, y + 52, title, 34, 400)
   s += line(px, py, px, py + ph, INK, 3) + line(px, py + ph, px + pw, py + ph, INK, 3)
   for (let i = 1; i <= 3; i++) s += line(px, py + ph - ph * i / 4, px + pw, py + ph - ph * i / 4, HAIR, 2)
   if (kind === 'bars') {
@@ -411,8 +424,8 @@ export function chartFrame(id, x, y, w, h, o = {}) {
     s += path('M' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L'), 'none', GREEN, 6)
     const last = pts[pts.length - 1]; s += circle(last[0], last[1], 11, GREEN, null)
   }
-  if (xLabel) s += text(px + pw / 2, py + ph + 56, xLabel, 28, 400, MUTED, 'middle')
-  if (yLabel) s += text(x + 34, py + ph / 2, yLabel, 28, 400, MUTED, 'middle', `transform="rotate(-90 ${x + 34} ${py + ph / 2})"`)
+  if (xLabel) s += text(px + pw / 2, py + ph + 56, xLabel, 28, 400, MUTED, 'middle', 'data-text-role="axis"')
+  if (yLabel) s += text(x + 34, py + ph / 2, yLabel, 28, 400, MUTED, 'middle', `data-text-role="axis" transform="rotate(-90 ${x + 34} ${py + ph / 2})"`)
   return g(id, s)
 }
 // Logo card: one official mark (from the TalkWeaver sets) in a rounded card with the product name under it. cx = centre x, y = card top.
@@ -773,7 +786,15 @@ export function quoteEl(id, e) {
   let s = ''
   if (want('mark')) s += `<text x="${num(L.mark[0] + 6)}" y="${num(L.ty + 175)}" font-family="Georgia, 'Times New Roman', serif" font-size="260" font-weight="700" fill="${A}" fill-opacity="0.3">&#8220;</text>`
   if (want('figure') && e.figure) { const f = L.parts.figure; s += `<image href="${esc(e.figure)}" x="${num(f[0])}" y="${num(f[1])}" width="${num(f[2])}" height="${num(f[3])}" preserveAspectRatio="xMidYMid meet"/>` }
-  if (want('text')) s += L.lines.map((l, i) => text(L.tx, L.ty + L.size * G.ASC + i * L.lh, l, L.size, 400, INK)).join('')
+  if (want('text')) {
+    let word = 0
+    s += L.lines.map((l, i) => {
+      const base = L.ty + L.size * G.ASC + i * L.lh
+      if (!e.karaoke) return text(L.tx, base, l, L.size, 400, INK)
+      const spans = l.split(/\s+/).map(w => `<tspan id="${id}-word-${word++}">${esc(w)}</tspan>`).join(' ')
+      return `<text x="${L.tx}" y="${base}" font-size="${L.size}" font-weight="400" fill="${INK}" xml:space="preserve">${spans}</text>`
+    }).join('')
+  }
   if (want('source') && L.src) s += `<text x="${num(L.tx)}" y="${num(L.srcBase)}" font-family='${MONO}' font-size="${L.srcSize}" letter-spacing="3.4" fill="${A}">${esc(L.src)}</text>`
   return g(id, s)
 }
@@ -888,7 +909,14 @@ export function chatEl(id, e) {
   const T = i => L.textBoxes.filter(t => t.msg === i)
   for (const b of L.items) {
     if (!want(`msg:${b.i}`)) continue
-    if (b.who === 'user') s += rect(b.x, b.y, b.w, b.h, 30, '#eceef1', null) + T(b.i).map(t => tbText(t, 400, INK)).join('')
+    if (b.who === 'user') {
+      s += rect(b.x, b.y, b.w, b.h, 30, '#eceef1', null)
+      if (b.image) {
+        const {src, x, y, w, h} = b.image
+        s += `<image href="${esc(src)}" x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" preserveAspectRatio="xMidYMid meet"/>`
+      }
+      s += T(b.i).map(t => tbText(t, 400, INK)).join('')
+    }
     else if (b.kind !== 'text') {
       const k = G.CHAT_KINDS[b.kind]
       s += agentMark(L.left + L.avW / 2, b.y + b.h / 2, 20) + rect(b.x, b.y, b.w, b.h, b.h / 2, k.tint, k.color, 2.5) + icon(k.icon, b.x + 22, b.y + (b.h - 34) / 2, 34, k.color, 2) + T(b.i).map(t => tbText(t, 400, INK)).join('')
@@ -927,15 +955,91 @@ export function tokensEl(id, e) {
   const pal = SERIES.chips?.length ? SERIES.chips : [[GT, GREEN], ['#fdf0e0', ORANGE], [SOFT, MUTED]]
   const acc = e.color ?? SERIES.cardAccent ?? GREEN
   let s = ''
+  let labels = '', brackets = ''
   for (const c of L.chips) {
     if (c.x == null) continue
     if (want(`chip:${c.i}`)) {
-      const [fill, stroke] = e.strong ? [acc, acc] : pal[c.i % pal.length], tc = e.strong ? PAPER : INK, dc = e.strong ? PAPER : MUTED
-      s += rect(c.x, c.y, c.w, c.h, Math.round(L.size * 0.16), fill, stroke, 2.5)
-      s += `<text x="${num(c.cx)}" y="${num(c.base)}" font-family="${FONT}" font-size="${L.size}" font-weight="500" letter-spacing="${num(-0.02 * L.size)}" fill="${tc}" text-anchor="middle">${c.lead ? `<tspan fill="${dc}" font-weight="400">·</tspan>` : ''}${esc(c.body)}</text>`
+      const plain = e.plain === true || e.plain?.includes?.(c.i)
+      const strong = e.strong === true || e.strong?.includes?.(c.i)
+      const special = e.specials?.includes(c.i)
+      const [fill, stroke] = strong ? [acc, acc] : special ? [INK, INK] : pal[c.i % pal.length]
+      const tc = plain ? (strong ? acc : INK) : strong || special ? PAPER : e.hidden ? MUTED : INK
+      const dc = strong || special ? tc : MUTED
+      const font = e.mono || special ? MONO : FONT
+      let chip = ''
+      if (!plain) chip += rect(c.x, c.y, c.w, c.h, Math.round(L.size * 0.16), e.hidden ? PAPER : fill, e.hidden ? MUTED : stroke, 2.5, e.hidden ? 'stroke-dasharray="7 5"' : '')
+      const body = esc(c.body).replace(/\\x([a-f0-9]{2})/gi,
+        (_, hex) => `<tspan direction="ltr" style="unicode-bidi:isolate" fill="${dc}">‹${hex}›</tspan>`)
+      chip += `<text class="token-piece"${e.compact ? ' data-text-role="token-strip"' : ''} x="${num(c.cx)}" y="${num(c.base)}" font-family='${font.replaceAll("'", '&apos;')}' font-size="${L.size}"  font-weight="${plain ? 400 : 500}" letter-spacing="${num(-0.02 * L.size)}" fill="${tc}" text-anchor="middle"${e.rtl ? ' direction="rtl" style="unicode-bidi:isolate"' : ''}${e.textOpacity == null ? '' : ` opacity="${e.textOpacity}"`}>${c.lead ? `<tspan fill="${dc}" font-weight="400">·</tspan>` : ''}${body}</text>`
+      s += g(`${id}-chip-${c.i}`, chip)
     }
-    if (c.idBox && want(`id:${c.i}`)) s += text(c.idBox.ax, c.idBox.base, c.idBox.text, c.idBox.size, 400, MUTED, 'middle', `font-variant-numeric="tabular-nums"`)
+    if (c.idBox && want(`id:${c.i}`)) labels += text(c.idBox.ax, c.idBox.base, c.idBox.text, c.idBox.size, 400, MUTED, 'middle', `data-text-role="token-id" font-variant-numeric="tabular-nums"`)
+  }
+  for (const [i, spans] of L.brackets.entries()) {
+    if (!want(`word:${i}`)) continue
+    for (const [x,y,w,h] of spans) brackets += path(`M${x} ${y} v${h} h${w} v${-h}`, 'none', MUTED, 2)
+  }
+  s = g(`${id}-chips`, s) + labels + brackets
+  if (L.wordCount && want('wordCount')) {
+    const t = L.wordCount
+    s += text(t.ax, t.base, t.text, t.size, 400, MUTED, 'middle')
   }
   if (L.count && want('count')) s += `<text x="${num(L.count.ax)}" y="${num(L.count.base)}" font-family="${FONT}" font-size="${L.count.size}" fill="${MUTED}" text-anchor="middle"><tspan font-weight="600" fill="${acc}">${esc(L.count.value)}</tspan> ${esc(L.count.label)}</text>`
   return g(id, s)
+}
+
+export function contextWindowEl(id, e) {
+  const { x, y, w, h } = e, want = wantG(e)
+  let shape = ''
+  if (want('frame')) shape += rect(x, y, w, h, 24, 'none', HAIR, 4)
+  if (e.label && want('label')) {
+    const labelW = G.twEst(e.label, 44) + 36
+    shape += rect(x + 40, y - 34, labelW, 65, 14, PAPER, HAIR, 3)
+    shape += text(x + 58, y + 12, e.label, 44, 400, INK)
+  }
+  if (want('slots')) {
+    const span = e.slotWidth ?? Math.floor(w / 10)
+    for (let i = 0; i < (e.slots ?? 0); i++) {
+      shape += rect(x + (e.slotStart ?? 45) + i * (span + 12), y + 91,
+        span, h - 134, 12, 'none', e.active ? GREEN : HAIR, 2, 'stroke-dasharray="9 7"')
+    }
+  }
+  if (e.count && want('count')) shape += text(x + w - 44, y + h - 24, e.count, 44, 400, GREEN, 'end')
+  return g(id, shape)
+}
+
+export function tokenBillEl(id, e) {
+  const L = G.tokenBillLayout(e), { x, y, w, h, rows } = L, want = wantG(e)
+  const rateX = x + w - 40
+  let shape = ''
+  if (want('frame')) {
+    const teeth = Array.from({length: Math.floor(w / 23)}, (_, i) => ` L${x + w - (i + 0.5) * 23},${y + h + 9} L${x + w - (i + 1) * 23},${y + h}`).join('')
+    shape += path(`M${x},${y} H${x + w} V${y + h}${teeth} L${x},${y + h} Z`, PAPER, MUTED, 2)
+  }
+  if (e.header && want('header')) {
+    if (e.header.mark) shape += logo(e.header.mark, x + 32, y + 26, 54)
+    shape += text(x + (e.header.mark ? 105 : 33), y + 69, e.header.text, 51, 500)
+  }
+  if (e.rateHeader && want('rateHeader')) shape += text(rateX, y + 69, e.rateHeader, 44, 400, MUTED, 'end')
+  for (const [i, {top, chips, row}] of rows.entries()) {
+    const rowAll = want(`line:${i}`)
+    if (rowAll || want(`rule:${i}`)) shape += line(x + 19, top - 18, x + w - 19, top - 18, HAIR, 2)
+    if (rowAll || want(`label:${i}`)) shape += text(x + 32, top + 34, row.label, 44)
+    if ((rowAll || want(`chips:${i}`)) && row.chips?.items?.length) shape += tokensEl(`${id}-row-${i}`, chips)
+    if (row.mark && (rowAll || want(`mark:${i}`))) shape += icon(row.mark, x + 32, top + 47, 41, MUTED)
+    if (row.rate && (rowAll || want(`rate:${i}`))) shape += text(rateX, top + 44, row.rate, 48, 500, GREEN, 'end')
+    if (row.rateBar != null && (rowAll || want(`bar:${i}`))) {
+      const length = Math.max(4, 140 * row.rateBar / (e.max ?? 40))
+      shape += rect(rateX - 140, top + 62, 140, 8, 4, HAIR, null)
+      shape += rect(rateX - 140, top + 62, length, 8, 4, GREEN, null)
+    }
+  }
+  if (e.bracket && want('bracket')) {
+    const [a, b] = e.bracket.lines.map(i => rows[i].top + 28)
+    shape += path(`M${x + w + 14},${a} h25 V${b} h-25`, 'none', MUTED, 3)
+    for (const [i, label] of e.bracket.label.split('\n').entries()) {
+      shape += text(x + w + 51, (a + b) / 2 + i * 44, label, 40, 400, MUTED)
+    }
+  }
+  return g(id, shape)
 }

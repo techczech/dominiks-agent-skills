@@ -1,3 +1,6 @@
+import { EMBEDDING_LAYOUTS } from './_embedding.mjs'
+
+import { stageMapLayout } from './_stage-map.mjs'
 // Geometry of frame elements, no drawing and no palette. One place that knows where each element sits, so the drawing code (_draw.mjs),
 // the `focus` / `pointer` elements (they point at another element by id) and the frame lint (tools/lint-frames.mjs) agree.
 //
@@ -88,6 +91,29 @@ export function messageLayout(e) {
     ? [tb(x + w / 2, baseCentred(y + h / 2, size), rows[0], size, 'middle', { label: true, within: R(x, y, w, h) })]
     : rows.map((r, i) => tb(x + pad, y + pad + size * ASC + i * lh, r, size, 'start', { within: R(x, y, w, h) }))
   return { x, y, w, h, size, rows, centred, pad, lh, textBoxes }
+}
+
+// Frequency bars share one scale and layout even when separate builds reveal individual rows.
+export function frequencyLayout(e) {
+  const { x = 390, y = 365, w = 1140, h = 360, size = 52, bars } = e
+  if (!Array.isArray(bars) || !bars.length || bars.some(b => !b.label || !Number.isSafeInteger(b.count) || b.count < 0)) throw new Error('bars must have labels and non-negative integer counts')
+  const max = e.max ?? Math.max(1, ...bars.map(b => b.count))
+  if (!Number.isFinite(max) || max < Math.max(1, ...bars.map(b => b.count))) throw new Error('bar scale must cover all counts')
+  const rowH = h / bars.length
+  const labelW = Math.max(...bars.map(b => twEst(b.label, size))) + 36
+  const lastX = x + w, startX = x + labelW
+  const maxW = lastX - startX - Math.max(...bars.map(b => twEst(b.count.toLocaleString('en-GB'), size))) - 44
+  if (maxW <= 0 || rowH < size + 6) throw new Error('frequency bars need more space for their labels')
+  const has = wants(e)
+  const rows = bars.flatMap((b, i) => {
+    if (!has('bar:' + i)) return []
+    const cy = y + (i + 0.5) * rowH, width = maxW * b.count / max
+    const label = tb(startX - 28, baseCentred(cy, size), b.label, size, 'end')
+    const value = tb(startX + width + 24, baseCentred(cy, size), b.count.toLocaleString('en-GB'), size)
+    return [{ i, label, value, width, x: startX, cy, h: Math.min(rowH * 0.42, 42) }]
+  })
+  const textBoxes = rows.flatMap(r => [r.label, r.value])
+  return { x, y, w, h, rows, textBoxes }
 }
 
 // ---------------------------------------------------------------- quote (D10)
@@ -310,12 +336,12 @@ export const CHAT_KINDS = {
   thought: { color: '#6d47c9', tint: '#f1ecfa', icon: 'sparkles', label: 'Thought' },
   search: { color: '#7a6200', tint: '#f6f1d9', icon: 'search', label: 'Searched' },
   tool: { color: '#b45309', tint: '#fdf0e0', icon: 'wrench', label: 'Used' },
-  result: { color: '#a21caf', tint: '#fae9fb', icon: 'check', label: 'Result' }
+  result: { color: '#0d5f73', tint: '#e1f0ec', icon: 'check', label: 'Result' }
 }
 export function chatLayout(e) {
   // D19: the window is at most 1320 px wide (60-70 characters a line at 34 px) and centred, unless a narrower window is placed with x
   const W = Math.min(e.w ?? MEASURE_CAP, MEASURE_CAP), X = e.x != null && W < MEASURE_CAP ? e.x : Math.round((1920 - W) / 2)
-  const Y = e.y ?? 120, H = e.h ?? 800, bar = 64, size = 34, lh = Math.round(size * 1.35)
+  const Y = e.y ?? 120, H = e.h ?? 800, bar = 64, size = e.size ?? 34, lh = Math.round(size * 1.35)
   let yy = Y + bar + 36
   const items = [], textBoxes = [], parts = { frame: R(X, Y, W, H) }
   const maxUser = Math.round(W * 0.6), avW = 52, left = X + 40
@@ -323,10 +349,16 @@ export function chatLayout(e) {
     const who = m.who === 'user' ? 'user' : 'agent'
     let b
     if (who === 'user') {
-      const lines = wrap(m.text, size, maxUser - 60), bw = Math.min(maxUser, Math.max(...lines.map(l => twEst(l, size))) + 60), bh = lines.length * lh + 36
+      const lines = m.text ? wrap(m.text, size, maxUser - 60) : []
+      const imageWidth = m.image ? Math.min(320, maxUser - 60) : 0
+      const imageHeight = m.image ? Math.min(220, imageWidth * 0.7) : 0
+      const imageSpace = imageHeight + (m.image && lines.length ? 16 : 0)
+      const bw = Math.min(maxUser, Math.max(imageWidth, ...lines.map(l => twEst(l, size))) + 60)
+      const bh = lines.length * lh + 36 + imageSpace
       const bx = X + W - 40 - bw
-      b = { i, who, kind: 'user', x: bx, y: yy, w: bw, h: bh, lines }
-      lines.forEach((l, k) => textBoxes.push({ ...tb(bx + 30, yy + 18 + size * ASC + k * lh, l, size), msg: i }))
+      const image = m.image ? {src:m.image, x:bx + (bw - imageWidth) / 2, y:yy + 18, w:imageWidth, h:imageHeight} : null
+      b = { i, who, kind: 'user', x: bx, y: yy, w: bw, h: bh, lines, image }
+      lines.forEach((l, k) => textBoxes.push({ ...tb(bx + 30, yy + 18 + imageSpace + size * ASC + k * lh, l, size), msg: i }))
       yy += bh + 26
     } else if (m.kind && CHAT_KINDS[m.kind]) {
       const k = CHAT_KINDS[m.kind], txt = m.text ?? '', iw = size + 14
@@ -417,6 +449,7 @@ const textEl = (boxes, kind = 'text') => { const u = union(boxes.map(t => R(t.x,
 
 export function bbox(e, ctx = {}) {
   const t = e.type
+  if (EMBEDDING_LAYOUTS[t]) return EMBEDDING_LAYOUTS[t](e)
   const o = (() => {
     switch (t) {
       case 'floor': return sceneryBox(e.x1 ?? 0, e.y ?? 940, (e.x2 ?? 1920) - (e.x1 ?? 0), 20)
@@ -467,7 +500,10 @@ export function bbox(e, ctx = {}) {
       case 'cabinets': { const cols = (e.cols ?? ['a', 'b', 'c', 'd', 'e']).length, cw = e.cw ?? 190, rows = e.rows ?? 4, dh = e.dh ?? 150; return solidBox(e.x, e.y - 50, cols * cw, rows * dh + 72) }
       case 'searchBox': { const w = e.w ?? 760, h = e.h ?? 96, size = e.size ?? 38; return { ...box(e.x, e.y, w, h), kind: 'container', textBoxes: [tb(e.x + 104, e.y + h / 2 + size * 0.35, e.query || 'Search', size, 'start')], solids: [], segs: [] } }
       case 'inbox': return solidBox(e.x, e.y, e.w ?? 760, e.h ?? 520)
-      case 'chart': return solidBox(e.x, e.y, e.w ?? 1100, e.h ?? 640)
+      case 'chart': {
+        if (!e.bars) return solidBox(e.x, e.y, e.w ?? 1100, e.h ?? 640)
+        return { ...frequencyLayout(e), kind: 'composite', solids: [], segs: [] }
+      }
       case 'ladder': return solidBox((e.x ?? 0) - 380, e.ytop ?? 220, 380 + (e.w ?? 290), (e.ybot ?? 940) - (e.ytop ?? 220))
       case 'logo': return solidBox(e.x, e.y, e.size ?? 120, e.size ?? 120)
       case 'logoCard': { const s = e.size ?? 150, nm = e.name ?? String(e.logo ?? e.icon ?? '').replace(/^[a-z-]+:/i, ''), w = Math.max(s * 1.9, e.labels === false ? 0 : twEst(nm, 44) * 1.06 + 56), h = s * 1.5 + (e.labels === false ? 0 : 76); return solidBox(e.x - w / 2, e.y, w, h) }
@@ -505,8 +541,18 @@ export function bbox(e, ctx = {}) {
       case 'steps': { const s = stepsLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'steps' } }
       case 'textblock': { const s = textblockLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'text', textBoxes: s.textBoxes, solids: s.solids, segs: [], parts: s.parts } }
       case 'cycle': { const c = cycleLayout(e); return { x: c.x, y: c.y, w: c.w, h: c.h, kind: 'composite', textBoxes: c.textBoxes, solids: [], segs: c.segs, connector: { sw: 4, color: null, dash: null, arrow: true, own: true }, parts: c.parts } }
+      case 'stageMap': {
+        const map = stageMapLayout(e)
+        return { ...map.bounds, kind: 'composite', textBoxes: [], solids: [], segs: [], parts: map.parts }
+      }
+      case 'samplingDial': return solidBox(e.x - (e.r ?? 244), e.y - (e.r ?? 244), 2 * (e.r ?? 244), 2 * (e.r ?? 244))
       case 'seriesOpen': { const s = seriesOpenLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'title' } }
       case 'seriesClose': { const s = seriesCloseLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'title' } }
+      case 'tokenBill': {
+        const layout = tokenBillLayout(e)
+        return { ...layout, kind: 'composite', textBoxes: [], solids: [], segs: [] }
+      }
+      case 'contextWindow': return { x:e.x, y:e.y, w:e.w, h:e.h, kind: 'composite', textBoxes: [], solids: [], segs: [] }
       case 'tokens': { const s = tokensLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts } }
       case 'chat': { const c = chatLayout(e); return { x: c.x, y: c.y, w: c.w, h: c.h, kind: 'composite', textBoxes: c.textBoxes, solids: [], segs: [], parts: c.parts } }
       case 'focus': {
@@ -532,9 +578,25 @@ export function resolveTarget(target, ctx = {}) {
   if (Array.isArray(target)) return target
   if (typeof target !== 'string') return null
   // "id/part" targets one part of a composite element, e.g. "loop/node:1" (a cycle's second node) or "row/value:0"
-  const [id, part] = target.split('/')
+  const [id, ...tail] = target.split('/')
+  const part = tail.join('/')
   const el = ctx.byId?.get(id)
   if (!el || (ctx.depth ?? 0) > 3) return null
+  if (el.type === 'pictureGroup' && part) {
+    const byId = new Map((el.children ?? []).filter(child => child.id).map(child => [child.id, child]))
+    const bounds = resolveTarget(part, { byId, depth: (ctx.depth ?? 0) + 1 })
+    if (!bounds) return null
+    const { x=0, y=0, s=1, sx=s, sy=s, angle=0, cx=0, cy=0 } = el.pose ?? {}
+    const [left, top, width, height] = bounds
+    const radians = angle * Math.PI / 180
+    const cos = Math.cos(radians), sin = Math.sin(radians)
+    const corners = [[left,top],[left+width,top],[left,top+height],[left+width,top+height]]
+      .map(([px,py]) => {
+        const dx = px*sx - cx, dy = py*sy - cy
+        return [x+cx+dx*cos-dy*sin, y+cy+dx*sin+dy*cos, 0, 0]
+      })
+    return union(corners)
+  }
   const b = bbox(el, { ...ctx, depth: (ctx.depth ?? 0) + 1 })
   if (part) { const q = b.parts?.[part]; if (!q) return null; return Array.isArray(q) ? q : [q.x, q.y, q.w, q.h] }
   return [b.x, b.y, b.w, b.h]
@@ -593,30 +655,61 @@ export function seriesCloseLayout(e) {
 export const TOKENS = { size: 88, gap: 16, rowGap: 24, w: 1560, idS: 36, countS: 52, groupGap: 60 }
 const tokenBody = s => { const t = String(s); return t.startsWith(' ') ? { lead: true, body: t.slice(1) } : { lead: false, body: t } }
 export function tokensLayout(e) {
-  const T = TOKENS, size = e.size ?? T.size, gap = e.gap ?? T.gap, maxW = e.w ?? T.w, padX = Math.max(28, Math.round(size * 0.3)), padY = Math.max(20, Math.round(size * 0.26))
+  const T = TOKENS, size = e.size ?? T.size, gap = e.gap ?? T.gap, maxW = e.w ?? T.w, padX = e.padX ?? (e.plain ? 0 : Math.max(28, Math.round(size * 0.3))), padY = e.padY ?? (e.plain ? 0 : Math.max(20, Math.round(size * 0.26)))
   const h = Math.round(size + 2 * padY), idS = e.idSize ?? T.idS, hasIds = Array.isArray(e.ids)
   const rowH = h + (hasIds ? Math.round(idS * 1.5) + 8 : 0), rowGap = Math.max(e.rowGap ?? T.rowGap, (e.groups ?? []).length ? 48 : 0) // rows 48 px apart when a group highlight may be drawn
-  const chips = (e.items ?? []).map((s, i) => { const { lead, body } = tokenBody(s); const tw = 0.9 * twEst(body, size) + (lead ? size * 0.42 : 0); return { i, lead, body, tw, w: Math.round(tw + 2 * padX), h } })
+  const chips = (e.items ?? []).map((s, i) => {
+    const chipText = tokenBody(s)
+    const lead = chipText.lead && !e.plain && e.spaces !== 'all'
+    const body = (e.spaces === 'all' ? String(s).replaceAll(' ', '·') : chipText.body)
+      .replaceAll('\n', '↵').replace(/^\p{M}/u, mark => '◌' + mark)
+    const display = body.replace(/\\x([a-f0-9]{2})/gi, '‹$1›')
+    const tw = (e.mono ? [...display].length * size * 0.61 : 0.9 * twEst(display, size))
+      + (lead ? size * 0.42 : 0)
+    const idDigits = e.reserveIdDigits ? '0'.repeat(e.reserveIdDigits) : e.ids?.[i]
+    const idW = e.padX != null && idDigits != null ? twEst(String(idDigits), idS) + 4 : 0
+    const minW = e.widths?.[i] ?? 0
+    return { i, lead, body, tw, w: Math.round(Math.max(minW, idW, tw + 2 * padX)), h }
+  })
   // a group highlight (focus, 24 px clear + 4 px outline, rule D9) must not touch the neighbouring chip: widen the gap at every group edge
   const gid = chips.map(() => -1); (e.groups ?? []).forEach(([a, b], k) => { for (let i = a; i <= (b ?? a); i++) gid[i] = k })
   const gapAt = i => (gid[i] !== gid[i + 1] && (gid[i] >= 0 || gid[i + 1] >= 0)) ? Math.max(gap, T.groupGap) : gap
   const rows = []
-  for (const c of chips) { const r = rows[rows.length - 1], g = r ? gapAt(c.i - 1) : 0; if (r && r.w + g + c.w <= maxW) { r.items.push(c); r.w += g + c.w } else rows.push({ items: [c], w: c.w }) }
+  for (const c of chips) { const r = rows[rows.length - 1], g = r ? gapAt(c.i - 1) : 0; if (r && !e.breakBefore?.includes(c.i) && r.w + g + c.w <= maxW) { r.items.push(c); r.w += g + c.w } else rows.push({ items: [c], w: c.w }) }
   const countH = e.count ? Math.round((e.countS ?? T.countS) * 1.9) : 0
-  const total = rows.length * rowH + (rows.length - 1) * rowGap + countH
+  const total = rows.length * rowH + Math.max(0, rows.length - 1) * rowGap + (e.words?.length ? 38 : 0) + (e.wordCount ? 50 : 0) + countH
   const cx = e.x ?? 960, y0 = e.y ?? Math.round(490 - total / 2)
   const textBoxes = [], parts = {}
   rows.forEach((r, ri) => {
-    let x = cx - r.w / 2
+    let x = cx + (e.align === 'right' ? maxW / 2 - r.w : -(e.align === 'left' ? maxW : r.w) / 2)
     const y = y0 + ri * (rowH + rowGap)
-    for (const c of r.items) {
-      Object.assign(c, { x, y, cx: x + c.w / 2, base: y + h / 2 + size * 0.35 })
+    for (const c of (e.rtl ? [...r.items].reverse() : r.items)) {
+      Object.assign(c, { x, y: y - (e.chipLift ?? 0), cx: x + c.w / 2, base: y - (e.chipLift ?? 0) + h / 2 + size * 0.35, row: ri })
       textBoxes.push({ ...tb(c.cx, c.base, (c.lead ? '· ' : '') + c.body, size, 'middle'), w: c.tw, x: c.cx - c.tw / 2, part: `chip:${c.i}` })
-      parts[`chip:${c.i}`] = R(x, y, c.w, h)
+      parts[`chip:${c.i}`] = R(x, c.y, c.w, h)
       if (hasIds && e.ids[c.i] != null) { const t = { ...tb(c.cx, y + h + 8 + idS * 1.05, String(e.ids[c.i]), idS, 'middle'), part: `id:${c.i}` }; c.idBox = t; textBoxes.push(t); parts[`id:${c.i}`] = R(t.x, t.y, t.w, t.h); parts[`tok:${c.i}`] = union([R(x, y, c.w, h), R(t.x, t.y, t.w, t.h)]) }
-      x += c.w + gapAt(c.i)
+      x += c.w + gapAt(e.rtl ? c.i - 1 : c.i)
     }
   })
+  const rowFloor = rows.map(row => Math.max(...row.items.map(c =>
+    c.idBox ? c.idBox.base + 9 : c.y + c.h + (e.ids ? 0 : e.chipLift ?? 0))))
+  const brackets = (e.words ?? []).map(([first,last], i) => {
+    const word = chips.slice(first,last+1)
+    const spans = [...new Set(word.map(c => c.row))].map(row => {
+      const inRow = word.filter(c => c.row === row)
+      const left = Math.min(...inRow.map(c => c.x)) + 2
+      const right = Math.max(...inRow.map(c => c.x+c.w)) - 2
+      return [left,rowFloor[row]+12,right-left,9]
+    })
+    parts[`word:${i}`] = union(spans)
+    return spans
+  })
+  const wordCount = e.wordCount && rowFloor.length
+    ? { ...tb(cx, Math.max(...rowFloor)+72, e.wordCount, 44, 'middle'), part:'wordCount' } : null
+  if (wordCount) {
+    textBoxes.push(wordCount)
+    parts.wordCount = R(wordCount.x,wordCount.y,wordCount.w,wordCount.h)
+  }
   let count = null
   if (e.count) {
     const cs = e.countS ?? T.countS, txt = `${e.count.value} ${e.count.label ?? ''}`.trim()
@@ -626,5 +719,28 @@ export function tokensLayout(e) {
   ;(e.groups ?? []).forEach(([a, b], k) => { parts[`group:${k}`] = union(chips.slice(a, (b ?? a) + 1).flatMap(c => [R(c.x, c.y, c.w, c.h), ...(c.idBox ? [R(c.idBox.x, c.idBox.y, c.idBox.w, c.idBox.h)] : [])])) })
   const sel = wants(e), keepT = textBoxes.filter(t => sel(t.part)), keep = Object.entries(parts).filter(([k]) => !k.startsWith('group') && sel(k))
   const outer = union(keep.map(([, b]) => b))
-  return { x: outer[0], y: outer[1], w: outer[2], h: outer[3], chips, rows, size, padX, padY, chipH: h, count, parts, textBoxes: keepT }
+  return { x: outer[0], y: outer[1], w: outer[2], h: outer[3], chips, rows, size, padX, padY, chipH: h, brackets, count, wordCount, parts, textBoxes: keepT }
+}
+
+// Billing columns share one grid across partial builds. Sizes are in the
+// frame's coordinate space, so a separate group can focus any row or chip.
+export function tokenBillLayout(e) {
+  const { x = 96, y = 115, w = 1440, rowH = 145 } = e
+  const chipWidth = w - 505
+  const rows = (e.lines ?? []).map((row, i) => {
+    const top = y + 128 + rowH * i
+    const chips = {
+      size: 38, idSize: 34, padX: 12, padY: 8, gap: 8,
+      ...row.chips, x: x + 275 + chipWidth / 2, y: top, w: chipWidth, align: 'left',
+    }
+    return { top, chips, row }
+  })
+  const parts = {}
+  for (const [i, { top, chips }] of rows.entries()) {
+    parts[`line:${i}`] = [x + 14, top-12, w-28, rowH-12]
+    for (const [key, bounds] of Object.entries(tokensLayout(chips).parts)) {
+      parts[`chips:${i}/${key}`] = bounds
+    }
+  }
+  return { x, y, w, rowH, h: 146 + rowH * rows.length, rows, parts }
 }

@@ -1,0 +1,140 @@
+{
+  "id": "token-structures",
+  "key": false,
+  "elements": [
+    {
+      "type": "pictureGroup",
+      "id": "context",
+      "children": [
+        {
+          "id": "window",
+          "type": "contextWindow",
+          "x": 230,
+          "y": 176,
+          "w": 1460,
+          "h": 270,
+          "label": "context window",
+          "slots": 5,
+          "slotStart": 760
+        },
+        {
+          "type": "tokens",
+          "id": "strip",
+          "x": 592,
+          "y": 278,
+          "w": 670,
+          "size": 44,
+          "padX": 18,
+          "padY": 11,
+          "items": [
+            "Gener",
+            "ative",
+            " AI"
+          ],
+          "groups": [
+            [
+              0,
+              1
+            ]
+          ],
+          "words": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "type": "focus",
+          "target": "strip/group:0"
+        }
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "at": 1,
+      "cue": "make room for the bill",
+      "actions": [
+        {
+          "kind": "pose",
+          "id": "context",
+          "to": {
+            "y": -35
+          },
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "at": 3.3,
+      "cue": "the same sample on a bill",
+      "elements": [
+        {
+          "type": "tokenBill",
+          "id": "bill",
+          "x": 230,
+          "y": 480,
+          "w": 1150,
+          "rowH": 142,
+          "header": {
+            "text": "Usage"
+          },
+          "rateHeader": "per million",
+          "lines": [
+            {
+              "label": "Input",
+              "chips": {
+                "items": [
+                  "Gener",
+                  "ative",
+                  " AI",
+                  " costs",
+                  "…",
+                  " tokens"
+                ],
+                "ids": [
+                  5926,
+                  1799,
+                  20837,
+                  8959,
+                  null,
+                  20290
+                ],
+                "size": 38,
+                "padX": 6
+              },
+              "rate": "$8",
+              "rateBar": 8
+            },
+            {
+              "label": "Output",
+              "chips": {
+                "items": [
+                  "Yes",
+                  ",",
+                  " tokens",
+                  "."
+                ],
+                "ids": [
+                  13022,
+                  11,
+                  20290,
+                  13
+                ],
+                "hidden": true
+              },
+              "rate": "$40",
+              "rateBar": 40,
+              "mark": "eye-off"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

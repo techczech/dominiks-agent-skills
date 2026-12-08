@@ -1,0 +1,21 @@
+{
+  "id": "slide-composite",
+  "key": false,
+  "elements": [
+    { "type": "text", "id": "heading", "x": 100, "y": 165, "text": "A heading", "size": 56 },
+    { "type": "text", "id": "bullet", "x": 100, "y": 360, "text": "• Four bold body words", "size": 28, "weight": 700 }
+  ],
+  "builds": [
+    {
+      "at": 2,
+      "hide": ["heading", "bullet"],
+      "elements": [
+        {
+          "type": "image",
+          "id": "baked-slide",
+          "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctext%3EBaked%20words%3C%2Ftext%3E%3C%2Fsvg%3E"
+        }
+      ]
+    }
+  ]
+}

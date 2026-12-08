@@ -52,7 +52,7 @@ await prepareScenes(scenes, { projDir: proj, warn: m => console.error('note ' + 
 
 const { html, warnings, moves } = compose({
   projDir: proj, iconSets,
-  look, duration, audio: plan.audio ? { src: plan.audio } : null, scenes, captions: process.env.NO_BURN ? [] : captions,   // NO_BURN=1: clean render for YouTube subtitle tracks
+  look, duration, captionMode: plan.captionMode, audio: plan.audio ? { src: plan.audio } : null, scenes, captions: process.env.NO_BURN ? [] : captions,   // NO_BURN=1: clean render for YouTube subtitle tracks
   profile: plan.profile ?? look.profile, titleMode: opt['title-mode'] ?? plan.titleMode ?? 'none', afterIntro: opt['after-intro'] ?? plan.afterIntro
 })
 const settleOf = Object.fromEntries(moves.map(m => [m.id, m.settle]))
@@ -71,9 +71,15 @@ writeFileSync(path.join(proj, 'scenes.json'), JSON.stringify(plan.scenes.map((sc
   return { id: 's' + (i + 1), slideId: sc.slideId, layout: sc.slide.layout, title: sc.slide.title, start: sc.start, end: sc.end,
     sparse: sparseOf(sc, i), settle: settleOf['s' + (i + 1)] ?? sc.start, settled: +Math.min(sc.end - 0.4, last + 2.6).toFixed(2) }
 }), null, 1) + '\n')
-writeFileSync(path.join(proj, 'captions.vtt'), captionsToVtt(captions))
-writeFileSync(path.join(proj, 'transcript.md'), `# ${plan.title ?? 'Transcript'}\n\n` + captions.map(c => c[2]).join(' ').replace(/([.?!]) /g, '$1\n\n') + '\n')
-writeFileSync(path.join(proj, 'chapters.txt'), chaptersFrom(scenes) + '\n')
+if (plan.keepText) {
+  for (const file of ['captions.vtt', 'transcript.md', 'chapters.txt']) {
+    if (!existsSync(path.join(proj, file))) throw new Error(`The plan requires existing text artefacts: missing ${file}`)
+  }
+} else {
+  writeFileSync(path.join(proj, 'captions.vtt'), captionsToVtt(captions))
+  writeFileSync(path.join(proj, 'transcript.md'), `# ${plan.title ?? 'Transcript'}\n\n` + captions.map(c => c[2]).join(' ').replace(/([.?!]) /g, '$1\n\n') + '\n')
+  writeFileSync(path.join(proj, 'chapters.txt'), chaptersFrom(scenes) + '\n')
+}
 
 for (const w of warnings) console.error('warn ' + w)
 for (const [i, sc] of plan.scenes.entries()) { const m = sparseOf(sc, i); if (m) console.error(`warn s${i + 1} (${sc.slideId}): EMPTY FRAME (N32) ${m}: illustrate it or merge it into the scene it belongs to`) }

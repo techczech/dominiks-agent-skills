@@ -11,6 +11,8 @@ export const MONO_DEFAULT = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, C
 
 // family -> bundled files (weights actually shipped) and the generic fallback
 export const FACES = {
+  'Noto Sans Cyrillic': { files: [['400 500', 'noto-sans-cyrillic.woff2', 'U+0400-052F, U+2116']] },
+  'Noto Sans Arabic': { files: [['400 500', 'noto-sans-arabic.woff2', 'U+0600-06FF, U+0750-077F, U+08A0-08FF']] },
   Fraunces: { generic: SERIF, files: [[400, 'fraunces-latin-400-normal.woff2'], [600, 'fraunces-latin-600-normal.woff2']] },
   'Alegreya Sans': { generic: SANS, files: [[400, 'alegreya-sans-latin-400-normal.woff2'], [500, 'alegreya-sans-latin-500-normal.woff2'], [700, 'alegreya-sans-latin-700-normal.woff2']] },
   // Geist: latin plus latin-ext (Czech, Polish and other Central European letters; Google Fonts v5 subset, added 27 Nov 2026 for č ř ů ě š ž)
@@ -35,8 +37,8 @@ export function resolveFonts(look = {}) {
   const display = tok.display ?? P.display, text = tok.text ?? P.text
   // `sans` (older look.json key) still wins for the text stack when given
   return {
-    type, dw: P.dw, track: P.track, families: [...new Set([display, text])],
-    display: stackOf(display), text: look.sans && !tok.text ? look.sans : stackOf(text),
+    type, dw: P.dw, track: P.track, families: [...new Set([display, text, ...(look.scriptFonts ?? [])])],
+    display: stackOf(display), text: look.sans && !tok.text ? look.sans : [q(text), ...(look.scriptFonts ?? []).map(q), FACES[text]?.generic ?? SANS].join(', '),
     mono: tok.mono ? `${q(tok.mono)}, ${MONO_DEFAULT}` : (look.mono ?? MONO_DEFAULT)
   }
 }

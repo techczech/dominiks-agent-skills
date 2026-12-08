@@ -20,6 +20,12 @@ if (!target) { console.error('usage: node lint-frames.mjs <project-or-frames-dir
 // ---------------------------------------------------------------- rule table
 const RULES = {
   'text-floor': ['D1', 'N22 N35', 'text below its floor: 34 px for any text, 26 px for role axis / source, 44 px for text in boxes, panels, pills and cards'],
+  'bold-body': ['D1', 'N22', 'bold text over three words'],
+  'slide-shape': ['D4', 'N54', 'a heading above bullets or stacked short lines'],
+  'repeated-icon': ['D21', '', 'one icon appears in more than three distinct placements'],
+  'icon-card-layout': ['D21', '', 'more than 40% of picture states or running time uses an icon and a short label'],
+  'large-svg-text': ['D13', 'N54', 'an image covering over 40% of the frame contains SVG text'],
+  'whole-screen-image': ['D13', 'N54', 'a near-full-frame image replaces the entire composition'],
   'label-size': ['D1', 'N35', 'label in a box below 44 px'],
   'text-padding': ['D2', 'N22', 'text closer than 28 px to the border of the box that holds it'],
   'overlap': ['D3', '', 'an element runs into another element\'s text'],
@@ -76,7 +82,7 @@ function findDirs(p) {
   const fr = path.join(abs, 'frames')
   const framesDir = fs.existsSync(fr) && fs.statSync(fr).isDirectory() ? fr : abs
   const planPath = [path.join(abs, 'plan.json'), path.join(path.dirname(framesDir), 'plan.json')].find(fs.existsSync)
-  return { project: abs, framesDir, planPath }
+  return { project: framesDir === abs ? path.dirname(framesDir) : abs, framesDir, planPath }
 }
 const { project, framesDir, planPath } = findDirs(target)
 let TYPES = null
@@ -97,6 +103,41 @@ const sceneOf = id => plan?.scenes?.find(s => (s.slideId ?? s.slide?.id) === id)
 
 const out = []   // { level, frame, el, rule, msg }
 const report = (level, frame, el, rule, msg) => out.push({ level, frame, el: el ?? '-', rule, msg })
+const iconPlacements = new Map()
+const pictureStates = { total: 0, cards: 0, seconds: 0, cardSeconds: 0 }
+
+function checkIconUse(fid, frame, states) {
+  for (const state of states) {
+    for (const { id, e } of state) {
+      if (typeof e.icon !== 'string') continue
+      if (!iconPlacements.has(e.icon)) iconPlacements.set(e.icon, new Map())
+      // A held icon is one placement, even when neighbouring elements build or disappear.
+      iconPlacements.get(e.icon).set(`${fid}/${id}`, fid)
+    }
+  }
+
+  const scene = sceneOf(fid)
+  const builds = frame.builds ?? []
+  const times = [0, ...builds.map((build, i) => buildTime(frame, build, i)), scene ? scene.end - scene.start : null]
+  states.forEach((state, index) => {
+    const visible = state.filter(({ e }) => !['source', 'axis'].includes(e.role))
+    if (!visible.length) return
+    const content = visible.filter(isContent)
+    const label = content.length === 1 ? content[0] : null
+    const wordCount = label?.g.textBoxes.map(t => t.text).join(' ').trim().split(/\s+/).filter(Boolean).length ?? 0
+    const hasShortLabel = wordCount > 0 && wordCount <= 10
+    const iconCard = hasShortLabel && ['text', 'lines', 'textblock'].includes(label.e.type)
+      && visible.filter(({ e }) => e.type === 'icon').length === 1
+    const boxedIconCard = hasShortLabel && label.e.type === 'box' && typeof label.e.icon === 'string'
+    const duration = times[index] != null && times[index + 1] != null ? Math.max(0, times[index + 1] - times[index]) : 0
+    pictureStates.total++
+    pictureStates.seconds += duration
+    if (iconCard || boxedIconCard) {
+      pictureStates.cards++
+      pictureStates.cardSeconds += duration
+    }
+  })
+}
 
 // ---------------------------------------------------------------- per-frame model
 const HIGHLIGHT_ID = /focus|ring|highlight|halo|spot/i
@@ -141,8 +182,42 @@ function lintFrame(frame, file) {
     const hidden = new Set((frame.builds ?? []).slice(0, k + 1).flatMap(b => b.hide ?? []))
     states.push(items.filter(it => it.b <= k && !hidden.has(it.id)))
   }
+  checkIconUse(fid, frame, states)
   const reported = new Set()
   const once = (level, el, rule, msg, key = `${rule}|${el}|${msg}`) => { if (reported.has(key)) return; reported.add(key); report(level, fid, el, rule, msg) }
+
+  // Inspect each state: text in an earlier or later build cannot legitimise a full-screen image.
+  const fraction = ([x, y, w, h]) => Math.max(0, Math.min(1920, x + w) - Math.max(0, x)) * Math.max(0, Math.min(1080, y + h) - Math.max(0, y)) / (1920 * 1080)
+  for (const st of states) {
+    const hasText = st.some(it => it.g.textBoxes.some(t => t.text.trim() && !['source', 'axis'].includes(t.role ?? it.e.role)))
+    for (const it of st) {
+      const { e, g } = it
+      const source = ['image', 'picture'].includes(e.type) ? e.src : e.type === 'chart' ? e.image : e.type === 'quote' ? e.figure : e.picture
+      const box = ['image', 'picture', 'chart'].includes(e.type) ? R(g) : g.parts?.[e.type === 'quote' ? 'figure' : 'picture']
+      if (typeof source !== 'string' || !box) continue
+      const coverage = fraction(box)
+      const src = source
+      if (coverage >= 0.85 && !hasText) once('error', it.id, 'whole-screen-image', 'near-full-frame picture with no kit body text in this state')
+      if (coverage <= 0.4) continue
+      try {
+        const svg = /^data:image\/svg\+xml/i.test(src)
+          ? (src.slice(0, src.indexOf(',')).includes(';base64') ? Buffer.from(src.split(',')[1], 'base64').toString() : decodeURIComponent(src.slice(src.indexOf(',') + 1)))
+          : /\.svg(?:[?#]|$)/i.test(src) ? fs.readFileSync(path.resolve(project, src.split(/[?#]/)[0]), 'utf8') : ''
+        if (/<(?:[\w-]+:)?text(?:\s|>)/i.test(svg.replace(/<!--[\s\S]*?-->/g, ''))) once('error', it.id, 'large-svg-text', 'SVG text in a picture covering more than 40% of the frame; compose it from kit elements')
+      } catch (err) {
+        once('error', it.id, 'large-svg-text', 'cannot inspect SVG source: ' + err.message)
+      }
+    }
+    if (!isScreen(frame, items)) {
+      const short = st.flatMap(i => i.g.textBoxes.map(t => ({ ...t, it: i }))).filter(t => t.text.trim() && t.text.trim().split(/\s+/).length <= 10 && !['source', 'axis'].includes(t.role ?? t.it.e.role))
+      for (const h of short.filter(t => t.y < 260 && (t.it.e.role === 'heading' || t.size >= 48 && t.it.g.kind === 'text'))) {
+        const below = short.filter(t => t.y >= h.y + h.size).sort((a, b) => a.y - b.y)
+        const bullet = below.some(t => /^\s*(?:[•◦▪●‣–-]|\d+[.)])\s+/.test(t.text)) || st.some(i => i.g.y > h.y && i.e.type === 'steps')
+        const stacked = below.some((t, j) => below.slice(j + 1).some(u => u.y > t.y + 20 && Math.abs(t.ax - u.ax) < 50))
+        if (bullet || stacked) once('error', h.it.id, 'slide-shape', 'top heading followed by bullets or stacked short lines')
+      }
+    }
+  }
 
   // ---- D1: text floor, box labels
   const floorSeen = new Set()
@@ -157,22 +232,26 @@ function lintFrame(frame, file) {
   // The kit draws these composites itself, so their text is measured in the kit's own SVG, one element at a time.
   // Types not listed in PANEL are held to 34 px only where their geometry reports no text boxes (relation drawings and the like).
   const PANEL = new Set(['box', 'tagged', 'relate', 'transform', 'cycle', 'tokens', 'stats', 'stat', 'chip', 'tag', 'badge', 'logoCard', 'logoRow'])
-  if (frameToSvg) for (const it of items.filter(i => PANEL.has(i.e.type) || (!i.g.textBoxes.length && ['agent', 'chat'].includes(i.e.type)))) {
-    if (floorSeen.has(it.id)) continue
-    const min = PANEL.has(it.e.type) ? 44 : 34
+  if (frameToSvg) for (const it of items) {
+    const panel = PANEL.has(it.e.type)
     try {
-      const svg = frameToSvg({ ...frame, elements: [it.e], builds: [] }, { look, iconSets, warn: () => {} }).svg
-      const re = /<text\b[^>]*?font-size="([\d.]+)"[^>]*>([\s\S]*?)<\/text>/g
-      let m
-      const low = [], seen = new Set()
-      const json = JSON.stringify(it.e), keys = json.match(/"(?:svgl|logo|simple-icons|si):([^"]+)"/g)?.map(x => x.replace(/^"[^:]*:|"$/g, '')) ?? []
-      // a logo missing from the icon sets is drawn as its bare key or the item's name (kit-warning); not a label
-      const fallbackName = new Set(keys.concat(keys.length ? [...json.matchAll(/"name":"([^"]+)"/g)].map(x => x[1]) : []).map(x => x.toLowerCase()))
-      while ((m = re.exec(svg))) {
-        const size = parseFloat(m[1]), txt = m[2].replace(/<[^>]+>/g, '').trim()
-        if (txt && size < min && !fallbackName.has(txt.toLowerCase()) && !seen.has(txt)) { seen.add(txt); low.push({ size, txt }) }
+      const svg = frameToSvg({ ...frame, key: false, elements: [it.e], builds: [] }, { look, iconSets, warn: () => {} }).svg
+      const keys = JSON.stringify(it.e).match(/"(?:svgl|logo|simple-icons|si):([^"]+)"/g)?.map(x => x.replace(/^"[^:]*:|"$/g, '')) ?? []
+      const fallbackName = new Set([...keys, ...(keys.length ? [it.e.name ?? ''] : [])].map(x => x.toLowerCase()))
+      for (const [, attrs, body] of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+        const role = attrs.match(/data-text-role="([^"]*)"/)?.[1] ?? it.e.role
+        const tokenAnnotation = it.e.type === 'tokens' && ['token-id', 'token-strip'].includes(role)
+        const min = panel && !tokenAnnotation ? 44 : ['source', 'axis'].includes(role) ? 26 : 34
+        const size = Number(attrs.match(/font-size="([\d.]+)"/)?.[1])
+        const weight = attrs.match(/font-weight="([^"]+)"/)?.[1]
+        const txt = body.replace(/<[^>]+>/g, '').trim()
+        if (!['seriesOpen', 'seriesClose', 'step', 'steps'].includes(it.e.type) && !(isScreen(frame, items) && ['text', 'textblock'].includes(it.e.type)) && (weight === 'bold' || Number(weight) >= 600) && txt.split(/\s+/).length > 3) once('error', it.id, 'bold-body', '"' + txt.slice(0, 45) + '" is bold; keep body text regular')
+        // Geometry carries role exceptions. Measure the SVG where geometry cannot see the text, and for panel labels.
+        if ((panel || !it.g.textBoxes.length) && !floorSeen.has(it.id) && txt && size < min && !fallbackName.has(txt.toLowerCase())) {
+          floorSeen.add(it.id)
+          once('error', it.id, 'text-floor', '"' + txt.slice(0, 40) + '" is ' + size + ' px inside ' + it.e.type + '; the floor is ' + min + ' px')
+        }
       }
-      if (low.length) { floorSeen.add(it.id); low.sort((x, y) => x.size - y.size); once('error', it.id, 'text-floor', `${low.slice(0, 4).map(x => `"${x.txt.slice(0, 40)}" is ${num(x.size)} px`).join(', ')}${low.length > 4 ? ` (+${low.length - 4} more)` : ''} inside ${it.e.type}; text in boxes, panels, pills and cards is ${min} px or more (enlarge it, shorten the text or widen the container)`) }
     } catch { /* render errors are reported above */ }
   }
   // text with a box around it: own container (message, box) or a rect element that holds its centre
@@ -412,6 +491,20 @@ for (const f of files) {
   try { frame = JSON.parse(fs.readFileSync(path.join(framesDir, f), 'utf8')) } catch (err) { report('error', f.replace(/\.json$/, ''), '-', 'bad-json', err.message); continue }
   nFrames++
   lintFrame(frame, f)
+}
+for (const [icon, placements] of iconPlacements) {
+  if (placements.size > 3) {
+    const frames = [...new Set(placements.values())]
+    report('warn', 'project', icon, 'repeated-icon', `used in ${placements.size} distinct placements across ${frames.length} frame file(s): ${frames.join(', ')}`)
+  }
+}
+const { total, cards, seconds, cardSeconds } = pictureStates
+const stateShare = total ? cards / total : 0
+const timeShare = seconds ? cardSeconds / seconds : 0
+if (stateShare > 0.4 || timeShare > 0.4) {
+  const percent = value => `${(100 * value).toFixed(1)}%`
+  const timing = seconds ? `, ${percent(timeShare)} of measured run time` : ''
+  report('warn', 'project', '-', 'icon-card-layout', `icon and short label in ${cards}/${total} picture states (${percent(stateShare)}${timing}). Draw the spoken subject and build it on its cues.`)
 }
 out.sort((a, b) => a.frame.localeCompare(b.frame, 'en', { numeric: true }) || (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1))
 for (const o of out) { const r = RULES[o.rule] ?? ['', '', '']; const tags = [r[0], r[1]].filter(Boolean).join(' '); console.log(`${o.level.padEnd(5)}  ${o.frame}  ${o.el}  ${o.rule}${tags ? ` (${tags})` : ''}: ${o.msg}`) }

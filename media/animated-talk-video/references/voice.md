@@ -41,7 +41,7 @@ Step 7 of the flow. Input: the approved script. Output: `audio/voice.m4a`, `dura
 
 ## Word times
 
-- Synthetic narration: the script is known, the times are not. Transcribe the generated audio (`uv run scripts/transcribe-words.py audio/voice.m4a words.json`, Parakeet; sub-word tokens), then align the script's letters to the transcript's with `node tools/align-words.mjs --script script.json --transcript words.json --out aligned.json`. Display words keep the script's spelling; times come from the audio. It stops at the first letter that differs: write the script as spoken, or retake.
+- Synthetic narration: the script is known, the times are not. Breeze gives no word times, and stretching and joins move them anyway, so time the final track: `uv run scripts/align-script.py audio/voice.m4a script.json aligned.json` (Cohere Transcribe 2 forced alignment of the script itself, English and 13 other languages; 7 Dec 2026). Display words keep the script's spelling; times come from the audio. It stops if a script word can't be placed: write the script as spoken, or retake. Czech and other languages: transcribe (`transcribe-words.py --lang cs`, Parakeet) and align letters with `node tools/align-words.mjs --script script.json --transcript words.json --out aligned.json`.
 - His own recording (route B), or a transcript where terms matter: the `speech-to-text` skill (Qwen3-ASR with a term list for quality). Any engine with word timestamps works.
 
 ## Loudness

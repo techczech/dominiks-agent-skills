@@ -77,6 +77,14 @@ export async function shoot({ url, width = 1920, height = 1080, wait = 400, shot
         }
         await sleep(150)
       }
+      if (sh.evaluate) {
+        const { result, exceptionDetails } = await S('Runtime.evaluate', {
+          expression: sh.evaluate, awaitPromise: true, returnByValue: true,
+        })
+        if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+        outs.push(result.value)
+        continue
+      }
       if (sh.eval) await S('Runtime.evaluate', { expression: sh.eval, awaitPromise: true })
       await sleep(sh.wait ?? (sh.press || sh.click || sh.eval ? 900 : 0))
       const { data } = await S('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })

@@ -257,7 +257,7 @@ export function readFloorOf(sc, profile, projDir) {
 }
 
 // titleMode (default 'none', N54; was 'kicker', N30): 'full' | 'kicker' | 'tab' | 'intro-then-none' | 'none' for the video; scene.titleMode overrides it per scene; afterIntro: 'kicker' keeps a kicker after the intro card.
-export function compose({ look = defaultLook, duration, audio = null, scenes, captions = [], iconSets, projDir, titleMode = 'none', afterIntro, profile = look.profile }) {
+export function compose({ look = defaultLook, duration, audio = null, scenes, captions = [], iconSets, projDir, titleMode = 'none', afterIntro, profile = look.profile, captionMode = 'fade' }) {
   const warnings = []
   const L = { ...defaultLook, ...look, accents: { ...defaultLook.accents, ...look.accents }, tints: { ...defaultLook.tints, ...look.tints } }
   const used = new Set(), plan = []
@@ -322,8 +322,13 @@ ${js}
         const el = document.createElement("div");
         el.className = "cap-line"; el.id = "cap" + i; el.textContent = text;
         capBox.appendChild(el);
-        tl.to(el, { opacity: 1, duration: 0.15 }, t0);
-        tl.to(el, { opacity: 0, duration: 0.15 }, Math.max(t0 + 0.2, t1 - 0.15));
+        if (${JSON.stringify(captionMode)} === "solid") {
+          tl.set(el, { opacity: 1 }, t0);
+          tl.set(el, { opacity: 0 }, t1);
+        } else {
+          tl.to(el, { opacity: 1, duration: 0.15 }, t0);
+          tl.to(el, { opacity: 0, duration: 0.15 }, Math.max(t0 + 0.2, t1 - 0.15));
+        }
       });
       window.__timelines["main"] = tl;
     </script>

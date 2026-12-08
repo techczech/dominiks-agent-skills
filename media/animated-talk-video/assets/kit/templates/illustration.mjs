@@ -13,13 +13,17 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { kit } from './_kit.mjs'
-import { frameToSvg, zoomTransform } from './_frame.mjs'
+import { poseString } from './_picture.mjs'
+import { resolveTarget, tokensLayout } from './_geom.mjs'
+import { mapTransforms } from './_embedding.mjs'
+import { frameToSvg, zoomTransform, karaokeWords, timingWords } from './_frame.mjs'
 
 export const layout = 'illustration'
 export const css = `
 .il { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 .il svg { width: 1920px; height: 1080px; display: block; overflow: visible; }
 .il text { font-family: var(--sans); }
+.il [data-cut] { opacity: 0; }
 `
 const f2 = n => +Number(n).toFixed(2)
 
@@ -32,6 +36,19 @@ export function loadFrame(slide, projDir) {
 export const units = (slide, ctx) => (loadFrame(slide, ctx?.projDir).builds ?? []).map(b => b.cue ?? b.text ?? '')
 // seconds from the scene start for builds that carry `at` (null = from the speech)
 export const handTimes = (slide, ctx) => (loadFrame(slide, ctx?.projDir).builds ?? []).map(b => b.at ?? null)
+
+// Character spans retain identity across a split or merge. Whitespace remains
+// in the registry when every space is visibly tokenised (e.g. Python indents).
+function tokenSpans(spec) {
+  if (spec?.type !== 'tokens') throw new Error('tokenMorph source must be a tokens element')
+  let end = 0
+  return tokensLayout(spec).chips.map(chip => {
+    const start = end
+    const text = String(spec.items[chip.i])
+    end += (spec.spaces === 'all' ? text : text.replace(/\s+/g, '')).length
+    return { ...chip, start, end }
+  })
+}
 
 export function motionJs(sel, mot, tt, calm, hasTransform = false) {
   const [name, arg = ''] = String(mot).split(':')
@@ -68,8 +85,94 @@ export function render(slide, ctx) {
   const q = id => JSON.stringify(`#${sid}-${id}`)
   let js = ''
   const zoomState = {}
+  const actionState = new Map()
+  const groups = new Map([...(frame.elements ?? []), ...(frame.builds ?? []).flatMap(bd => bd.elements ?? [])].map(el => [el.id, el]))
   r.builds.forEach((bd, i) => {
-    const t = b[i]
+    const t = frame.exactBuilds && Number.isFinite(ctx.builds[i]) ? Math.max(ctx.start, ctx.builds[i]) : b[i]
+    for (const action of bd.actions) {
+      const { id, kind, duration = 0.55, stagger = 0, from, to, delay = 0 } = action
+      const at = f2(t + delay)
+      if (kind === 'pose') {
+        const key = id + '-canvas'
+        const start = actionState.get(key) ?? groups.get(id)?.pose ?? {}
+        const end = { ...start, ...to }
+        actionState.set(key, end)
+        js += `tl.fromTo(${q(key)}, { attr: { transform: ${JSON.stringify(poseString(start))} } }, { attr: { transform: ${JSON.stringify(poseString(end))} }, duration: ${duration}, ease: "sine.inOut", immediateRender: false }, ${at});
+`
+      } else if (kind === 'mapView') {
+        const map = groups.get(id)
+        if (!map?.views?.[action.view]) throw new Error(`${frame.id}: unknown map view "${action.view}" for "${id}"`)
+        const previous = actionState.get(id) ?? map.view
+        const starts = mapTransforms(map, previous)
+        const ends = mapTransforms(map, action.view)
+        actionState.set(id, action.view)
+        for (const [name, end] of Object.entries(ends)) {
+          const before = starts[name]
+          const sel = q(`${id}-${name}`)
+          if (before.opacity && end.opacity) {
+            js += `tl.fromTo(${sel}, { attr: ${JSON.stringify(before.attributes)} }, { attr: ${JSON.stringify(end.attributes)}, duration: ${duration}, ease: "sine.inOut", immediateRender: false }, ${at});\n`
+          } else if (before.opacity) {
+            js += `tl.to(${sel}, { opacity: 0, duration: ${Math.min(.5,duration)} }, ${at});\n`
+          } else if (end.opacity) {
+            const later = f2(at + Math.max(0,duration-.5))
+            js += `tl.set(${sel}, { attr: ${JSON.stringify(end.attributes)} }, ${later});\n`
+            js += `tl.to(${sel}, { opacity: 1, duration: ${Math.min(.5,duration)} }, ${later});\n`
+          }
+        }
+      } else if (kind === 'tokenText') {
+        const chips = action.chips
+        const selector = chips && chips !== 'all'
+          ? chips.map(index => `[id$="-chip-${index}"] .token-piece`).join(',')
+          : '.token-piece'
+        const sel = JSON.stringify(`#${sid}-${id} :is(${selector})`)
+        js += `tl.to(${sel}, { opacity: ${action.opacity ?? .12}, duration: ${duration}, ease: "sine.inOut" }, ${at});\n`
+      } else if (kind === 'tokenSpawn' || kind === 'tokenMorph') {
+        const destination = groups.get(id)
+        if (destination?.type !== 'tokens') throw new Error(`${kind} destination must be a tokens element`)
+        const next = tokenSpans(destination)
+        const prior = kind === 'tokenMorph' ? tokenSpans(groups.get(from)) : null
+        const spawn = kind === 'tokenSpawn' ? resolveTarget(from, { byId: groups }) : null
+        for (const c of next) {
+          const shared = prior?.filter(p => p.start < c.end && p.end > c.start) ?? []
+          const origin = spawn
+            ? [spawn[0] + spawn[2] / 2, spawn[1] + spawn[3] / 2]
+            : shared.length ? [
+                shared.reduce((x, p) => x + p.cx, 0) / shared.length,
+                shared.reduce((y, p) => y + p.y + p.h / 2, 0) / shared.length,
+              ] : [c.cx,c.y + c.h / 2]
+          const sel = q(`${id}-tk-chip-${c.i}`)
+          js += `tl.fromTo(${sel}, { x: ${f2(origin[0]-c.cx)}, y: ${f2(origin[1]-c.y-c.h/2)} }, { x: 0, y: 0, duration: ${duration}, ease: "sine.inOut", immediateRender: false }, ${at});\n`
+          if (spawn || shared.length > 1 ||
+            (shared.length === 1 && (shared[0].start !== c.start || shared[0].end !== c.end))) {
+            const letters = JSON.stringify(`#${sid}-${id}-tk-chip-${c.i} .token-piece`)
+            js += `tl.fromTo(${letters}, { opacity: 0 }, { opacity: 1, duration: ${f2(duration * .36)}, immediateRender: false }, ${f2(at+duration*.54)});\n`
+          }
+        }
+      } else if (kind === 'reveal' || kind === 'pulse' || kind === 'sweep') {
+        const sel = JSON.stringify(`#${sid}-${id}${action.selector ? ` :is(${action.selector})` : ''}`)
+        if (kind === 'reveal' && action.initial !== false) js += `tl.set(${sel}, { opacity: 0 }, 0);
+`
+        if (kind === 'sweep') {
+          js += `tl.fromTo(${sel}, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: ${duration}, ease: "none", immediateRender: false }, ${at});
+`
+        } else {
+          js += `tl.fromTo(${sel}, { opacity: ${from ?? (kind === 'pulse' ? 0.3 : 0)} }, { opacity: ${to ?? 1}, duration: ${duration}, stagger: ${stagger}, ease: "sine.inOut", immediateRender: false }, ${at});
+`
+        }
+      } else if (kind === 'highlight') {
+        const sel = q(id)
+        js += `tl.set(${sel}, { opacity: 1 }, ${at});
+`
+        if (duration > 0) js += `tl.set(${sel}, { opacity: 0 }, ${f2(at + duration)});
+`
+      } else if (kind === 'attribute') {
+        const sel = JSON.stringify(`#${sid}-${id}${action.selector ? ` :is(${action.selector})` : ''}`)
+        js += `tl.fromTo(${sel}, { attr: ${JSON.stringify(from)} }, { attr: ${JSON.stringify(to)}, duration: ${duration}, repeat: ${action.repeat ?? 0}, yoyo: ${action.yoyo ?? false}, ease: "sine.inOut", immediateRender: false }, ${at});
+`
+      } else {
+        throw new Error(`${frame.id}: unknown action "${kind}"`)
+      }
+    }
     if (bd.zoom) {
       // 12 Nov 2026: tween between two explicit transforms. A bare tl.to read the markup's transform (the LAST zoom's end state) as its
       // start, so the first zoom of every picture flashed blank and regrew from a corner (the "jumps" at the picture screens).
@@ -84,14 +187,44 @@ export function render(slide, ctx) {
     }
     bd.items.forEach((it, j) => {
       const at = t + j * bd.stagger
-      js += motionJs(q(it.id), it.motion, f2(at), calm)
+      // Cut groups start hidden in CSS. A sub-frame tween preserves timing on arbitrary seeks.
+      js += bd.cut
+        ? `tl.fromTo(${q(it.id)}, { opacity: 0 }, { opacity: 1, duration: 0.001, ease: "none", immediateRender: false }, ${f2(at)});\n`
+        : motionJs(q(it.id), it.motion, f2(at), calm)
+      const element = frame.builds[i].elements[j]
+      if (!calm && element.type === 'chart' && element.bars?.some(b => b.count > 0)) {
+        const sel = JSON.stringify(`#${sid}-${it.id} [data-bar-grow]`)
+        js += `if (document.querySelector(${sel})) tl.fromTo(${sel}, { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.65, ease: "power2.out", immediateRender: false }, ${f2(at)});\n`
+      }
       // These authored rings briefly accent the spoken picture part, then clear.
       if (it.id.startsWith('picture-focus-')) js += `tl.to(${q(it.id)}, { opacity: 0, duration: 0.18, ease: "power1.out" }, ${f2(at + 0.8)});\n`
     })
-    for (const id of bd.hide) js += `tl.to(${q(id)}, { opacity: 0, duration: ${id.includes("v3-label") ? 0 : 0.3}, ease: "power1.out" }, ${f2(t)});\n`
+    for (const id of bd.hide) js += `tl.to(${q(id)}, { opacity: 0, duration: ${bd.cut ? 0.001 : id.includes("v3-label") ? 0 : 0.3}, ease: "power1.out" }, ${f2(t)});\n`
     for (const [id, v] of Object.entries(bd.dim)) js += `tl.to(${q(id)}, { opacity: ${v}, duration: 0.5, ease: "power1.inOut" }, ${f2(t)});\n`
   })
-  if (!n) k.warn('illustration has no builds: nothing arrives while the voice runs (N32); add builds')
+  const collectQuotes = (element, id) => [
+    ...(element.type === 'quote' && element.karaoke ? [{ element, id }] : []),
+    ...(element.children ?? []).flatMap((child, i) => collectQuotes(child, `${id}-${child.id ?? i}`)),
+  ]
+  const quotes = [
+    ...(frame.elements ?? []).flatMap((element, i) => collectQuotes(element, r.base[i])),
+    ...(frame.builds ?? []).flatMap((build, i) => (build.elements ?? []).flatMap(
+      (element, j) => collectQuotes(element, r.builds[i].items[j].id))),
+  ]
+  if (quotes.length) {
+    const words = timingWords(JSON.parse(readFileSync(path.resolve(ctx.projDir ?? '.', 'words.json'), 'utf8')))
+    for (const { element, id } of quotes) {
+      if (!id) throw new Error(`${frame.id}: a karaoke quote requires an id`)
+      const timed = karaokeWords(element, words)
+      if (timed.some(w => w.s < ctx.start - 0.01 || w.e > ctx.end + 0.01)) throw new Error(`${frame.id}: karaoke timing outside the scene`)
+      timed.forEach((w, i) => {
+        const sel = q(`${id}-q-word-${i}`)
+        js += `tl.set(${sel}, { attr: { fill: "${ctx.look.accents.green}" } }, ${f2(w.s)});\n`
+        js += `tl.set(${sel}, { attr: { fill: "${ctx.look.ink}" } }, ${f2(w.e)});\n`
+      })
+    }
+  }
+  if (!n && !quotes.length) k.warn('illustration has no builds: nothing arrives while the voice runs (N32); add builds')
   const html = `<div class="il" id="${sid}fig">${r.svg.replace(/<svg ([^>]*)>/, '<svg $1 style="font-family:var(--sans)">').replace(/<title>[\s\S]*?<\/title>/, '')}</div>`
   return { html, js, cls: 'il-scene' }
 }

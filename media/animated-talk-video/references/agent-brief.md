@@ -28,7 +28,7 @@ Route C layout if an exporter is ever built: `audio/voice.m4a`, `session.json` (
 
 ### Route B: recording and timings
 
-1. Recording at `audio/voice.m4a` (cut with ffmpeg; `inputs.md` for `--from/--to`). Word times: `uv run scripts/transcribe-words.py audio/voice.m4a words.json`.
+1. Recording at `audio/voice.m4a` (cut with ffmpeg; `inputs.md` for `--from/--to`). Word times: `uv run scripts/transcribe-words.py audio/voice.m4a words.json` (add `--lang cs` for Czech).
 2. Slide timings: TalkWeaver run JSON, or CSV/JSON by hand. With none, derive changes from the transcript against the outline and have him confirm every change time first.
 3. `node tools/plan-from-timings.mjs --outline outline.md --timings <file> --words words.json --audio audio/voice.m4a [--cues cues.json] --out plan.json`. Audio length equals the last scene's end to 0.1 s (`--to` or `--end`).
 4. A short video here is a cut of in-order excerpts chosen for the talk's through-line; each excerpt gets illustrated frames (N33).

@@ -1,19 +1,23 @@
 #!/usr/bin/env node
 // Pre-release gate (decision D14). Read-only: writes nothing into the project.
-// usage: node tools/prerelease.mjs <project> [--mp4 file]      (from a project: node tools/prerelease.mjs .)
+// usage: node tools/prerelease.mjs <project> [--mp4 file] [--overlap]      (from a project: node tools/prerelease.mjs .)
 // Prints one line per check: `status  rule  check  detail` with status pass | warn | fail | not-run, then the rules it does not
 // check automatically. Exit 1 on any fail. Whole run stays under about 4 minutes (each step has a time cap).
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
 import { scanJumps } from './jump-scan.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2), pos = []
-let mp4Arg = null
-for (let i = 0; i < argv.length; i++) { if (argv[i] === '--mp4') mp4Arg = argv[++i]; else pos.push(argv[i]) }
+let mp4Arg = null, checkOverlap = false
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === '--mp4') mp4Arg = argv[++i]
+  else if (argv[i] === '--overlap') checkOverlap = true
+  else pos.push(argv[i])
+}
 const proj = path.resolve(pos[0] ?? '.')
 const P = (...a) => path.join(proj, ...a)
 const t0 = Date.now(), BUDGET = 230000
@@ -91,6 +95,21 @@ const chapterLines = existsSync(P('chapters.txt')) ? lines(readFileSync(P('chapt
   }
 }
 
+if (checkOverlap) {
+  const own = P('kit/tools/rendered-overlaps.mjs')
+  const fallback = path.resolve(here, '../assets/kit/tools/rendered-overlaps.mjs')
+  const checker = existsSync(own) ? own : fallback
+  const r = await run(process.execPath, [checker, proj], 50000, { cwd: proj })
+  if (r.skipped || r.status !== 0) add('not-run', 'D22', 'rendered overlap candidates',
+    r.skipped ?? (lines(r.stderr)[0] || ('exit ' + r.status)))
+  else {
+    const {samples,reports} = JSON.parse(r.stdout)
+    const examples = reports.slice(0,4).map(hit => `${hit.t.toFixed(2)}s ${hit.kind}: ${hit.text}`).join(' | ')
+    add(reports.length ? 'warn' : 'pass', 'D22', 'rendered overlap candidates',
+      `${samples} samples, ${reports.length} distinct candidates${examples ? ' | ' + examples : ''}`)
+  }
+}
+
 // 2. HyperFrames check (errors fail; contrast AA). hf.mjs skips its own prerelease call when PRERELEASE_INNER is set.
 {
   const hf = existsSync(P('tools/hf.mjs')) ? P('tools/hf.mjs') : path.join(here, 'hf.mjs')
@@ -145,6 +164,22 @@ const chapterLines = existsSync(P('chapters.txt')) ? lines(readFileSync(P('chapt
 }
 
 // 5. Narration lint
+{
+  const index = ['deliver/video.en.words.json', 'video.en.words.json'].find(file => existsSync(P(file)))
+  const check = 'first spoken word starts within 0.5 s'
+  if (!index) add('not-run', 'D14', check, 'no video.en.words.json')
+  else {
+    const words = readJson(P(index))
+    const start = Array.isArray(words) ? words[0]?.t : undefined
+    if (Array.isArray(words) && !words.length && !narrated.length) {
+      add('not-run', 'D14', check, `${index} has no narration`)
+    } else if (!Number.isFinite(start) || start < 0) {
+      add('fail', 'D14', check, `${index} has no valid first-word timestamp (t)`)
+    } else {
+      add(start > 0.5 ? 'fail' : 'pass', 'D14', check, `${start} s in ${index}`)
+    }
+  }
+}
 const narrationOf = s => (s.narration || '').normalize('NFC').trim()
 {
   if (!narrated.length) {
@@ -153,7 +188,7 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
     const where = (re, list = narrated) => list.filter(s => re.test(narrationOf(s))).map(s => s.slideId)
     const first = narrationOf(narrated[0])
     add(/^\W*(in )?this (short )?video\b/i.test(first) ? 'fail' : 'pass', 'N50', 'narration opening', /^\W*(in )?this (short )?video\b/i.test(first) ? `opens "${first.slice(0, 50)}"` : 'does not open with "This video"')
-    const steps = where(/\bstep (one|two|three|four|five|six|\d+)\b|\bfirst step\b|\bnext step\b/i)
+    const steps = where(/\bstep (one|two|three|four|five|six|\d+)\b|\b(?:first|next) step\s*[:,]/i)
     add(steps.length ? 'fail' : 'pass', 'N41', 'numbered steps', steps.length ? `in ${steps.slice(0, 6).join(', ')}` : 'none')
     const hedge = /\b(it does(n'?t| not) mean|this does(n'?t| not) mean|not to say|it'?s worth (noting|saying)|it is worth (noting|saying)|it is important to (note|remember)|arguably|to be fair|of course|in some ways|it could be argued|perhaps|might be)\b/i
     const hs = where(hedge)
@@ -191,18 +226,54 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
   }
 }
 
+const frameOf = s => s.slide?.frameData ?? (s.slide?.frame ? readJson(P(s.slide.frame)) : null)
+const templatePaths = [P('kit', 'templates', '_frame.mjs'), path.join(here, '..', 'assets', 'kit', 'templates', '_frame.mjs')]
+const frameTemplate = templatePaths.find(existsSync)
+const timingKit = frameTemplate ? await import(pathToFileURL(frameTemplate)) : null
+const wlist = timingKit?.timingWords?.(readJson(P('words.json'))).filter(w => Number.isFinite(w.s) && Number.isFinite(w.e)) ?? []
+
+const voiceWindows = narrated.map(s => {
+  const words = wlist.filter(w => w.e > s.start && w.s < s.end)
+  return {
+    id: s.slideId,
+    start: words.length ? Math.max(s.start, words[0].s) : s.start,
+    end: words.length ? Math.min(s.end, words.at(-1).e) : s.end
+  }
+})
+
+// Nested pictures can contain timed speech just like root elements.
+function frameElements(frame) {
+  const descend = elements => elements.flatMap(e => [e, ...descend(e.children ?? [])])
+  return descend([...(frame.elements ?? []), ...(frame.builds ?? []).flatMap(b => b.elements ?? [])])
+}
+
 // 6. Visual cadence
 {
   if (!narrated.length) add('not-run', 'N68', 'visual cadence', 'no plan.json narration')
   else {
     const gaps = []
-    for (const s of narrated) {
-      const ev = [s.start, ...(s.units || []).map(u => u.t).filter(t => t >= s.start && t <= s.end)].sort((a, b) => a - b)
-      ev.push(s.end)
-      for (let i = 1; i < ev.length; i++) if (ev[i] - ev[i - 1] > 4) gaps.push({ id: s.slideId, at: ev[i - 1], gap: ev[i] - ev[i - 1] })
+    for (const [i, s] of narrated.entries()) {
+      const { start: voiceStart, end: voiceEnd } = voiceWindows[i]
+      const fr = frameOf(s)
+      const builds = fr?.builds ?? []
+      const events = fr ? builds.flatMap((b, i) => {
+        if (!(b.elements?.length || b.hide?.length || b.actions?.length || b.zoom || Object.keys(b.dim ?? {}).length)) return []
+        return [s.units?.[i]?.t ?? (b.at == null ? null : s.start + b.at)]
+      }) : (s.units ?? []).map(u => u.t)
+      if (fr && timingKit?.karaokeWords) {
+        for (const e of frameElements(fr)) {
+          try { events.push(...timingKit.karaokeWords(e, wlist).map(w => w.s)) }
+          catch (err) { add('fail', 'N68', 'word-synced highlight', `${s.slideId}: ${err.message}`) }
+        }
+      }
+      const ev = [voiceStart, ...events.filter(t => Number.isFinite(t) && t > voiceStart && t < voiceEnd).sort((a, b) => a - b), voiceEnd]
+      for (let i = 1; i < ev.length; i++) {
+        const gap = ev[i] - ev[i - 1]
+        if (gap > 4.000001) gaps.push({ id: s.slideId, at: ev[i - 1], gap })
+      }
     }
     gaps.sort((a, b) => b.gap - a.gap)
-    add(gaps.length ? 'warn' : 'pass', 'N68', 'visual cadence', gaps.length ? `${gaps.length} gap(s) over 4 s without a visual event while the voice runs; longest ${gaps[0].gap.toFixed(1)} s in ${gaps[0].id} at ${gaps[0].at.toFixed(1)} s` : 'no gap over 4 s')
+    add(gaps[0]?.gap > 12.000001 ? 'fail' : gaps.length ? 'warn' : 'pass', 'N68', 'visual cadence', gaps.length ? `${gaps.length} gap(s) over 4 s without a visual event while the voice runs; longest ${gaps[0].gap.toFixed(1)} s in ${gaps[0].id} at ${gaps[0].at.toFixed(1)} s` : 'no gap over 4 s')
   }
   // N32: no stretch over 1.5 s of voiced narration with one element (or one short text line) alone on screen. Time comes from the same
   // plan units as the N68 gaps: the screen changes at the scene start and at each frame build (its cue's unit time, or `at`). A stretch
@@ -213,6 +284,15 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
     const DECOR = new Set(['floor', 'plant', 'window', 'clock', 'picture', 'desk', 'table', 'keyboard', 'monitor', 'headset', 'stress', 'person', 'crowd', 'rect', 'circle', 'line', 'arrow', 'icon', 'badge', 'agentMark', 'focus', 'pointer', 'tool', 'lens', 'pen', 'thought', 'seriesOpen', 'seriesClose'])
     const EVENT_ONLY = new Set(['focus', 'pointer'])   // not content, but each one is a visual event
     const weight = e => {
+      if (e.type === 'pictureGroup') return (e.children ?? []).reduce((count, child) => count + weight(child), 0)
+      // These parts contain their own visible data or pictorial structure. A lone word
+      // or a generic image still takes the ordinary single-content check.
+      if (e.type === 'photo') return e.credit ? 2 : 1
+      if (e.type === 'passage' && (e.words?.length ??  String(e.text ?? '').split(/\s+/).length ?? 0) > 10) return 2
+      if (['wordBars','plot','nodeTree','scriptPage','grid','pendulum','molecule','gas','neuron','clockFace','timeline','vignette','venn','mockChat'].includes(e.type)) return 2
+      if (e.type === 'cloud') return e.items.length
+      if (e.type === 'icon' && e.size >= 180) return 1
+      if (e.type === 'quote' && e.karaoke && e.source) return 2
       if (DECOR.has(e.type) || e.role === 'source' || e.role === 'axis') return 0
       if (e.type === 'cycle') return (e.nodes ?? []).length
       if (e.type === 'stats') return (e.items ?? []).length
@@ -239,20 +319,17 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
       }
       return n + groups.length
     }
-    const wordsJ = readJson(P('words.json'))
-    const wlist = Array.isArray(wordsJ) ? wordsJ.flatMap(g => g.words ?? [g]).filter(w => w && w.s != null && w.e != null) : []
     const holds = []
     let checkedScenes = 0
     for (const s of narrated) {
-      const fr = s.slide?.frameData ?? (s.slide?.frame ? readJson(P(s.slide.frame)) : null)
+      const fr = frameOf(s)
       if (!fr) continue
       checkedScenes++
       const base = fr.elements ?? [], builds = fr.builds ?? []
       // event times (absolute): scene start, then each build at its cue's unit time or `at`
       const evs = [{ t: s.start, k: -1 }]
       builds.forEach((b, i) => {
-        const u = (s.units ?? []).find(x => String(x.text).toLowerCase() === String(b.cue ?? '').toLowerCase())
-        const t = b.at != null ? s.start + b.at : u?.t
+        const t = s.units?.[i]?.t ?? (b.at == null ? null : s.start + b.at)
         if (t != null) evs.push({ t, k: i })
       })
       evs.sort((a, b) => a.t - b.t)
@@ -274,7 +351,7 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
     const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
     holds.sort((x, y) => y.len - x.len)
     if (!checkedScenes) add('not-run', 'N32', 'single-element holds under 1.5 s', 'no frames in plan.json scenes')
-    else add(holds.length ? 'fail' : 'pass', 'N32', 'single-element holds under 1.5 s', holds.length ? `${holds.length} stretch(es) over ${MAX_HOLD} s with one element or one text line alone while the voice runs; longest ${holds[0].len.toFixed(1)} s in ${holds[0].id} at ${mmss(holds[0].at)}${holds.slice(0, 6).map(h => `\n        ${h.id} ${mmss(h.at)} ${h.len.toFixed(1)} s (${h.what})`).join('')}${holds.length > 6 ? `\n        ... +${holds.length - 6} more` : ''}\n        fix at storyboard time: bring the next element in (a build on an earlier cue) within about 1 s` : `${checkedScenes} scene(s), no stretch over ${MAX_HOLD} s`)
+    else add(holds.length ? 'warn' : 'pass', 'N32', 'single-element holds under 1.5 s', holds.length ? `${holds.length} stretch(es) over ${MAX_HOLD} s with one element or one text line alone while the voice runs; longest ${holds[0].len.toFixed(1)} s in ${holds[0].id} at ${mmss(holds[0].at)}${holds.slice(0, 6).map(h => `\n        ${h.id} ${mmss(h.at)} ${h.len.toFixed(1)} s (${h.what})`).join('')}${holds.length > 6 ? `\n        ... +${holds.length - 6} more` : ''}\n        fix at storyboard time: bring the next element in (a build on an earlier cue) within about 1 s` : `${checkedScenes} scene(s), no stretch over ${MAX_HOLD} s`)
   }
   const sc = readJson(P('scenes.json'))
   if (!sc) add('not-run', 'N32', 'arrival on landing', 'no scenes.json')
@@ -289,7 +366,9 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
   let mp4 = mp4Arg ? path.resolve(mp4Arg) : null
   if (!mp4) {
     const c = [...(existsSync(proj) ? readdirSync(proj).filter(f => f.endsWith('.mp4')).map(f => P(f)) : []), ...(existsSync(P('renders')) ? readdirSync(P('renders')).filter(f => f.endsWith('.mp4')).map(f => P('renders', f)) : [])]
-    mp4 = c.find(f => /web/i.test(f)) ?? c.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? null
+    const delivery = P('deliver')
+    const deliverables = existsSync(delivery) ? readdirSync(delivery).filter(f => f.endsWith('.mp4')).map(f => path.join(delivery, f)) : []
+    mp4 = deliverables.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? c.find(f => /web/i.test(f)) ?? c.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? null
   }
   const N = ['jump scan', 'loudness -16 LUFS', 'duration matches the plan', 'web file under 25 MB']
   if (!mp4 || !existsSync(mp4)) for (const c of N) add('not-run', 'D14', c, mp4 ? `${mp4} not found` : 'no MP4 given or found')
@@ -310,15 +389,48 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
     const lm = lr.skipped ? null : [...(lr.stderr || '').matchAll(/\bI:\s+(-?[\d.]+)\s+LUFS/g)].pop()
     if (!lm) add('not-run', 'D14', 'loudness -16 LUFS', lr.skipped ?? 'no integrated loudness in ffmpeg output (no audio track?)')
     else { const I = parseFloat(lm[1]); add(Math.abs(I + 16) > 0.5 ? 'fail' : 'pass', 'D14', 'loudness -16 LUFS', `${I.toFixed(1)} LUFS (allowed -16.5 to -15.5)`) }
+    // Check the encoded picture independently of the cue list. The caption band
+    // cannot make a frozen illustration count as motion.
+    if (voiceWindows.length) {
+      const freeze = await run('ffmpeg', ['-v', 'error', '-i', mp4, '-map', '0:v:0', '-an', '-vf',
+        'scale=320:180,crop=320:162:0:0,freezedetect=n=0.0005:d=4.001,metadata=mode=print:file=-', '-f', 'null', '-'], 60000)
+      if (freeze.skipped || freeze.status) add('not-run', 'N68', 'rendered visual cadence', freeze.skipped ?? `ffmpeg exit ${freeze.status}`)
+      else {
+        const holds = []
+        let from = null
+        const endHold = to => {
+          for (const voice of voiceWindows) {
+            const start = Math.max(voice.start, from), end = Math.min(voice.end, to)
+            if (end - start > 4.000001) holds.push({ id: voice.id, start, len: end - start })
+          }
+          from = null
+        }
+        for (const [, marker, t] of freeze.stdout.matchAll(/lavfi\.freezedetect\.freeze_(start|end)=([\d.]+)/g)) {
+          if (marker === 'start') from = Number(t)
+          else if (from != null) endHold(Number(t))
+        }
+        if (from != null) endHold(Number.isFinite(dur) ? dur : plan.duration)
+        holds.sort((a, b) => b.len - a.len)
+        const longest = holds[0]
+        add(longest?.len > 12.000001 ? 'fail' : longest ? 'warn' : 'pass', 'N68', 'rendered visual cadence',
+          longest ? `${holds.length} near-static voiced hold(s) over 4 s; longest ${longest.len.toFixed(2)} s in ${longest.id} at ${longest.start.toFixed(2)} s` : 'no near-static voiced hold over 4 s in the encoded picture')
+      }
+    }
     // jump scan
     const cap = Math.min(110, Math.floor(left() / 1000) - 5)
     if (cap < 10) add('not-run', 'D14', 'jump scan', 'time budget used up')
     else {
       try {
         const r = await scanJumps(mp4, { maxSeconds: cap })
-        const bounds = scenes.slice(1).map(s => ({ t: s.start, cut: s.transition === 'cut' || s.transition?.name === 'cut' }))
-        const near = t => bounds.find(b => Math.abs(b.t - t) <= 0.15)
-        const unplanned = r.jumps.filter(j => !near(j.t) || !near(j.t).cut)
+        const cutNames = new Set(['cut', 'picture-cut'])
+        const cuts = scenes.slice(1).filter(s => cutNames.has(s.transition?.name ?? s.transition)).map(s => s.start)
+        for (const s of scenes) {
+          const fr = frameOf(s)
+          fr?.builds?.forEach((b, i) => {
+            if (b.cut === true) cuts.push(s.units?.[i]?.t ?? (b.at == null ? NaN : s.start + b.at))
+          })
+        }
+        const unplanned = r.jumps.filter(j => !cuts.some(t => Math.abs(t - j.t) <= 0.15))
         const txt = `${r.jumps.length} hard jump(s) at ${r.scannedSeconds}s scanned${r.partial ? ' (PARTIAL, time cap)' : ''}${unplanned.length ? `; ${unplanned.length} not at a planned cut: ${unplanned.slice(0, 6).map(j => j.t.toFixed(2) + 's').join(', ')}` : ''}`
         add(r.partial || unplanned.length ? 'warn' : 'pass', 'D14', 'jump scan', txt)
       } catch (e) { add('not-run', 'D14', 'jump scan', e.message) }

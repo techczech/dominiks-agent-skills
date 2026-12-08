@@ -31,6 +31,7 @@ sits beside it in the same folder.
 
 Building and checking software, designs and documents.
 
+- [app-design-elements](https://github.com/techczech/app-design-elements): The shared elements every desktop app carries: commands, keyboard, menus, settings, agent access, layout, wording and a UI smells checklist. (separate repository)
 - [cognitive-walkthrough](dev/cognitive-walkthrough/): Runs a cognitive walkthrough on a mockup, screenshot or live page to check how easily a new user can learn it, and writes a learnability report.
 - [design-first-dev](dev/design-first-dev/): Takes an app or feature from user journeys and drawn designs to a locked mockup before any code is written.
 - [dev-traffic-control](dev/dev-traffic-control/): Lets agents file test requests and reviews in Dev Traffic Control, a desktop review app, and collect the answers.
@@ -41,6 +42,7 @@ Building and checking software, designs and documents.
 - [single-html-document](dev/single-html-document/): Builds self-contained single-file HTML documents (reports, explainers, slide decks, feedback forms) that work offline.
 - [skill-explorer](https://github.com/techczech/skill-explorer): Turns a SKILL.md file into an interactive web page showing its structure, code and connections. (separate repository)
 - [ux-journeys](dev/ux-journeys/): Pins down who the user is, what they are trying to do and what they see at each step, before visual design starts.
+- [web-design-elements](https://github.com/techczech/web-design-elements): The shared elements every website carries: page shell, theme, search, keyboard map, dialogs, focus and safe rendering, with a copy-in kit. (separate repository)
 
 ### [estate](estate/)
 

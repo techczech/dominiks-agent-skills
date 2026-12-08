@@ -468,7 +468,7 @@
    "name": "app-design-elements",
    "id": "skill-app-design-elements",
    "category": "dev",
-   "summary": "The shared elements every desktop app carries: commands, keyboard, menus, Settings and agent access.",
+   "summary": "The shared elements every desktop app carries: commands, keyboard, menus, settings, agent access, layout, wording and a UI smells checklist.",
    "jobs": [
     "building"
    ],
@@ -1228,6 +1228,21 @@
    "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/media/video-analysis",
    "external": false,
    "repo": null,
+   "extraLinks": []
+  },
+  {
+   "name": "web-design-elements",
+   "id": "skill-web-design-elements",
+   "category": "dev",
+   "summary": "The shared elements every website carries: page shell, theme, search, keyboard map, dialogs, focus and safe rendering, with a copy-in kit.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/web-design-elements",
+   "external": true,
+   "repo": "https://github.com/techczech/web-design-elements",
    "extraLinks": []
   },
   {

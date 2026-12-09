@@ -39,6 +39,14 @@ cells wrong and lost structure in all eight. MinerU had zero errors on both
 measures. OCRia-1 had four structure errors. See
 `research/2026-11-24-ocria-1-bench/`.
 
+The 9 December 2026 benchmark tested Granite Docling v2 with Docling 2.157.0.
+On eight source-checked tables, 2B got 0 of 382 cells wrong, 500M got 4 wrong
+and standard Docling got 12 wrong. All three lost structure in eight Markdown
+tables. The archived MinerU output preserved all eight tables with zero cell
+errors. The 2B preset took 38.9 seconds per page on an M4 Max. Keep standard
+Docling and MinerU for the existing workflows. See
+`research/2026-12-09-granite-docling-v2-bench/`.
+
 ## Prerequisites
 
 Python deps via [`uv`](https://docs.astral.sh/uv/) (per `pyproject.toml`), run

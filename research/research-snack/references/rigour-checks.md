@@ -1,6 +1,6 @@
 # Rigour checks: the armoury
 
-Optional checks against the ways a quick analysis goes wrong: forking paths, hand-coding errors, data-handling slips, and publishing only the interesting results. They draw on Gelman (forking paths, multiverse analysis, fake-data simulation) and Bishop (the "four horsemen" of irreproducibility, fallibility, replication packages). Only the check log (6) is always on. Choose the others during scoping, in proportion to the snack: a lookup of one published figure needs none of them, while a snack that codes 300 corpus lines or rests on one cut-off needs several.
+Optional checks against the ways a quick analysis goes wrong: forking paths, hand-coding errors, data-handling slips, and publishing only the interesting results. They draw on Gelman (forking paths, multiverse analysis, fake-data simulation) and Bishop (the "four horsemen" of irreproducibility, fallibility, replication packages). Only the check log (6) and the search log (9) are always on. Choose the others during scoping, in proportion to the snack: a lookup of one published figure needs none of them, while a snack that codes 300 corpus lines or rests on one cut-off needs several.
 
 Record the choice in `brief.md` (`Checks chosen:` with one line of reason for each, plus `Checks not used:` with one line saying why not). Report the checks that ran under `### Data and method` on the page.
 
@@ -18,8 +18,9 @@ Agent time is the extra time on top of a normal run; human time is the author's.
 | 6 | Check log | Always | under 1 min | none | trivial | Manual line; no tool needed |
 | 7 | Data hygiene | Any snack that loads tabular data | 2–5 min | none | low | `uv run tools/hygiene.py <csv>...` in the data repo |
 | 8 | Corrections note | When a published snack changes in substance | 5 min | the author sees the preview (rule 16) | low | Dated `## Corrections` line at the end of the argument, above `## How this was made` |
+| 9 | Search log | Always (SKILL.md rule 18) | 2–5 min | none | low | Extract every query from the transcripts into `searches.jsonl`; mark queries that carry an unestablished value |
 
-Rough rule: a plain fact check gets 6 and 7; a snack with one judgement step adds 2 and 3; a coded or modelled snack adds 4; a snack that will be widely quoted adds 5.
+Rough rule: a plain fact check gets 6, 7 and 9; a snack with one judgement step adds 2 and 3; a coded or modelled snack adds 4; a snack that will be widely quoted adds 5.
 
 ## How each check runs
 

@@ -37,7 +37,7 @@ node tools/hf.mjs check                    lint + runtime + layout + motion + co
 node tools/hf.mjs snapshot --scenes        one PNG per scene at its settled time, into snaps/ (+ contact sheet)
 node tools/hf.mjs snapshot --scenes --moves   also one per scene change, mid-move
 node tools/hf.mjs snapshot --at 4,17,36    exact times
-node tools/hf.mjs render                   detached render to renders/<folder>.mp4, log in render.log
+node tools/hf.mjs render                   Mac Studio render to renders/<folder>.mp4, log in render.log
 node tools/hf.mjs status                   tail of render.log
 node tools/hf.mjs prerelease [--mp4 f]     the pre-release gate below (`check` runs it after the HyperFrames check)
 ```
@@ -57,7 +57,10 @@ It must pass before a final render is published or sent. Exit 1 on any fail; a w
 ## Render recipe
 
 - 1920x1080, 30 fps, H.264, default quality `looks` (CRF 16). About 0.85x of video length on an Apple M4 Max (82 s video: 70 s); the CLI drops to 2 workers on its own. Expect 1-3x video length on a slower laptop.
-- **Detach it.** A render launched from a backgrounded subshell that then exits dies with `render_cancelled_parent_exited`. `hf.mjs render` spawns it detached (`HYPERFRAMES_RENDER_DETACHED=1`, new session, output to `render.log`) and returns. Poll `status` every minute or two; never block one command for more than 4 minutes. By hand: `HYPERFRAMES_RENDER_DETACHED=1 nohup npx --yes hyperframes@0.8.214 render -o renders/x.mp4 </dev/null >render.log 2>&1 & disown`. Never `set -m`: it fails in a non-interactive shell and the render is silently skipped. Wait with short polls (`tail -c 300 render.log`, `ls -l renders/`); done when the log says `Render complete`; confirm with `ffprobe`.
+- **Render on the Mac Studio by default.** The wrapper uses the trusted SSH alias `bigmac`, stages the project in a private temporary directory with rsync, and installs locked dependencies there when the project has a lockfile. HyperFrames can fetch its headless browser on first use. The MP4 returns to the requested output path, with any root `captions.vtt` or `captions.srt` beside it under the MP4 stem. The wrapper removes the Studio's working copy.
+- Use `--local` for projects whose material must stay on this machine. If the Studio is unreachable before transfer, the wrapper prints a local-render warning. SSH authentication, toolchain, render and transfer errors stop the job.
+- Projects scaffolded before this change have an older copy of `tools/hf.mjs`. Run `node /path/to/animated-talk-video/scripts/hf.mjs render` from the project directory, or refresh its generated wrapper from the current kit.
+- **Detach it.** `hf.mjs render` returns immediately and logs to `render.log`. Use `node tools/hf.mjs status` to see progress and wait for `Mac Studio render returned` before probing the MP4. Use `--wait` for short jobs. A local fallback logs `Render complete` when HyperFrames finishes.
 - Local renders may differ slightly from the preview; `--docker` gives determinism if Docker is available.
 - Leave nothing running afterwards: no render, no review server.
 

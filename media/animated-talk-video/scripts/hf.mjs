@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Runs the pinned HyperFrames CLI with telemetry, update checks and skill installs off.
-// usage (from the project folder): node tools/hf.mjs check (HyperFrames check + the N32 empty-frame warnings from scenes.json + prerelease) | prerelease [--mp4 file] | snapshot [--at 4,17,36 | --scenes] | render [--wait] | status | doctor | <any hyperframes command>
+// usage (from the project folder): node tools/hf.mjs check (HyperFrames check + the N32 empty-frame warnings from scenes.json + prerelease) | prerelease [--mp4 file] | snapshot [--at 4,17,36 | --scenes] | render [--wait] [--local] | status | doctor | <any hyperframes command>
 //   snapshot --scenes   one still per scene at its "settled" time from scenes.json, into snaps/
-//   render              starts a DETACHED render (a render tied to a shell that exits is cancelled); log in render.log; returns at once.
+//   render              renders on the Mac Studio (SSH alias bigmac) by default; log in render.log; returns at once.
 //                       `status` shows the log tail. Add --wait to block (use only for short videos; keep any single wait under 4 minutes).
 // Uses a project-local install (node_modules/hyperframes, version-checked) if there is one, else `npx --yes hyperframes@<PIN>`.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, openSync, mkdirSync } from 'node:fs'
+import { closeSync, existsSync, readFileSync, openSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -45,16 +45,119 @@ if (sub === 'snapshot') {
   if (!args.includes('-o')) args.push('-o', 'snaps')
   process.exit(run(['snapshot', ...(at ? ['--at', at] : []), ...args]))
 }
+const studio = 'bigmac'
+const ssh = ['ssh', '-oBatchMode=yes', '-oConnectTimeout=8', '-oStrictHostKeyChecking=yes',
+  '-oForwardAgent=no', '-oForwardX11=no', '-oClearAllForwardings=yes', '-oSendEnv=-*',
+  '-oServerAliveInterval=15', '-oServerAliveCountMax=2']
+const quote = value => "'" + value.replaceAll("'", "'\\''") + "'"
+const rsync = ['-rt', '-e', ssh.join(' ')]
+
+function transfer(args, step) {
+  const result = spawnSync('rsync', [...rsync, ...args], { stdio: 'inherit' })
+  if (result.status !== 0) throw new Error(`${step} failed (${result.error?.message ?? result.status ?? result.signal})`)
+}
+
+// A job created on the Studio must report failures there. Only a connection
+// failure before the transfer can trigger a render on this machine.
+function renderOnStudio(args, output) {
+  const started = Date.now()
+  const scratch = spawnSync(ssh[0], [...ssh.slice(1), studio, 'mktemp -d /tmp/hyperframes.XXXXXXXX'], { encoding: 'utf8' })
+  if (scratch.status !== 0) {
+    const diagnostic = scratch.stderr?.trim() || scratch.error?.message || String(scratch.status)
+    const unreachable = /Could not resolve hostname|Connection (timed out|refused)|No route to host|Network is unreachable|Operation timed out/i
+    if (scratch.status === 255 && unreachable.test(diagnostic)) {
+      console.error(`WARNING: Mac Studio is unreachable. Rendering LOCALLY on this machine.\n${diagnostic}`)
+      return run(['render', ...args, '-o', output])
+    }
+    throw new Error(`Mac Studio SSH setup failed: ${diagnostic}`)
+  }
+
+  const workspace = scratch.stdout.trim()
+  if (!/^\/tmp\/hyperframes\.[A-Za-z0-9]{8}$/.test(workspace)) throw new Error('Unexpected Mac Studio scratch path')
+  console.log(`Rendering on Mac Studio (${studio}); scratch: ${workspace}`)
+  let staging
+  try {
+    transfer([
+      '--links', '--safe-links',
+      ...['/renders/', '/deliver/', '/review/', '/snaps/', '/storyboard-stills/', '/render.log',
+        'node_modules/', '.*', '*.pem', '*.key', 'auth.json', 'cookies.txt'].map(pattern => `--exclude=${pattern}`),
+      '--', proj + '/', `${studio}:${workspace}/project/`
+    ], 'Project upload')
+
+    console.log('Project uploaded; starting HyperFrames on Mac Studio')
+    const video = 'video' + (path.extname(output) || '.mp4')
+    const remoteRender = [
+      'set -e',
+      'export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH',
+      'node -e \'if (+process.versions.node.split(".")[0] < 22) process.exit(1)\'',
+      'command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "Mac Studio needs ffmpeg and ffprobe" >&2; exit 1; }',
+      `cd ${quote(workspace + '/project')}`,
+      `export TMPDIR=${quote(workspace)}`,
+      'export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 HYPERFRAMES_SKIP_SKILLS=1 HYPERFRAMES_NO_UPDATE_CHECK=1',
+      'if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --loglevel=error; fi',
+      `mkdir -p ${quote(workspace + '/output')}`,
+      'if [ -x node_modules/.bin/hyperframes ]; then set -- node_modules/.bin/hyperframes; ' +
+        `else set -- npx --yes hyperframes@${PIN}; fi`,
+      `"$@" render ${[...args, '-o', workspace + '/output/' + video].map(quote).join(' ')}`,
+      'for caption in captions.vtt captions.srt; do',
+      `  if [ -f "$caption" ]; then cp "$caption" ${quote(workspace + '/output')}/; fi`,
+      'done'
+    ].join('\n')
+    const render = spawnSync(ssh[0], [...ssh.slice(1), studio, remoteRender], { stdio: 'inherit' })
+    if (render.status !== 0) throw new Error(`Mac Studio render failed (${render.error?.message ?? render.status ?? render.signal})`)
+
+    mkdirSync(path.dirname(output), { recursive: true })
+    staging = mkdtempSync(path.join(path.dirname(output), '.hf-download-'))
+    transfer(['--', `${studio}:${workspace}/output/`, staging + '/'], 'Render download')
+    const rendered = path.join(staging, video)
+    if (!statSync(rendered).size) throw new Error('Mac Studio returned an empty render')
+    for (const ext of ['.vtt', '.srt']) {
+      const caption = path.join(staging, 'captions' + ext)
+      if (existsSync(caption)) renameSync(caption, path.join(path.dirname(output), path.parse(output).name + ext))
+    }
+    renameSync(rendered, output)
+  } finally {
+    if (staging) rmSync(staging, { recursive: true, force: true })
+    const cleanup = spawnSync(ssh[0], [...ssh.slice(1), studio, `rm -rf -- ${quote(workspace)}`], { stdio: 'inherit' })
+    if (cleanup.status !== 0) console.error(`WARNING: Could not remove Mac Studio scratch ${workspace}`)
+  }
+  console.log(`Mac Studio render returned to ${output} in ${((Date.now() - started) / 1000).toFixed(1)}s`)
+  return 0
+}
+
 if (sub === 'render') {
-  const wait = rest.includes('--wait'), args = rest.filter(a => a !== '--wait')
-  const name = path.basename(proj)
+  if (rest.includes('--help') || rest.includes('-h')) process.exit(run(['render', '--help']))
+  const wait = rest.includes('--wait')
+  const local = rest.includes('--local')
+  const args = []
+  let output = `renders/${path.basename(proj)}.mp4`
+  for (let i = 0; i < rest.length; i++) {
+    const arg = rest[i]
+    if (arg === '--local' || arg === '--wait') continue
+    if (arg === '-o' || arg === '--output' || arg.startsWith('--output=')) {
+      output = arg.startsWith('--output=') ? arg.slice('--output='.length) : rest[++i]
+      if (!output || output.startsWith('-')) {
+        console.error('Render output requires a file path')
+        process.exit(1)
+      }
+    } else args.push(arg)
+  }
   mkdirSync(path.join(proj, 'renders'), { recursive: true })
-  if (!args.includes('-o')) args.push('-o', `renders/${name}.mp4`)
-  if (wait) process.exit(run(['render', ...args]))
+  if (wait) {
+    try {
+      process.exit(local ? run(['render', ...args, '-o', output]) : renderOnStudio(args, path.resolve(output)))
+    } catch (error) {
+      console.error(error.message)
+      process.exit(1)
+    }
+  }
   const log = openSync(path.join(proj, 'render.log'), 'w')
-  const child = spawn(cmd, [...base, 'render', ...args], { cwd: proj, env: { ...env, HYPERFRAMES_RENDER_DETACHED: '1' }, detached: true, stdio: ['ignore', log, log] })
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), 'render', '--wait', ...rest], {
+    cwd: proj, env: { ...env, HYPERFRAMES_RENDER_DETACHED: '1' }, detached: true, stdio: ['ignore', log, log]
+  })
+  closeSync(log)
   child.unref()
-  console.log(`render started (pid ${child.pid}); log: render.log; output: ${args[args.indexOf('-o') + 1]}\ncheck with: node tools/hf.mjs status`)
+  console.log(`render started (pid ${child.pid}); log: render.log; output: ${output}\ncheck with: node tools/hf.mjs status`)
   process.exit(0)
 }
 if (sub === 'status') {

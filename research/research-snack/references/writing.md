@@ -15,11 +15,13 @@ The failure this process exists to stop, from the Palladium pair of December 202
    - a proposed outline;
    - sentence-level findings.
    Run it on the first draft and again on the revision.
+   The critic only suggests (Dominik, 10 December 2026): never let a GPT or Sol critic be the last reviewer or rewrite the page. A Claude writer takes its substantive findings and drops nitpicks.
 4. **A cold-reader say-back** (`cold-reader-copy`, steps 5 and 6) on the rendered preview: a fresh model says back what the page claims and how it knows. The page passes when the say-back matches the author's thesis and nothing is quoted as not understood.
 5. **Show the author** only then (rule 16), with a plain account of what changed.
 
 ## Rules the writer and critic apply
 
+- **Lead with what was checked, then the verdict.** When the snack checks our own earlier work, open with the assumption, what the first analysis gave, then the verdict. Never put process talk on the page (who asked, what was or wasn't published, internal scoping): it makes no sense out of context.
 - **Nothing named before it is explained.** The first mention of any dataset, benchmark, unit or acronym carries a plain one-clause definition. The verdict, summary and "In short" use only words a cold reader already knows, with one concrete number each.
 - **Every section: point, then what, why and what it shows, then evidence.** Open with the section's point in one sentence. Say in prose what the thing is, why it is on the page and what it shows. Only then give the tables and charts. Prose never reads a table back; a table that only repeats the prose goes.
 - **The hook is a hook.** When the snack develops the author's response to a claim rather than checking the claim's numbers, the claim gets two or three sentences. Do not source-trace or disclaim figures the snack does not use (house rule 2 applies to the number being checked, not to everything the source says).

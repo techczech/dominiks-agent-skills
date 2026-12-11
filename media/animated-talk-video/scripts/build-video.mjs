@@ -59,7 +59,9 @@ const settleOf = Object.fromEntries(moves.map(m => [m.id, m.settle]))
 writeFileSync(path.join(proj, 'index.html'), html)
 // N32 empty-frame check: a sparse settled state while narration runs over it (>= 6 spoken words and >= 3 s)
 function sparseOf(sc, i) {
-  const why = sparseReason(sc.slide)
+  // a section card with its picture plate (D39) is not sparse
+  const why = sc.slide.layout === 'section' && sc.slide.picture && existsSync(path.join(proj, sc.slide.picture))
+    ? null : sparseReason(sc.slide)
   if (!why) return null
   const spoken = (plan.words ?? []).filter(w => w.s >= sc.start && w.s < sc.end).length
   return spoken >= 6 && sc.end - sc.start >= 3 ? `${why}; ${spoken} words are spoken over it` : null

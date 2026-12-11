@@ -141,7 +141,7 @@ export function splitRelation(spec, groups, warn = m => console.warn('warn ' + m
 
 // a motion an element type has unless it or its build names one: a highlight fades in
 export const DEFAULT_MOTION = { focus: 'fade' }
-const MOTIONS = new Set(['rise', 'fade', 'pop', 'slide', 'move', 'wipe', 'turn'])
+const MOTIONS = new Set(['rise', 'fade', 'pop', 'slide', 'move', 'wipe', 'turn', 'glide'])
 const nWords = s => String(s ?? '').trim().split(/\s+/).filter(Boolean).length
 
 // frame -> { svg, inner, base: [ids], builds: [{ cue, at, items: [{id, motion}], hide, dim }], warnings }
@@ -193,18 +193,22 @@ export function frameToSvg(frame, opts = {}) {
     })
     for (const h of b.hide ?? []) if (![...seen].includes(h)) warn(`build ${i + 1} hides "${h}", which is not an element`)
     if (!b.cue && b.at == null) warn(`build ${i + 1} has no cue (words) and no at (seconds); it will be spread by the planner`)
-    return { cue: b.cue ?? b.text ?? `build ${i + 1}`, at: b.at ?? null, items, hide: b.hide ?? [], dim: b.dim ?? {}, actions: b.actions ?? [], stagger: b.stagger ?? 0.14, zoom: b.zoom, cut: b.cut === true }
+    return { cue: b.cue ?? b.text ?? `build ${i + 1}`, at: b.at ?? null, items, hide: b.hide ?? [], dim: b.dim ?? {}, actions: b.actions ?? [], stagger: b.stagger ?? 0.14, zoom: b.zoom, cut: b.cut === true, view: b.view, glide: b.glide ?? [] }
   })
   // ids a build hides or dims must exist
   for (const b of builds) for (const id of Object.keys(b.dim)) if (!seen.has(id)) warn(`dim names "${id}", which is not an element`)
   const pref = s => s.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`).replace(/(href="#)([^"]+)"/g, `$1${prefix}$2"`)
   inner = pref(inner)
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" width="1920" height="1080"><title>${(frame.id ?? '').replace(/&/g, '&amp;')}</title><rect id="${prefix}bg-paper" width="1920" height="1080" fill="${D.PAPER}"/>${inner}</svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${viewBox(frame.view)}" width="1920" height="1080"><title>${(frame.id ?? '').replace(/&/g, '&amp;')}</title><rect id="${prefix}bg-paper" x="-4000" y="-4000" width="12000" height="12000" fill="${D.PAPER}"/>${inner}</svg>`
   // every id in a frame is unique: animation selectors address elements by id, and a duplicate would be moved twice. The build fails on any.
   const dup = duplicateIds(svg)
   if (dup.length) throw new Error(`${frame.id}: duplicate SVG ids ${dup.slice(0, 8).join(', ')}${dup.length > 8 ? ' …' : ''}`)
   return { svg, inner, base, builds, warnings, prefix }
 }
+
+// The camera (11 Dec 2026, Day 12 v3, rule D34): a frame `view` {x,y,w,h} and a build `view` set the SVG viewBox, so a
+// picture fills the frame and pulls back as more arrives (illustration.mjs tweens it). Output stays 1920x1080; keep 16:9.
+export const viewBox = v => v ? [v.x, v.y, v.w, v.h].map(n => +Number(n).toFixed(2)).join(' ') : '0 0 1920 1080'
 
 // ids that occur more than once in an SVG string (the build fails on any)
 export function duplicateIds(svg) {
@@ -222,6 +226,8 @@ export function frameStill(frame, opts = {}) {
   for (const id of hidden) svg = removeGroup(svg, id)
   for (const [id, op] of new Map(r.builds.flatMap(b => Object.entries(b.dim)))) svg = svg.replace(new RegExp(`<g id="${id}"`), `<g id="${id}" opacity="${op}"`)
   for (const b of [...new Map(r.builds.filter(b => b.zoom).map(b => [b.zoom.id, b])).values()]) { const z = zoomTransform(b.zoom); svg = svg.replace(`<g id="${b.zoom.id}"`, `<g transform="translate(${z.x} ${z.y}) scale(${z.scale})" id="${b.zoom.id}"`); }
+  const lastView = [...r.builds].reverse().find(b => b.view)?.view
+  if (lastView) svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${viewBox(lastView)}"`)
   return { ...r, svg }
 }
 // A karaoke quote names the zero-based start of a contiguous span in words.json.

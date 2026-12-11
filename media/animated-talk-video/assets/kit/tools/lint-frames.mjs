@@ -481,14 +481,14 @@ function lintFrame(frame, file) {
     }
   }
 
-  // ---- D4: headings
+  // ---- D4: headings (a title that arrived large and centred and glided to its place is D35, not a heading)
   const screen = isScreen(frame, items)
   if (!screen) {
     const keyed = frame.key !== undefined && frame.key !== false && [].concat(frame.key).join('').trim()
     if (keyed) once('error', 'key', 'heading', `the key phrase "${[].concat(frame.key).join(' ').slice(0, 40)}" is a heading drawn top-left; set "key": false`)
     for (const it of items) {
       for (const t of it.g.textBoxes) {
-        if (t.size >= 48 && t.y < 220 && !t.within && !holder(t, it) && !['container'].includes(it.g.kind)) once('error', it.id, 'heading', `"${t.text.slice(0, 40)}" is ${t.size} px in the top 220 px; no headings on screens (big text only on title, section and step screens)`)
+        if (t.size >= 48 && t.y < 220 && !t.within && !holder(t, it) && !['container'].includes(it.g.kind) && !String(it.e.motion ?? '').startsWith('glide')) once('error', it.id, 'heading', `"${t.text.slice(0, 40)}" is ${t.size} px in the top 220 px; no headings on screens (big text only on title, section and step screens)`)
       }
       if (it.e.type === 'rect' && it.g.h <= 14 && it.g.w <= 220 && it.g.y < 260) {
         const near = items.some(o => o !== it && o.g.textBoxes.some(t => t.size >= 48 && t.y >= it.g.y && t.y - (it.g.y + it.g.h) < 70 && t.x < it.g.x + it.g.w + 40 && t.x + t.w > it.g.x - 40))

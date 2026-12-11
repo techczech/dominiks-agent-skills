@@ -16,7 +16,7 @@ import { kit } from './_kit.mjs'
 import { poseString } from './_picture.mjs'
 import { resolveTarget, tokensLayout } from './_geom.mjs'
 import { mapTransforms } from './_embedding.mjs'
-import { frameToSvg, zoomTransform, karaokeWords, timingWords } from './_frame.mjs'
+import { frameToSvg, zoomTransform, karaokeWords, timingWords, viewBox } from './_frame.mjs'
 
 export const layout = 'illustration'
 export const css = `
@@ -64,6 +64,12 @@ export function motionJs(sel, mot, tt, calm, hasTransform = false) {
     const [dx = 0, dy = 0, dd = 0.8] = arg.split(',').map(Number)
     return `tl.fromTo(${sel}, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, ${tt});\ntl.fromTo(${sel}, { x: ${dx}, y: ${dy} }, { x: 0, y: 0, duration: ${dd}, ease: "power2.out" }, ${tt});\n`
   }
+  // glide (11 Dec 2026, rule D40): the element appears at once where its earlier copy stood and moves and scales into place,
+  // so a shared element animates between states instead of cutting. arg = dx,dy,k,ox,oy[,sec] (offset to the old place, old/new scale, new centre).
+  if (name === 'glide') {
+    const [dx = 0, dy = 0, k = 1, ox = 960, oy = 540, dur = 0.8] = arg.split(',').map(Number)
+    return `tl.fromTo(${sel}, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, ${tt});\ntl.fromTo(${sel}, { x: ${dx}, y: ${dy}, scale: ${k}, svgOrigin: "${ox} ${oy}" }, { x: 0, y: 0, scale: 1, svgOrigin: "${ox} ${oy}", duration: ${dur}, ease: "power2.inOut" }, ${tt});\n`
+  }
   if (name === 'move') { const [dx = 0, dy = 0] = arg.split(',').map(Number); return `tl.from(${sel}, { x: "+=${dx}", y: "+=${dy}", duration: 0.9, ease: "power2.inOut" }, ${tt});\n` }
   if (name === 'wipe') {
     const [dir = 'r', dur = '0.8'] = arg.split(',')
@@ -85,6 +91,9 @@ export function render(slide, ctx) {
   const q = id => JSON.stringify(`#${sid}-${id}`)
   let js = ''
   const zoomState = {}
+  const svgSel = JSON.stringify(`#${sid}fig svg`)
+  let viewNow = viewBox(frame.view)
+  if (frame.view || r.builds.some(bd => bd.view)) js += `tl.set(${svgSel}, { attr: { viewBox: "${viewNow}" } }, 0);\n`
   const actionState = new Map()
   const groups = new Map([...(frame.elements ?? []), ...(frame.builds ?? []).flatMap(bd => bd.elements ?? [])].map(el => [el.id, el]))
   r.builds.forEach((bd, i) => {
@@ -173,6 +182,13 @@ export function render(slide, ctx) {
         throw new Error(`${frame.id}: unknown action "${kind}"`)
       }
     }
+    if (bd.view) {
+      // camera move (D34): tween the SVG viewBox from the view in force to this build's view
+      const nextT = r.builds.map((b2, i2) => (i2 > i && b2.view ? b[i2] : null)).find(v => v != null)
+      const vdur = f2(nextT != null ? Math.max(0.3, Math.min(0.9, nextT - t - 0.02)) : 0.9)
+      js += `tl.fromTo(${svgSel}, { attr: { viewBox: "${viewNow}" } }, { attr: { viewBox: "${viewBox(bd.view)}" }, duration: ${vdur}, ease: "power2.inOut", immediateRender: false }, ${f2(t)});\n`
+      viewNow = viewBox(bd.view)
+    }
     if (bd.zoom) {
       // 12 Nov 2026: tween between two explicit transforms. A bare tl.to read the markup's transform (the LAST zoom's end state) as its
       // start, so the first zoom of every picture flashed blank and regrew from a corner (the "jumps" at the picture screens).
@@ -185,8 +201,11 @@ export function render(slide, ctx) {
       zoomState[zid] = `translate(${z.x} ${z.y}) scale(${z.scale})`
       js += `tl.fromTo(${q(zid)}, { attr: { transform: "${from}" } }, { attr: { transform: "${zoomState[zid]}" }, duration: ${zdur}, ease: "sine.inOut", immediateRender: false }, ${f2(t)});\n`
     }
+    // 11 Dec 2026 (D40): when a build swaps content, new items fade in only after the old ones have gone (0.3 s), so old and
+    // new text never overlap mid-swap; glided items replace their old copy at once.
+    const swap = !bd.cut && bd.hide.some(h => !bd.glide.includes(h))
     bd.items.forEach((it, j) => {
-      const at = t + j * bd.stagger
+      const at = t + j * bd.stagger + (swap && !String(it.motion).startsWith('glide') ? 0.3 : 0)
       // Cut groups start hidden in CSS. A sub-frame tween preserves timing on arbitrary seeks.
       js += bd.cut
         ? `tl.fromTo(${q(it.id)}, { opacity: 0 }, { opacity: 1, duration: 0.001, ease: "none", immediateRender: false }, ${f2(at)});\n`
@@ -199,7 +218,7 @@ export function render(slide, ctx) {
       // These authored rings briefly accent the spoken picture part, then clear.
       if (it.id.startsWith('picture-focus-')) js += `tl.to(${q(it.id)}, { opacity: 0, duration: 0.18, ease: "power1.out" }, ${f2(at + 0.8)});\n`
     })
-    for (const id of bd.hide) js += `tl.to(${q(id)}, { opacity: 0, duration: ${bd.cut ? 0.001 : id.includes("v3-label") ? 0 : 0.3}, ease: "power1.out" }, ${f2(t)});\n`
+    for (const id of bd.hide) js += `tl.to(${q(id)}, { opacity: 0, duration: ${bd.cut || bd.glide.includes(id) ? 0.001 : id.includes("v3-label") ? 0 : 0.3}, ease: "power1.out" }, ${f2(t)});\n`
     for (const [id, v] of Object.entries(bd.dim)) js += `tl.to(${q(id)}, { opacity: ${v}, duration: 0.5, ease: "power1.inOut" }, ${f2(t)});\n`
   })
   const collectQuotes = (element, id) => [

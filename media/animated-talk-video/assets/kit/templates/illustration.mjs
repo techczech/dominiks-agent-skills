@@ -68,7 +68,7 @@ export function motionJs(sel, mot, tt, calm, hasTransform = false) {
   // so a shared element animates between states instead of cutting. arg = dx,dy,k,ox,oy[,sec] (offset to the old place, old/new scale, new centre).
   if (name === 'glide') {
     const [dx = 0, dy = 0, k = 1, ox = 960, oy = 540, dur = 0.8] = arg.split(',').map(Number)
-    return `tl.fromTo(${sel}, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, ${tt});\ntl.fromTo(${sel}, { x: ${dx}, y: ${dy}, scale: ${k}, svgOrigin: "${ox} ${oy}" }, { x: 0, y: 0, scale: 1, svgOrigin: "${ox} ${oy}", duration: ${dur}, ease: "power2.inOut" }, ${tt});\n`
+    return `tl.fromTo(${sel}, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, ${tt});\ntl.fromTo(${sel}, { x: ${dx}, y: ${dy}, scale: ${k}, svgOrigin: "${ox} ${oy}", smoothOrigin: false }, { x: 0, y: 0, scale: 1, svgOrigin: "${ox} ${oy}", smoothOrigin: false, duration: ${dur}, ease: "power2.inOut" }, ${tt});\n`
   }
   if (name === 'move') { const [dx = 0, dy = 0] = arg.split(',').map(Number); return `tl.from(${sel}, { x: "+=${dx}", y: "+=${dy}", duration: 0.9, ease: "power2.inOut" }, ${tt});\n` }
   if (name === 'wipe') {

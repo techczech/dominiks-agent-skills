@@ -5,12 +5,14 @@
 //   node kit/tools/lint-frames.mjs <project-or-frames-dir> [--rules]
 //
 // Geometry comes from templates/_geom.mjs (the same numbers the kit draws with); text width is an estimate, so checks keep a small margin.
+// Sizes are rendered sizes: text and strokes are measured in the kit's own SVG with their group transforms, times the camera scale of each
+// state (frame `view`, then the latest build `view`: 1920 / view.w). D33-D43 are the 11 Dec 2026 rules (Day 12 v2 audit).
 // Rules are written D<n> (the 13 Nov 2026 consolidation plan decisions); N<n> are the older motion-principles ids where the plan names them.
 // A `_lint-skip.json` in the frames directory ({ "skip": { "file.json": "why" } }) leaves out frames kept only as legacy examples; they are listed.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bbox } from '../templates/_geom.mjs'
+import { bbox, twEst } from '../templates/_geom.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -19,7 +21,11 @@ if (!target) { console.error('usage: node lint-frames.mjs <project-or-frames-dir
 
 // ---------------------------------------------------------------- rule table
 const RULES = {
-  'text-floor': ['D1', 'N22 N35', 'text below its floor: 34 px for any text, 26 px for role axis / source, 44 px for text in boxes, panels, pills and cards'],
+  'text-floor': ['D33', 'D1 N22', 'text below its floor at its rendered size (camera `view` and group scales applied): body and prose 60 px, labels and pills 52, other text 44 (axis, text in pictures), credits 28'],
+  'text-target': ['D33', '', 'the largest text on a content state is under 72 px while the state holds 30 words or fewer'],
+  'credit': ['D38', 'N59', 'production wording on screen ("Illustration", "schematic", "context:", "motif", "teaching example", "Day N"); a credit outside the bottom-right slot or over 8 words (errors); a repeated or crowded credit (warn)'],
+  'box-style': ['D36', 'D2', 'a box holding text with under 10% accent tint (and not the look\'s tint) or a border under 3 px'],
+  'label-gap': ['D42', '', 'label under 24 px from another label, or under 20 px from a panel it is not in'],
   'bold-body': ['D1', 'N22', 'bold text over three words'],
   'slide-shape': ['D4', 'N54', 'a heading above bullets or stacked short lines'],
   'repeated-icon': ['D21', '', 'one icon appears in more than three distinct placements'],
@@ -29,15 +35,15 @@ const RULES = {
   'label-size': ['D1', 'N35', 'label in a box below 44 px'],
   'text-padding': ['D2', 'N22', 'text closer than 28 px to the border of the box that holds it'],
   'overlap': ['D3', '', 'an element runs into another element\'s text'],
-  'edge-crosses-text': ['D3', '', 'a box, window or highlight edge cuts through another element\'s text'],
+  'edge-crosses-text': ['D3 D42', '', 'a box, window, highlight or `marks` box edge cuts through another element\'s text'],
   'connector-clearance': ['D7', '', 'text or icon within 16 px of a connector it is not the end of'],
   'measure': ['D19', '', 'a text box wider than 1400 px (about 60-70 characters a line is the measure; centre a narrower block)'],
   'heading': ['D4', 'N54 N56', 'a heading on a screen (top-left title, accent bar over a heading, key phrase)'],
   'raw-highlight': ['D13 D9', '', 'a no-fill rounded rect used as a highlight: use `focus`'],
-  'highlight-clearance': ['D9', '', 'highlight edge under 24 px from its content'],
+  'highlight-clearance': ['D9 D42', '', 'highlight, no-fill rect or `marks` box edge under 24 px from what it frames'],
   'raw-quote': ['D13 D10', 'N29', 'quote drawn from raw text, icon or box: use `quote`'],
   'raw-polyline': ['D13 D7', '', 'lines and arrows chained into a polyline: use `cycle` (or one straight connector)'],
-  'arrow-style': ['D8', '', 'connector red, over 6 px wide, or long and diagonal: use `pointer`'],
+  'arrow-style': ['D37', 'D8', 'an arrow under 6 px or over 10 px wide rendered, red, or long and diagonal (errors); under 80 px long (warn)'],
   'arrow-dashed': ['D8', '', 'dashed connector (only a tool call is dashed)'],
   'focus-fast': ['D9', '', 'more than one highlight change within 2 s'],
   'focus-repeat': ['D9', '', 'the same target highlighted twice in a row'],
@@ -75,6 +81,82 @@ function dSegRect(s, b) {
   return Math.min(...edges.map(e => Math.min(dPtSeg([s[0], s[1]], e), dPtSeg([s[2], s[3]], e), dPtSeg([e[0], e[1]], s), dPtSeg([e[2], e[3]], s))))
 }
 const num = n => Math.round(n)
+const rectGap = (a, b) => Math.hypot(Math.max(0, a[0] - (b[0] + b[2]), b[0] - (a[0] + a[2])), Math.max(0, a[1] - (b[1] + b[3]), b[1] - (a[1] + a[3])))
+const nWords = s => String(s ?? '').trim().split(/\s+/).filter(Boolean).length
+
+// ---------------------------------------------------------------- camera (D33, D34): a frame or a build may set `view: {x, y, w, h}`,
+// the SVG viewBox; the output stays 1920x1080, so everything inside renders at 1920 / view.w (meet: the smaller of the two ratios).
+const FULL = { x: 0, y: 0, w: 1920, h: 1080 }
+const okView = v => (v && v.w > 0 && v.h > 0 ? { x: v.x ?? 0, y: v.y ?? 0, w: v.w, h: v.h } : null)
+// state k = -1 is the base; the view in force is the latest build `view` up to k, else the frame `view`
+function viewAt(frame, k) { let v = okView(frame.view) ?? FULL; for (let i = 0; i <= k; i++) { const b = okView(frame.builds?.[i]?.view); if (b) v = b } return v }
+const camScale = v => Math.min(1920 / v.w, 1080 / v.h)
+const toOut = (v, x, y) => { const s = camScale(v); return [(x - v.x) * s + (1920 - v.w * s) / 2, (y - v.y) * s + (1080 - v.h * s) / 2] }
+const outBox = (v, b) => { const [x, y] = toOut(v, b[0], b[1]), s = camScale(v); return [x, y, b[2] * s, b[3] * s] }
+
+// ---------------------------------------------------------------- SVG text with its transforms (text inside pictures, groups and poses)
+const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]
+const ID = [1, 0, 0, 1, 0, 0]
+function parseTransform(s) {
+  let m = ID
+  for (const [, fn, args] of String(s ?? '').matchAll(/(\w+)\s*\(([^)]*)\)/g)) {
+    const a = args.split(/[\s,]+/).filter(Boolean).map(Number)
+    let n = null
+    if (fn === 'translate') n = [1, 0, 0, 1, a[0] ?? 0, a[1] ?? 0]
+    else if (fn === 'scale') n = [a[0] ?? 1, 0, 0, a[1] ?? a[0] ?? 1, 0, 0]
+    else if (fn === 'rotate') { const r = (a[0] ?? 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), cx = a[1] ?? 0, cy = a[2] ?? 0; n = mul(mul([1, 0, 0, 1, cx, cy], [c, sn, -sn, c, 0, 0]), [1, 0, 0, 1, -cx, -cy]) }
+    else if (fn === 'matrix' && a.length === 6) n = a
+    if (n) m = mul(m, n)
+  }
+  return m
+}
+const applyM = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
+const mScale = m => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1
+const poseMatrix = (p = {}) => { const { x = 0, y = 0, s = 1, angle = 0, cx = 0, cy = 0, sx = s, sy = s } = p; return parseTransform(`translate(${x} ${y}) rotate(${angle} ${cx} ${cy}) scale(${sx} ${sy})`) }
+const mBox = (m, [x, y, w, h]) => { const c = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([a, b]) => applyM(m, a, b)); const xs = c.map(p => p[0]), ys = c.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)] }
+const attrOf = (a, k) => a.match(new RegExp(`(?:^|\\s)${k}="([^"]*)"`))?.[1]
+const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&#8220;/g, '“').replace(/&amp;/g, '&')
+// every <text> in an SVG string: size and position on the 1920x1080 canvas after the group transforms above it
+function svgTexts(svg) {
+  const out = [], stack = [ID]
+  for (const m of svg.matchAll(/<g\b([^>]*?)(\/?)>|<\/g>|<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+    if (m[0] === '</g>') { if (stack.length > 1) stack.pop(); continue }
+    if (m[0].startsWith('<g')) { if (!m[2]) stack.push(mul(stack.at(-1), parseTransform(attrOf(m[1], 'transform')))); continue }
+    const a = m[3], M = mul(stack.at(-1), parseTransform(attrOf(a, 'transform')))
+    const text = unesc(m[4].replace(/<[^>]+>/g, '')).trim()
+    if (!text) continue
+    const authored = Number(attrOf(a, 'font-size') ?? a.match(/font-size:\s*([\d.]+)/)?.[1] ?? 16)
+    const [x, base] = applyM(M, Number(attrOf(a, 'x') ?? 0), Number(attrOf(a, 'y') ?? 0))
+    out.push({ text, size: authored * mScale(M), x, base, anchor: attrOf(a, 'text-anchor') ?? 'start', role: attrOf(a, 'data-text-role'), weight: attrOf(a, 'font-weight') })
+  }
+  return out
+}
+// a text's box on the canvas (the width estimate runs high, so 0.9 of it; the line's empty top and bottom trimmed, as TR below)
+function textBox(t) {
+  const w = 0.9 * twEst(t.text, t.size), x = t.anchor === 'middle' ? t.x - w / 2 : t.anchor === 'end' ? t.x - w : t.x
+  return [x, t.base - 0.7 * t.size, w, 0.85 * t.size]
+}
+// D33 text classes and floors (rendered px on the 1920 canvas). Credits (role "source") have their own 28 px (D38).
+const FLOOR = { body: 60, label: 52, other: 44, axis: 44, source: 28 }
+const BODY_T = new Set(['passage', 'textblock', 'quote', 'chat', 'mockChat', 'message', 'lines', 'scriptPage'])
+const SCREEN_T = new Set(['step', 'steps', 'seriesOpen', 'seriesClose'])
+const PANEL_T = new Set(['box', 'tagged', 'relate', 'transform', 'cycle', 'tokens', 'stats', 'stat', 'chip', 'tag', 'badge', 'logoCard', 'logoRow'])
+// body = prose: a text element of six words or more, or a prose element (passage, textblock, chat ...) holding eight words or more
+function textClass(type, t, biggest, screen, pieceWords) {
+  if (t.role === 'source') return 'source'
+  if (t.role === 'axis') return 'axis'
+  if (SCREEN_T.has(type) || (screen && ['text', 'textblock', 'lines'].includes(type))) return 'other'
+  if (type === 'tokens' && t.role === 'token-id') return 'other'
+  if (PANEL_T.has(type)) return 'label'
+  if (BODY_T.has(type)) return t.size < 0.8 * biggest ? 'other' : pieceWords >= 8 ? 'body' : 'label'   // smaller: a quote's source line, a chat window's title
+  if (type === 'text') return nWords(t.text) >= 6 ? 'body' : 'label'
+  return 'other'
+}
+// D38: words that never go on screen (production wording, framing captions). The series cards' "Day N of M" masthead is exempt.
+const BANNED = /\billustrations?\b|\bschematic\b|context:|\bmotif\b|teaching example|\bday \d+\b/i
+// colours (D36 box style): a fill's strength as a tint of the nearest accent over the paper, 0-1, times its alpha
+let DRAW = null
+try { DRAW = await import('../templates/_draw.mjs') } catch { /* no kit beside this file */ }
 
 // ---------------------------------------------------------------- load
 function findDirs(p) {
@@ -92,6 +174,28 @@ try { frameToSvg = (await import('../templates/_frame.mjs')).frameToSvg } catch 
 let look = {}
 for (const lp of [path.join(project, 'look.json'), path.join(framesDir, '..', 'look.json')]) if (fs.existsSync(lp)) { try { look = JSON.parse(fs.readFileSync(lp, 'utf8')) } catch { /* ignore */ } break }
 const iconSets = look.iconSets ? path.resolve(project, look.iconSets) : undefined
+const NAMED = () => ({ ink: DRAW?.INK, paper: DRAW?.PAPER, teal: DRAW?.GREEN, tint: DRAW?.GT, umber: '#8b5629', warm: '#ebd5ad', muted: '#6b655b', hair: '#bfb6a7', error: '#a8321e', white: '#ffffff' })
+function rgba(c) {
+  c = String(c ?? '').trim()
+  if (!c || /^(none|clear|transparent)$/i.test(c)) return null
+  c = NAMED()[c] ?? c
+  let m
+  if ((m = /^#([0-9a-f]{3})$/i.exec(c))) return [...m[1]].map(h => parseInt(h + h, 16)).concat(1)
+  if ((m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c))) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).concat(m[2] ? parseInt(m[2], 16) / 255 : 1)
+  if ((m = /^rgba?\(([^)]+)\)$/i.exec(c))) { const v = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] ?? 1] }
+  return null
+}
+function tintOf(fill, opacity = 1) {
+  const c = rgba(fill), p = rgba(look.paper ?? DRAW?.PAPER)
+  if (!c || !p) return 0
+  let best = 0
+  for (const a of [...Object.values(look.accents ?? {}), DRAW?.GREEN, DRAW?.ORANGE].map(rgba).filter(Boolean)) {
+    const d = [0, 1, 2].map(i => a[i] - p[i]), v = [0, 1, 2].map(i => c[i] - p[i]), l2 = d.reduce((s, x) => s + x * x, 0)
+    if (l2) best = Math.max(best, Math.min(1, d.reduce((s, x, i) => s + x * v[i], 0) / l2))
+  }
+  return best * c[3] * opacity
+}
+const isLookTint = fill => { const c = rgba(fill); return !!c && c[3] > 0.95 && [...Object.values(look.tints ?? {}), DRAW?.GT].some(t => { const u = rgba(t); return u && [0, 1, 2].every(i => Math.abs(u[i] - c[i]) <= 3) }) }
 
 let skip = {}
 const skipFile = path.join(framesDir, '_lint-skip.json')
@@ -102,6 +206,21 @@ if (planPath) { try { plan = JSON.parse(fs.readFileSync(planPath, 'utf8')) } cat
 const sceneOf = id => plan?.scenes?.find(s => (s.slideId ?? s.slide?.id) === id)
 
 const out = []   // { level, frame, el, rule, msg }
+const projectCredits = []   // { frame, text, key }: the same credit in more than one frame of a section warns (D38)
+// a box for clearance checks: the kit geometry, else the element's own x, y, w, h (pictures), through a pictureGroup's pose
+function looseBox(it) {
+  const big = b => b[2] >= 1800 && b[3] >= 1000
+  if (it.g && it.g.w > 0 && it.g.h > 0 && it.g.kind !== 'scenery') { const b = R(it.g); return big(b) ? null : b }
+  const own = e => [e.x, e.y, e.w, e.h].every(Number.isFinite) && e.w > 0 && e.h > 0 ? [e.x, e.y, e.w, e.h] : null
+  if (it.e.type === 'pictureGroup') {
+    const m = poseMatrix(it.e.pose), bs = (it.e.children ?? []).map(own).filter(Boolean).map(b => mBox(m, b))
+    if (!bs.length) return null
+    const x = Math.min(...bs.map(b => b[0])), y = Math.min(...bs.map(b => b[1])), b = [x, y, Math.max(...bs.map(b => b[0] + b[2])) - x, Math.max(...bs.map(b => b[1] + b[3])) - y]
+    return big(b) ? null : b
+  }
+  const b = own(it.e)
+  return b && !big(b) ? b : null
+}
 const report = (level, frame, el, rule, msg) => out.push({ level, frame, el: el ?? '-', rule, msg })
 const iconPlacements = new Map()
 const pictureStates = { total: 0, cards: 0, seconds: 0, cardSeconds: 0 }
@@ -219,41 +338,83 @@ function lintFrame(frame, file) {
     }
   }
 
-  // ---- D1: text floor, box labels
-  const floorSeen = new Set()
+  // ---- camera: the view in force for each state, and the smallest scale an element is shown at
+  const views = states.map((_, i) => viewAt(frame, i - 1))
+  const scaleIn = it => { let sc = Infinity; states.forEach((st, i) => { if (st.includes(it)) sc = Math.min(sc, camScale(views[i])) }); return Number.isFinite(sc) ? sc : 1 }
+  const screenFrame = isScreen(frame, items)
+
+  // ---- every text of every element, measured in the kit's own SVG with its group transforms (pictureGroup poses, vignette scales);
+  // a pictureGroup is drawn one child at a time so each text keeps the class of the child that draws it
   for (const it of items) {
-    for (const t of it.g.textBoxes) {
-      const role = t.role ?? it.e.role
-      const min = (role === 'axis' || role === 'source') ? 26 : 34
-      if (t.size < min && !floorSeen.has(it.id)) { floorSeen.add(it.id); once('error', it.id, 'text-floor', `"${t.text.slice(0, 40)}" is ${t.size} px; the floor is ${min} px${min === 34 ? ' (26 px only with role "axis" or "source")' : ''}`) }
+    it.tx = []
+    if (!frameToSvg) continue
+    const pieces = it.e.type === 'pictureGroup'
+      ? (it.e.children ?? []).filter(c => c.type !== 'focus').map(c => ({ e: { ...it.e, children: [c] }, type: c.type }))
+      : [{ e: it.e, type: it.e.type }]
+    for (const p of pieces) {
+      let svg = ''
+      try { svg = frameToSvg({ ...frame, view: undefined, key: false, elements: [p.e], builds: [] }, { look, iconSets, warn: () => {} }).svg } catch { continue }
+      const ts = svgTexts(svg), biggest = Math.max(0, ...ts.map(t => t.size)), words = ts.reduce((n, t) => n + nWords(t.text), 0)
+      for (const t of ts) it.tx.push({ ...t, type: p.type, cls: textClass(p.type, t, biggest, screenFrame, words), box: textBox(t) })
     }
   }
-  // D1 panel floor: text in boxes, panels, pills and cards is 44 px or more (UnityBC, 23 Nov 2026; the five Advent videos of 27 Nov 2026 passed at 34-38 px and read as ~7 px on a phone).
-  // The kit draws these composites itself, so their text is measured in the kit's own SVG, one element at a time.
-  // Types not listed in PANEL are held to 34 px only where their geometry reports no text boxes (relation drawings and the like).
-  const PANEL = new Set(['box', 'tagged', 'relate', 'transform', 'cycle', 'tokens', 'stats', 'stat', 'chip', 'tag', 'badge', 'logoCard', 'logoRow'])
-  if (frameToSvg) for (const it of items) {
-    const panel = PANEL.has(it.e.type)
-    try {
-      const svg = frameToSvg({ ...frame, key: false, elements: [it.e], builds: [] }, { look, iconSets, warn: () => {} }).svg
-      const keys = JSON.stringify(it.e).match(/"(?:svgl|logo|simple-icons|si):([^"]+)"/g)?.map(x => x.replace(/^"[^:]*:|"$/g, '')) ?? []
-      const fallbackName = new Set([...keys, ...(keys.length ? [it.e.name ?? ''] : [])].map(x => x.toLowerCase()))
-      for (const [, attrs, body] of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
-        const role = attrs.match(/data-text-role="([^"]*)"/)?.[1] ?? it.e.role
-        const tokenAnnotation = it.e.type === 'tokens' && ['token-id', 'token-strip'].includes(role)
-        const min = panel && !tokenAnnotation ? 44 : ['source', 'axis'].includes(role) ? 26 : 34
-        const size = Number(attrs.match(/font-size="([\d.]+)"/)?.[1])
-        const weight = attrs.match(/font-weight="([^"]+)"/)?.[1]
-        const txt = body.replace(/<[^>]+>/g, '').trim()
-        if (!['seriesOpen', 'seriesClose', 'step', 'steps'].includes(it.e.type) && !(isScreen(frame, items) && ['text', 'textblock'].includes(it.e.type)) && (weight === 'bold' || Number(weight) >= 600) && txt.split(/\s+/).length > 3) once('error', it.id, 'bold-body', '"' + txt.slice(0, 45) + '" is bold; keep body text regular')
-        // Geometry carries role exceptions. Measure the SVG where geometry cannot see the text, and for panel labels.
-        if ((panel || !it.g.textBoxes.length) && !floorSeen.has(it.id) && txt && size < min && !fallbackName.has(txt.toLowerCase())) {
-          floorSeen.add(it.id)
-          once('error', it.id, 'text-floor', '"' + txt.slice(0, 40) + '" is ' + size + ' px inside ' + it.e.type + '; the floor is ' + min + ' px')
-        }
+
+  // ---- D33 text floor (rendered size: authored size x group scale x camera scale), D1 bold body
+  const floorSeen = new Set()
+  for (const it of items) {
+    const keys = JSON.stringify(it.e).match(/"(?:svgl|logo|simple-icons|si):([^"]+)"/g)?.map(x => x.replace(/^"[^:]*:|"$/g, '')) ?? []
+    const fallbackName = new Set([...keys, ...(keys.length ? [it.e.name ?? ''] : [])].map(x => x.toLowerCase()))
+    const sc = scaleIn(it)
+    for (const t of it.tx) {
+      if (!['seriesOpen', 'seriesClose', 'step', 'steps'].includes(t.type) && !(screenFrame && ['text', 'textblock'].includes(t.type)) && (t.weight === 'bold' || Number(t.weight) >= 600) && nWords(t.text) > 3) once('error', it.id, 'bold-body', '"' + t.text.slice(0, 45) + '" is bold; keep body text regular')
+      const eff = t.size * sc, min = FLOOR[t.cls]
+      if (eff < min - 0.5 && !floorSeen.has(it.id) && !fallbackName.has(t.text.toLowerCase())) {
+        floorSeen.add(it.id)
+        const how = Math.abs(eff - t.size) > 0.5 ? ` rendered (${num(t.size)} px drawn, camera x${sc.toFixed(2)})` : ''
+        once('error', it.id, 'text-floor', `"${t.text.slice(0, 40)}" is ${num(eff)} px${how}; ${t.cls} text in ${t.type} is ${min} px or more (D33${t.cls === 'source' ? ', D38' : ''})`)
       }
-    } catch { /* render errors are reported above */ }
+    }
   }
+
+  // ---- D33 text target: the largest text on a content state is 72 px or more unless the state holds over 30 words
+  if (!screenFrame) {
+    const small = []
+    states.forEach((st, i) => {
+      const tx = st.flatMap(it => it.tx.filter(t => !['source', 'axis'].includes(t.cls)))
+      if (!tx.length) return
+      const words = tx.reduce((n, t) => n + nWords(t.text), 0), big = Math.max(...tx.map(t => t.size)) * camScale(views[i])
+      if (words <= 30 && big < 72 - 0.5) small.push({ i, words, big })
+    })
+    if (small.length) once('warn', '-', 'text-target', `${small.length} state(s) whose largest text is under 72 px with 30 words or fewer, e.g. ${small[0].i ? `after build ${small[0].i}` : 'the base'}: largest ${num(small[0].big)} px, ${small[0].words} words; size the text to the space (key words 96 px or more) or frame it larger with \`view\``)
+  }
+
+  // ---- D38 credits: production wording anywhere; role "source" only in the bottom-right slot, 8 words or fewer, 32 px clear
+  for (const it of items) for (const t of it.tx) {
+    const m = !['seriesOpen', 'seriesClose'].includes(t.type) && t.text.match(BANNED)
+    if (m) once('error', it.id, 'credit', `"${t.text.slice(0, 50)}" carries production or framing wording ("${m[0]}"); never "Illustration", "schematic", "context:", "motif", "teaching example" or "Day N" on screen (D38)`)
+  }
+  const creditIds = new Map()
+  states.forEach((st, i) => {
+    const v = views[i]
+    for (const it of st) for (const t of it.tx.filter(t => t.cls === 'source')) {
+      const key = t.text.toLowerCase().replace(/\s+/g, ' ')
+      if (!creditIds.has(key)) creditIds.set(key, new Set())
+      creditIds.get(key).add(it.id)
+      projectCredits.push({ frame: fid, text: t.text, key })
+      const ob = outBox(v, t.box), [ox, ob2] = toOut(v, t.x, t.base)
+      const right = t.anchor === 'end' ? ox : t.anchor === 'middle' ? ox + ob[2] / 2 : ox + ob[2]
+      if (t.anchor !== 'end' || Math.abs(right - 1800) > 12 || Math.abs(ob2 - 990) > 12) once('error', it.id, 'credit', `credit "${t.text.slice(0, 40)}" ends at x ${num(right)}, baseline y ${num(ob2)}${t.anchor !== 'end' ? `, anchored ${t.anchor}` : ''}; the one credit slot is bottom right: anchor end at x 1800, baseline y 990, 28 px (D38). Credit only a real artefact the voice has not named`)
+      if (nWords(t.text) > 8) once('error', it.id, 'credit', `credit "${t.text.slice(0, 40)}" is ${nWords(t.text)} words; 8 at most, full references go in the companion (D38)`)
+      for (const o of st) {
+        if (o === it) continue
+        const boxes = [...o.tx.map(u => u.box), ...(looseBox(o) ? [looseBox(o)] : [])]
+        const near = boxes.map(b => rectGap(outBox(v, b), ob)).filter(d => Number.isFinite(d))
+        if (near.length && Math.min(...near) < 32) { once('warn', it.id, 'credit', `credit "${t.text.slice(0, 32)}" is ${num(Math.min(...near))} px from "${o.id}"; keep 32 px clear of content (D38)`, `cr-clear|${it.id}`); break }
+      }
+    }
+  })
+  for (const [key, ids] of creditIds) if (ids.size > 1) once('warn', [...ids][1], 'credit', `the credit "${key.slice(0, 40)}" is shown ${ids.size} times in this scene (${[...ids].slice(0, 4).join(', ')}); once per source per section, and not after the voice has named it (D38)`)
+
   // text with a box around it: own container (message, box) or a rect element that holds its centre
   const rects = items.filter(it => it.e.type === 'rect' && it.g.w > 0 && area(R(it.g)) < 1200000 && it.e.stroke !== null && !HIGHLIGHT_ID.test(`${it.id} ${it.e.role ?? ''}`))
   const holder = (t, own) => {
@@ -275,7 +436,6 @@ function lintFrame(frame, file) {
       pads.push(pad)
       if (pad < 27.5 && !(it.e.type === 'message' && !it.g.single && pad > 24)) { padPairs.add(`${it.id}|${h.id}`); once('error', it.id, 'text-padding', `"${t.text.slice(0, 40)}" is ${num(pad)} px from the border of ${h.own ? 'its box' : `"${h.id}"`}; keep 28 px or more and centre a single label`) }
       if (it.e.type === 'message') { if (it.g.single && !it.e.agent) once('warn', it.id, 'label-size', `message holding one label "${t.text.slice(0, 40)}" at ${t.size} px; a labelled box is \`box\` (centred both ways, 44-56 px, 28 px clear); \`message\` is for chat text`) }
-      else if (((t.size < 44 && ['text', 'lines'].includes(it.e.type)) || (t.label && t.size < 44)) && !floorSeen.has(it.id)) { floorSeen.add(it.id); once('error', it.id, 'text-floor', `label "${t.text.slice(0, 40)}" is ${num(t.size)} px in a box; labels in boxes, panels and pills are 44 px or more`) }
     }
   }
   // older kits drew the agent window's tab above the window (x+22..x+218, y-48..y+8); a label there was covered. The current kit draws the tab in the bar.
@@ -347,12 +507,6 @@ function lintFrame(frame, file) {
   const raw = (rule, els, msg) => { if (els.length) once('error', els[0].id, rule, `${msg}${els.length > 1 ? ` (${els.length} elements: ${els.slice(0, 4).map(x => x.id).join(', ')}${els.length > 4 ? ', ...' : ''})` : ''}`, `${rule}|${fid}`) }
   const ringEls = items.filter(it => ['rect', 'circle'].includes(it.e.type) && it.g.outline && HIGHLIGHT_ID.test(`${it.id} ${it.e.role ?? ''}`))
   raw('raw-highlight', ringEls, 'a no-fill rect used as a highlight; use the `focus` element (orange wash plus 4 px outline, radius 24, 24 px clear)')
-  for (const r of ringEls.slice(0, 40)) {
-    const box = R(r.g), best = items.filter(o => o !== r && !HIGHLIGHT_ID.test(o.id) && o.g.w > 0 && o.g.kind !== 'scenery' && !(o.e.type === 'rect' && o.g.outline) && inside(R(o.g), inset(box, -1)) && !(o.g.kind === 'connector')).map(o => {
-      const b = R(o.g); return { o, d: Math.min(b[0] - box[0], box[0] + box[2] - (b[0] + b[2]), b[1] - box[1], box[1] + box[3] - (b[1] + b[3])) }
-    }).sort((a, b) => a.d - b.d)[0]
-    if (best && best.d < 24) { once('error', r.id, 'highlight-clearance', `highlight edge is ${num(best.d)} px from "${best.o.id}"; keep 24 px or more clear on every side`, `hc|${fid}`); break }
-  }
   const QUOTE_START = /^\s*["“”‘„«]/, QUOTE_END = /["”’»]\s*$/
   const quoteEls = items.filter(it => it.e.type !== 'quote' && ((['text', 'lines'].includes(it.e.type) && ((it.g.textBoxes.some(t => QUOTE_START.test(t.text) || (QUOTE_END.test(t.text) && QUOTE_START.test(it.g.textBoxes[0]?.text ?? ''))))) || /(^|[-_ ])quote([-_ ]|$)/i.test(`${it.id} ${it.e.role ?? ''}`)) && ['text', 'lines', 'rect', 'icon'].includes(it.e.type)))
   const quoteIcon = items.filter(it => it.e.type === 'icon' && /^(book-open|book|quote|quote-left|quotes|message-square-quote|text-quote)$/i.test(String(it.e.icon).replace(/^[a-z]+:/, '')) && items.some(o => ['text', 'lines'].includes(o.e.type) && (/quote/i.test(o.id) || o.g.textBoxes.some(t => QUOTE_START.test(t.text)))))
@@ -373,17 +527,93 @@ function lintFrame(frame, file) {
     }
   }
   raw('raw-polyline', [...poly], 'lines and arrows chained into a polyline; a cycle\'s return is one curved path: use `cycle` (or a single straight connector)')
-  // D8
+  // D8, D37: connectors. Red, long diagonal lines and strokes over 10 px fail; an arrow (anything with a head) under 6 px rendered fails; under 80 px long warns.
   for (const it of cons) {
     const c = it.g.connector, s = it.g.segs[0], dx = Math.abs(s[2] - s[0]), dy = Math.abs(s[3] - s[1]), len = Math.hypot(dx, dy)
     const why = []
     if (isRed(c.color)) why.push('red')
-    if (c.sw > 6) why.push(`${c.sw} px wide`)
+    if (c.sw * scaleIn(it) > 10) why.push(`${num(c.sw * scaleIn(it))} px wide`)
     if (dx > 12 && dy > 12 && len > 120) why.push(`diagonal and ${num(len)} px long`)
-    if (why.length) once('error', it.id, 'arrow-style', `${why.join(', ')}; pointers are 4 px, ink or the accent, curved when diagonal: use \`pointer\``)
+    if (why.length) once('error', it.id, 'arrow-style', `${why.join(', ')}; arrows are 6-8 px, ink or the accent, curved when diagonal: use \`pointer\` (D37)`)
     if (c.dash) once('warn', it.id, 'arrow-dashed', 'dashed connector; only a tool call is dashed')
   }
   for (const it of items.filter(i => i.e.type === 'pointer')) if (isRed(it.e.color)) once('error', it.id, 'arrow-style', 'pointer in red; use ink or the accent')
+  const heads = []   // { it, sw, len } on the canvas, before the camera
+  for (const it of items) {
+    const t = it.e.type, segLen = sg => Math.hypot(sg[2] - sg[0], sg[3] - sg[1])
+    if (t === 'arrow') heads.push({ it, sw: it.g.connector.sw, len: segLen(it.g.segs[0]) })
+    if (['pointer', 'tool'].includes(t) && it.g.segs.length) heads.push({ it, sw: 6, len: it.g.segs.reduce((a, sg) => a + segLen(sg), 0) })
+    if (t === 'cycle') heads.push({ it, sw: 6, len: Infinity })
+    const linkSets = t === 'links' ? [{ e: it.e, m: ID }] : t === 'pictureGroup' ? (it.e.children ?? []).filter(c => c.type === 'links').map(c => ({ e: c, m: poseMatrix(it.e.pose) })) : []
+    for (const { e, m } of linkSets) for (const l of e.links ?? []) {
+      if (!l.head || !Array.isArray(l.a) || !Array.isArray(l.b)) continue
+      heads.push({ it, sw: (l.width ?? 6) * mScale(m), len: Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]) * mScale(m) })
+    }
+  }
+  for (const h of heads) {
+    const sc = scaleIn(h.it), sw = h.sw * sc
+    if (sw < 6 - 0.05) once('error', h.it.id, 'arrow-style', `an arrow ${sw.toFixed(1)} px wide${sc !== 1 ? ` rendered (camera x${sc.toFixed(2)})` : ''}; arrows are 6-8 px with a head 26 px or more long (D37)`, `aw|${h.it.id}`)
+    else if (sw > 10 + 0.05) once('error', h.it.id, 'arrow-style', `an arrow ${num(sw)} px wide; 6-8 px, 10 at most (D37)`, `aw|${h.it.id}`)
+    if (h.len * sc < 80) once('warn', h.it.id, 'arrow-style', `an arrow ${num(h.len * sc)} px long; 80 px or more, ending 8-12 px from its target (D37)`, `al|${h.it.id}`)
+  }
+
+  // ---- D36, D42: panels (a box that holds text) and rings (a no-fill rect or `marks` box: a highlight or a frame)
+  const panels = [], rings = []
+  for (const it of items) {
+    const t = it.e.type
+    if (t === 'box') panels.push({ it, box: R(it.g), fill: ({ ink: DRAW?.PAPER, accent: DRAW?.GT, muted: DRAW?.SOFT, orange: '#fdf0e0' })[it.e.tone ?? 'accent'] ?? DRAW?.GT, sw: 3.5, own: true })
+    if (t === 'rect' && it.g.w > 0 && it.e.stroke !== null && !(it.g.w >= 1800 && it.g.h >= 1000)) (it.g.outline ? rings : panels).push({ it, box: R(it.g), fill: it.e.fill, sw: it.e.sw ?? 3.5, opacity: Number(it.e.fillOpacity ?? it.e['fill-opacity'] ?? 1) })
+    const markSets = t === 'marks' ? [{ e: it.e, m: ID }] : t === 'pictureGroup' ? (it.e.children ?? []).filter(c => c.type === 'marks').map(c => ({ e: c, m: poseMatrix(it.e.pose) })) : []
+    for (const { e, m } of markSets) for (const mk of e.marks ?? []) {
+      if (mk.kind !== 'box' || ![mk.x, mk.y, mk.w, mk.h].every(Number.isFinite)) continue
+      const box = mBox(m, [mk.x, mk.y, mk.w, mk.h]), clear = !rgba(mk.fill ?? 'clear')
+      if (box[2] >= 1800 && box[3] >= 1000) continue
+      ;(clear ? rings : panels).push({ it, box, fill: mk.fill, sw: (mk.sw ?? 3) * mScale(m), mark: true })
+    }
+  }
+  const allText = items.flatMap(it => it.tx.map(t => ({ t, it })))
+  const holds = (p, x) => pt(centre(x.t.box), p.box) && (p.own ? x.it === p.it : true)
+  for (const p of panels) {
+    if (!allText.some(x => holds(p, x) && (p.own || x.it !== p.it || p.mark))) continue
+    const sc = scaleIn(p.it), tint = tintOf(p.fill, p.opacity ?? 1)
+    const why = []
+    if (tint < 0.10 && !isLookTint(p.fill)) why.push(`its fill is about ${num(tint * 100)}% accent tint`)
+    if (p.sw * sc < 3 - 0.05) why.push(`its border is ${(p.sw * sc).toFixed(1)} px`)
+    if (why.length) once('warn', p.it.id, 'box-style', `a box holding text: ${why.join(' and ')}; one box style: accent tint 10-14% (or the look's tint), 3 px border at about 60% accent, radius 20, a coloured role tab (D36)`, `bs|${p.it.id}`)
+  }
+  states.forEach((st, i) => {
+    const sc = camScale(views[i])
+    for (const r of [...rings, ...panels.filter(p => p.mark)].filter(r => st.includes(r.it))) {
+      // edge-crosses-text for texts the geometry pass above does not see (text inside pictures) and for every `marks` box
+      for (const B of st) {
+        if (B === r.it) continue
+        for (const t of B.tx) {
+          if (!r.mark && B.g?.textBoxes?.length) continue
+          const tr = inset(t.box, 2)
+          if (hit(r.box, tr) && !inside(tr, r.box, 4) && !inside(r.box, tr, 0)) once('error', r.it.id, 'edge-crosses-text', `its edge cuts through the text "${t.text.slice(0, 32)}" of "${B.id}"`, `ed|${r.it.id}|${B.id}`)
+        }
+      }
+      // highlight-clearance for every ring: what it frames keeps 24 px (rendered) from its edge
+      if (!rings.includes(r)) continue
+      const inner = st.filter(o => o !== r.it).flatMap(o => [...o.tx.map(t => ({ o, b: t.box })), ...(looseBox(o) && !['connector'].includes(o.g?.kind) && !(o.e.type === 'rect' && o.g.outline) ? [{ o, b: looseBox(o) }] : [])]).filter(x => inside(x.b, inset(r.box, -1)))
+      const best = inner.map(x => ({ o: x.o, d: Math.min(x.b[0] - r.box[0], r.box[0] + r.box[2] - (x.b[0] + x.b[2]), x.b[1] - r.box[1], r.box[1] + r.box[3] - (x.b[1] + x.b[3])) * sc })).sort((a, b) => a.d - b.d)[0]
+      if (best && best.d < 24 && !padPairs.has(`${best.o.id}|${r.it.id}`)) once('error', r.it.id, 'highlight-clearance', `the frame or highlight edge is ${num(best.d)} px from "${best.o.id}"; keep 24 px or more clear on every side (D9, D42)`, `hc|${r.it.id}`)
+    }
+    // D42 label gaps: label to label 24 px, label to a panel it is not in 20 px (rendered). Lines of one paragraph are left alone.
+    const recs = st.flatMap(it => it.tx.filter(t => t.cls !== 'source').map(t => ({ t, it })))
+    for (let a = 0; a < recs.length; a++) for (let b = a + 1; b < recs.length; b++) {
+      const A = recs[a], B = recs[b]
+      if (A.it === B.it || hit(A.t.box, B.t.box)) continue
+      if (Math.abs(A.t.x - B.t.x) < 6 && Math.abs(A.t.size - B.t.size) < 1) continue
+      const gap = rectGap(A.t.box, B.t.box) * sc
+      if (gap < 24) once('warn', B.it.id, 'label-gap', `"${B.t.text.slice(0, 28)}" is ${num(gap)} px from "${A.t.text.slice(0, 28)}" ("${A.it.id}"); keep labels 24 px apart (D42)`, `lg|${[A.it.id, B.it.id].sort().join('|')}`)
+    }
+    for (const p of panels.filter(p => st.includes(p.it))) for (const x of recs) {
+      if (x.it === p.it || pt(centre(x.t.box), p.box) || hit(x.t.box, p.box)) continue
+      const gap = rectGap(x.t.box, p.box) * sc
+      if (gap < 20) once('warn', x.it.id, 'label-gap', `"${x.t.text.slice(0, 28)}" is ${num(gap)} px from the box "${p.it.id}"; keep 20 px from objects and panels (D42)`, `lp|${x.it.id}|${p.it.id}`)
+    }
+  })
 
   // ---- D9: highlight sequence (kit `focus` and raw rings), with times from plan.json when known
   const hl = []
@@ -497,6 +727,15 @@ for (const [icon, placements] of iconPlacements) {
     const frames = [...new Set(placements.values())]
     report('warn', 'project', icon, 'repeated-icon', `used in ${placements.size} distinct placements across ${frames.length} frame file(s): ${frames.join(', ')}`)
   }
+}
+// D38: the same credit in more than one scene of a section (sections start at a `section` scene or a `chapter` scene in plan.json)
+if (plan?.scenes && projectCredits.length) {
+  let sec = 0
+  const secOf = new Map()
+  for (const sc of plan.scenes) { if (sc.slide?.layout === 'section' || sc.slide?.chapter) sec++; secOf.set(sc.slideId ?? sc.slide?.id, sec) }
+  const seen = new Map()
+  for (const c of projectCredits) { const k = `${secOf.get(c.frame) ?? '?'}|${c.key}`; if (!seen.has(k)) seen.set(k, { text: c.text, frames: new Set() }); seen.get(k).frames.add(c.frame) }
+  for (const { text, frames } of seen.values()) if (frames.size > 1) report('warn', 'project', '-', 'credit', `the credit "${text.slice(0, 40)}" appears in ${frames.size} scenes of one section (${[...frames].slice(0, 5).join(', ')}); once per source per section, and not after the voice has named it (D38)`)
 }
 const { total, cards, seconds, cardSeconds } = pictureStates
 const stateShare = total ? cards / total : 0

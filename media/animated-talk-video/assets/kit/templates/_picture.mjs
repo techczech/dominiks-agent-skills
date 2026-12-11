@@ -15,10 +15,11 @@ const seq = (n, f) => Array.from({length:n},(_,i)=>f(i)).join('')
 const local = (x,y,scale,body) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`
 const part = (id, body) => `<g id="${id}">${body}</g>`
 const linePath = pts => pts.map(([x,y],i)=>`${i?'L':'M'}${n(x)} ${n(y)}`).join('')
-const arrow = (a,b,ink='teal',dash='') => {
-  const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
-  const side=t=>[n(b[0]-17*Math.cos(angle+t)),n(b[1]-17*Math.sin(angle+t))]
-  return line(a,b,ink,4,dash)+stroke(`M${side(-.54)}L${b}L${side(.54)}`,ink)
+// D37: an arrow is 6 px by default, its head 30 px along each side (about 27 px long and 27 px wide); axes pass a thinner sw
+const arrow = (a,b,ink='teal',dash='',sw=6) => {
+  const angle=Math.atan2(b[1]-a[1],b[0]-a[0]), hl=Math.max(30,sw*5)
+  const side=t=>[n(b[0]-hl*Math.cos(angle+t)),n(b[1]-hl*Math.sin(angle+t))]
+  return line(a,b,ink,sw,dash)+stroke(`M${side(-.47)}L${b}L${side(.47)}`,ink,sw)
 }
 
 function photo(e,id) {
@@ -27,7 +28,7 @@ function photo(e,id) {
   return `<defs><clipPath id="${id}-mat"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs>`
     + `<g clip-path="url(#${id}-mat)"><image href="${esc(e.src)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid ${mode}"/></g>`
     + (e.frame===false?'':rect(x,y,w,h,'clear','hair',0,1))
-    + (e.credit?label(e.credit,x+w,y+h+27,e.creditSize??26,'muted','end',false,'source'):'')
+    + (e.credit?label(e.credit,1800,990,e.creditSize??28,'muted','end',false,'source'):'')   // D38: the one credit slot, bottom right
 }
 
 // Estimate text widths for a deterministic SVG wrap. Word backgrounds, connector anchors and text
@@ -76,7 +77,7 @@ function wordBars(e,id) {
       +(outline?part(`${id}-guess-${i}`,rect(x-10,yy-spacing*.43,labelW-20,spacing*.86,'clear','umber',8,2)+
         (row.guess?label('our guess',x+w-133,yy+size*.29,31,'umber','start',false,'axis') : '')):''))
   }).join('')
-  return line([x+labelW,y],[x+labelW,y+h],'hair',1)+body+(e.source?label(e.source,x,y+h+35,e.sourceSize??26,'muted','start',false,'source'):'')
+  return line([x+labelW,y],[x+labelW,y+h],'hair',1)+body+(e.source?label(e.source,1800,990,e.sourceSize??28,'muted','end',false,'source'):'')
 }
 
 export function plot(e,id) {
@@ -212,14 +213,14 @@ function clock(e) {
 }
 function links(e,id) {
   return e.links.map((l,i)=>{
-    const {a,b,bend=0,control,ink='teal',dash,width=4,head=false}=l
+    const {a,b,bend=0,control,ink='teal',dash,head=false}=l, width=l.width??(head?6:4)   // D37: a link with a head is an arrow, 6 px
     if (control) {
       const [c,d]=control
       const tangent=Math.atan2(b[1]-d[1],b[0]-d[0])
       return part(`${id}-link-${i}`,stroke(`M${a}C${c} ${d} ${b}`,ink,width,dash)
-        +(head?D.arrowHead(...b,tangent,colour(ink),width,16):''))
+        +(head?D.arrowHead(...b,tangent,colour(ink),width,30):''))
     }
-    if (!bend) return part(`${id}-link-${i}`,head?arrow(a,b,ink,dash):line(a,b,ink,width,dash))
+    if (!bend) return part(`${id}-link-${i}`,head?arrow(a,b,ink,dash,width):line(a,b,ink,width,dash))
     return part(`${id}-link-${i}`,stroke(`M${a}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+bend} ${b}`,ink,width,dash))
   }).join('')
 }
@@ -241,7 +242,7 @@ function marks(e,id) {
 function timeline(e,id) {
   const {x=120,y=530,w=1680,start,end,events=[]}=e
   const pos=t=>x+(t-start)*w/(end-start)
-  return arrow([x,y],[x+w,y],'ink')+events.map(([time,name,ink,labelLift=0,display=time,offset=65],i)=>part(`${id}-event-${i}`,
+  return arrow([x,y],[x+w,y],'ink','',4)+events.map(([time,name,ink,labelLift=0,display=time,offset=65],i)=>part(`${id}-event-${i}`,
     circ(pos(time),y,11,ink??'teal','paper',3)+label(display,pos(time),y+offset,e.size??39,'ink','middle',false,'axis')
     +(name? label(name,pos(time),y-36-labelLift,e.size??39,ink??'teal','middle'):''))).join('')
 }

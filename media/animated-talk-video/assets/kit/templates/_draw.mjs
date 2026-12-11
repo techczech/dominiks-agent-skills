@@ -51,12 +51,12 @@ export const lines = (x, y, rows, size = 28, step = null, weight = 400, fill = I
 export const g = (id, parts, extra = '') => `<g id="${id}"${extra ? ' ' + extra : ''}>${[].concat(parts).join('')}</g>`
 // Arrows end in a solid head sized to the stroke (13 Nov: "ugly indistinct arrows"): the line stops at the head's base so the tip stays sharp.
 export function arrowHead(x2, y2, an, stroke = INK, sw = SW, head = 16) {
-  const L = Math.max(head, sw * 7), W = L * 0.45
+  const L = Math.max(head, sw * 5), W = L * 0.45   // D37: with sw 6, a head 30 px long and 27 px wide
   const bx = x2 - L * Math.cos(an), by = y2 - L * Math.sin(an), nx = -Math.sin(an) * W, ny = Math.cos(an) * W
   return path(`M${x2} ${y2} L${(bx + nx).toFixed(1)} ${(by + ny).toFixed(1)} L${(bx - nx).toFixed(1)} ${(by - ny).toFixed(1)} Z`, stroke, stroke, 1)
 }
 export function arrow(x1, y1, x2, y2, stroke = INK, sw = SW, head = 16, dash = null) {
-  const an = Math.atan2(y2 - y1, x2 - x1), L = Math.max(head, sw * 7) * 0.8
+  const an = Math.atan2(y2 - y1, x2 - x1), L = Math.max(head, sw * 5) * 0.8
   return line(x1, y1, x2 - L * Math.cos(an), y2 - L * Math.sin(an), stroke, sw, dash) + arrowHead(x2, y2, an, stroke, sw, head)
 }
 
@@ -228,7 +228,7 @@ export function agentWindow(id, x, y, w, h, o = {}) {
 // A tool call: dashed green arrow leaving the agent, with a chip naming the tool.
 export function toolArrow(id, x1, y1, x2, y2, o = {}) {
   const { label = null, ic = null, lx = null, ly = null, size = 26 } = o
-  let s = arrow(x1, y1, x2, y2, GREEN, 4, 18, '14 10')
+  let s = arrow(x1, y1, x2, y2, GREEN, 6, 30, '14 10')
   if (label) s += chip(lx ?? (x1 + x2) / 2, ly ?? (y1 + y2) / 2, label, size, { ic, fill: GT, stroke: GREEN })
   return g(id, s)
 }
@@ -772,7 +772,7 @@ const wantG = e => G.wants(e)
 const TONES = () => ({ ink: [PAPER, INK], accent: [GT, GREEN], muted: [SOFT, HAIR], orange: ['#fdf0e0', ORANGE] })
 // box: a labelled box (D2). Label centred both ways, 28 px or more to the border, auto-fitted 44-56 px; optional icon above (or left in a low box).
 export function boxEl(id, e) {
-  const L = G.boxLayout(e), [fill, stroke] = TONES()[e.tone ?? 'ink'] ?? TONES().ink
+  const L = G.boxLayout(e), [fill, stroke] = TONES()[e.tone ?? 'accent'] ?? TONES().accent   // D36: one box style, the accent tint by default
   if (!L.lab.fits) ctxState.warn(`${ctxState.el ?? id}: label "${String(e.text).slice(0, 40)}" does not fit ${e.w} x ${e.h} at 44 px; shorten it or make the box larger`)
   let s = rect(e.x, e.y, e.w, e.h, 24, fill, stroke, 3.5)
   if (L.iconBox) s += icon(e.icon, L.iconBox[0], L.iconBox[1], L.iconBox[2], stroke === HAIR ? MUTED : stroke, 2)
@@ -799,7 +799,7 @@ export function quoteEl(id, e) {
   return g(id, s)
 }
 
-// stat / stats (D12): a big number in the accent, bold, about 150 px; the label 48 px; no box.
+// stat / stats (D12): a big number in the accent, bold, about 150 px; the label 52 px (D33); no box.
 export function statEl(id, e) {
   const L = G.statsLayout(e), want = wantG(e)
   let s = ''
@@ -872,8 +872,8 @@ export function cycleEl(id, e) {
     if (lay.iconBox) s += icon(b.nd.icon, lay.iconBox[0], lay.iconBox[1], lay.iconBox[2], GREEN, 2)
     s += lay.textBoxes.map(t => tbText(t, 500)).join('')
   })
-  L.arrows.forEach((a, i) => { if (want(`step:${i}`)) s += arrow(a[0], a[1], a[2], a[3], INK, 4, 22) })
-  if (L.ret && want('return')) s += path(L.ret.d_path, 'none', INK, 4) + arrowHead(L.ret.ex, L.ret.by, -Math.PI / 2, INK, 4, 22)
+  L.arrows.forEach((a, i) => { if (want(`step:${i}`)) s += arrow(a[0], a[1], a[2], a[3], INK, 6, 30) })
+  if (L.ret && want('return')) s += path(L.ret.d_path, 'none', INK, 6) + arrowHead(L.ret.ex, L.ret.by, -Math.PI / 2, INK, 6, 30)
   if (L.label && want('label')) s += tbText(L.label, 500, INK)
   return g(id, s)
 }
@@ -887,14 +887,14 @@ export function focusEl(id, e, target) {
   return g(id, rect(x, y, w, h, 24, ORANGE, ORANGE, 4, 'fill-opacity="0.12"'))
 }
 
-// pointer (D8): a thin arrow (4 px, ink or the accent), a small head, curved when diagonal, ending 16 px short of its target.
+// pointer (D8, D37): an arrow 6 px wide, ink or the accent, a head 30 px long, curved when diagonal, ending short of its target.
 //   from [x, y]; to = element id of this frame or [x, y]; label = a short text at the tail; color "ink" (default) | "accent"
 export function pointerEl(id, e, target) {
   if (typeof e.to === 'string' && !target) { ctxState.warn(`${ctxState.el ?? id}: pointer target "${e.to}" is not an element of this frame`); return '' }
   const P = G.pointerLayout(e, target), col = e.color === 'accent' ? ORANGE : (e.color && e.color !== 'ink' ? e.color : INK)
   const an = Math.atan2(P.tu[1], P.tu[0])
-  let s = path(`M${num(P.from[0])} ${num(P.from[1])} Q${num(P.ctrl[0])} ${num(P.ctrl[1])} ${num(P.end[0] - 14 * Math.cos(an))} ${num(P.end[1] - 14 * Math.sin(an))}`, 'none', col, 4)
-  s += arrowHead(P.end[0], P.end[1], an, col, 4, 22)
+  let s = path(`M${num(P.from[0])} ${num(P.from[1])} Q${num(P.ctrl[0])} ${num(P.ctrl[1])} ${num(P.end[0] - 20 * Math.cos(an))} ${num(P.end[1] - 20 * Math.sin(an))}`, 'none', col, 6)
+  s += arrowHead(P.end[0], P.end[1], an, col, 6, 30)
   if (P.label) s += tbText(P.label, 500, INK)
   return g(id, s)
 }

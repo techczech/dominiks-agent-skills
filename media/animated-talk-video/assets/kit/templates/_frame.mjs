@@ -121,7 +121,7 @@ export const TYPES = {
   rect: (e) => D.rect(e.x, e.y, e.w, e.h, P(e, 'r', 0), e.fill ?? 'none', e.stroke === null ? null : (e.stroke ?? D.INK), P(e, 'sw', D.SW)),
   circle: (e) => D.circle(e.x, e.y, e.r, e.fill ?? 'none', e.stroke === null ? null : (e.stroke ?? D.INK), P(e, 'sw', D.SW)),
   line: (e) => D.line(e.x1, e.y1, e.x2, e.y2, e.color ?? D.INK, P(e, 'sw', D.SW), e.dash ?? null),
-  arrow: (e) => D.arrow(e.x1, e.y1, e.x2, e.y2, e.color ?? D.INK, P(e, 'sw', D.SW), 16, e.dash ?? null),
+  arrow: (e) => D.arrow(e.x1, e.y1, e.x2, e.y2, e.color ?? D.INK, P(e, 'sw', 6), 30, e.dash ?? null),   // D37: 6-8 px, head 30 px
   // an external picture (screenshot, the talk's chart PNG, a widget still): path relative to the project, kept as an <image>
   image: (e) => `<image href="${String(e.src).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" x="${e.x ?? 0}" y="${e.y ?? 0}" width="${e.w ?? 1920}" height="${e.h ?? 1080}" preserveAspectRatio="xMidYMid meet"/>`
 }

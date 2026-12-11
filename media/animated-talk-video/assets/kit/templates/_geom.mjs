@@ -58,7 +58,7 @@ export const wants = e => name => {
 // ---------------------------------------------------------------- label fitting (box, cycle node)
 // The largest size in [min, max] at which `text` wraps into w x h (after padding), centred both ways. Returns lines, size, line height.
 export function fitLabel(text, w, h, o = {}) {
-  const { min = 44, max = 56, pad = 28, iconH = 0 } = o
+  const { min = 52, max = 64, pad = 28, iconH = 0 } = o   // D33: labels 52 px or more
   const iw = w - 2 * pad, ih = h - 2 * pad - (iconH ? iconH + 16 : 0)
   for (let s = max; s >= min; s -= 2) {
     const lines = wrap(text, s, iw), lh = Math.round(s * 1.2)
@@ -126,7 +126,7 @@ export function quoteLayout(e) {
   let size = e.size ?? (len < 90 ? 80 : len < 170 ? 72 : 64)
   size = Math.max(64, Math.min(80, size))
   let lines = wrap(e.text, size, textW)
-  const lh = Math.round(size * 1.24), srcSize = 34, gap = 44
+  const lh = Math.round(size * 1.24), srcSize = 44, gap = 44   // D33: other text 44 px or more
   const src = e.source ? '— ' + String(e.source).toUpperCase() + (e.date ? ' · ' + String(e.date).toUpperCase() : '') : ''
   const blockH = lines.length * lh + (src ? gap + srcSize : 0)
   const ty = e.y ?? Math.max(100, Math.round((1080 - blockH) / 2) - 20)
@@ -159,7 +159,7 @@ export function statsLayout(e) {
     const cx = e.type === 'stat' ? (e.x ?? 960) : X + i * (colW + 60) + colW / 2
     const cy = e.type === 'stat' ? (e.y ?? y) : y
     const vs = Math.max(96, Math.min(e.size ?? 150, Math.floor((colW * 0.94) / Math.max(0.5, emOf(it.value) * 1.06))))
-    const ls = 48, lines = wrap(it.label ?? '', ls, colW)
+    const ls = 52, lines = wrap(it.label ?? '', ls, colW)   // D33: labels 52 px or more
     const vBase = cy + vs * 0.8, vt = tb(cx, vBase, it.value, vs, 'middle', { weight: 700, face: 'display' })
     const lts = lines.map((l, k) => tb(cx, vBase + 28 + ls * 0.8 + k * Math.round(ls * 1.2), l, ls, 'middle'))
     return { cx, cy, vs, ls, lines, vBase, vt, lts }
@@ -266,7 +266,7 @@ export function stepsLayout(e) {
 export function textblockLayout(e) {
   const align = e.align ?? 'middle', pic = e.picture, imgPic = pic && isImageSrc(pic)
   const picW = !pic ? 0 : imgPic ? 640 : 240, picH = !pic ? 0 : imgPic ? 360 : 240, picGap = pic ? 56 : 0
-  const sized = (e.lines ?? []).map(l => typeof l === 'string' ? { text: l } : l).map(r => ({ ...r, size: r.size ?? 56 }))
+  const sized = (e.lines ?? []).map(l => typeof l === 'string' ? { text: l } : l).map(r => ({ ...r, size: r.size ?? 64 }))   // D33: prose target 64-80 px
   const flat = sized.flatMap(r => wrap(r.text, r.size, Math.min(e.measure ?? MEASURE_CAP, MEASURE_EM * r.size)).map(l => ({ ...r, text: l })))
   const gapOf = s => Math.round(s * 1.3)
   const total = flat.reduce((a, r) => a + gapOf(r.size), 0) + picH + picGap
@@ -307,7 +307,7 @@ export function cycleLayout(e) {
     const ctrl = d * 4 / 3                                   // a cubic with both controls at depth `ctrl` reaches 3/4 of it
     ret = { sx, ex, by, d, ctrl, low: by + d, d_path: `M${sx} ${by} C${sx} ${by + ctrl} ${ex} ${by + ctrl} ${ex} ${by + 24}` }
     if (e.returnLabel) {
-      const ls = 44, lt = tb((sx + ex) / 2, by + d + 24 + ls * ASC, e.returnLabel, ls, 'middle')
+      const ls = 52, lt = tb((sx + ex) / 2, by + d + 24 + ls * ASC, e.returnLabel, ls, 'middle')
       label = lt
     }
   }
@@ -526,7 +526,7 @@ export function bbox(e, ctx = {}) {
       case 'rect': return { ...box(e.x, e.y, e.w, e.h), kind: 'container', textBoxes: [], solids: [], segs: [], outline: (e.fill ?? 'none') === 'none' }
       case 'circle': return { ...box(e.x - e.r, e.y - e.r, 2 * e.r, 2 * e.r), kind: 'container', textBoxes: [], solids: [], segs: [], outline: (e.fill ?? 'none') === 'none' }
       case 'line': case 'arrow': {
-        const sw = e.sw ?? 3.5
+        const sw = e.sw ?? (t === 'arrow' ? 6 : 3.5)
         return { x: Math.min(e.x1, e.x2), y: Math.min(e.y1, e.y2), w: Math.abs(e.x2 - e.x1), h: Math.abs(e.y2 - e.y1), kind: 'connector', textBoxes: [], solids: [], segs: [[e.x1, e.y1, e.x2, e.y2]], connector: { sw, color: e.color, dash: e.dash ?? null, arrow: t === 'arrow' } }
       }
       case 'image': return { ...box(e.x ?? 0, e.y ?? 0, e.w ?? 1920, e.h ?? 1080), kind: 'picture', textBoxes: [], solids: (e.w ?? 1920) >= 1900 ? [] : [R(e.x ?? 0, e.y ?? 0, e.w ?? 1920, e.h ?? 1080)], segs: [] }
@@ -540,7 +540,7 @@ export function bbox(e, ctx = {}) {
       case 'step': { const s = stepLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: s.solids, segs: [], parts: s.parts, screen: 'step' } }
       case 'steps': { const s = stepsLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'composite', textBoxes: s.textBoxes, solids: [], segs: [], parts: s.parts, screen: 'steps' } }
       case 'textblock': { const s = textblockLayout(e); return { x: s.x, y: s.y, w: s.w, h: s.h, kind: 'text', textBoxes: s.textBoxes, solids: s.solids, segs: [], parts: s.parts } }
-      case 'cycle': { const c = cycleLayout(e); return { x: c.x, y: c.y, w: c.w, h: c.h, kind: 'composite', textBoxes: c.textBoxes, solids: [], segs: c.segs, connector: { sw: 4, color: null, dash: null, arrow: true, own: true }, parts: c.parts } }
+      case 'cycle': { const c = cycleLayout(e); return { x: c.x, y: c.y, w: c.w, h: c.h, kind: 'composite', textBoxes: c.textBoxes, solids: [], segs: c.segs, connector: { sw: 6, color: null, dash: null, arrow: true, own: true }, parts: c.parts } }
       case 'stageMap': {
         const map = stageMapLayout(e)
         return { ...map.bounds, kind: 'composite', textBoxes: [], solids: [], segs: [], parts: map.parts }
@@ -565,7 +565,7 @@ export function bbox(e, ctx = {}) {
         const tg = typeof e.to === 'string' ? resolveTarget(e.to, ctx) : null
         const p = pointerLayout(e, tg)
         const xs = p.segs.flatMap(s => [s[0], s[2]]), ys = p.segs.flatMap(s => [s[1], s[3]])
-        return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), kind: 'connector', textBoxes: p.textBoxes, solids: [], segs: p.segs, connector: { sw: 4, color: e.color ?? null, dash: null, arrow: true, own: true }, target: tg, end: p.end }
+        return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), kind: 'connector', textBoxes: p.textBoxes, solids: [], segs: p.segs, connector: { sw: 6, color: e.color ?? null, dash: null, arrow: true, own: true }, target: tg, end: p.end }
       }
       default: return { x: e.x ?? 0, y: e.y ?? 0, w: 0, h: 0, kind: 'unknown', textBoxes: [], solids: [], segs: [] }
     }
@@ -606,8 +606,8 @@ export function resolveTarget(target, ctx = {}) {
 // seriesOpen / seriesClose: the opening and closing cards of a numbered series (paper and ink look: masthead in capitals over a heavy rule,
 // a huge day numeral in the accent, the term in heavy display type; the closing card puts the term over a short accent rule and the definition).
 // tokens: a row (wrapping into centred rows) of token chips, a leading space drawn as a muted middle dot, optional ids under the chips and a count.
-export const SERIES_OPEN = { left: 120, right: 1800, mastS: 38, mastBase: 148, ruleY: 180, numS: 620, numBase: 680, numRight: 1810, termS: 290, termMin: 120, termBase: 806, termLeft: 108, thinY: 947 }
-export const SERIES_CLOSE = { left: 300, w: 1320, termS: 150, termTop: 260, ruleW: 200, ruleH: 8, defS: 68, defLH: 1.22, mastS: 34, mastBase: 963 }
+export const SERIES_OPEN = { left: 120, right: 1800, mastS: 44, mastBase: 148, ruleY: 180, numS: 620, numBase: 680, numRight: 1810, termS: 290, termMin: 120, termBase: 806, termLeft: 108, thinY: 947 }
+export const SERIES_CLOSE = { left: 300, w: 1320, termS: 150, termTop: 260, ruleW: 200, ruleH: 8, defS: 68, defLH: 1.22, mastS: 44, mastBase: 963 }
 const heavyW = (s, size, track = -0.045) => twEst(s, size) * 1.06 + track * size * [...String(s)].length
 // Series defaults from look.json `series` (name, of, dayLabel); the frame's own fields win. setPalette(look) calls setSeriesDefaults.
 let SERIES_DEF = {}
@@ -652,7 +652,7 @@ export function seriesCloseLayout(e) {
 //          ids?: [n, ...] (shown under each chip), count?: { value, label } (one line under the chips), strong?: true (filled accent chips),
 //          groups?: [[i, j], ...] (focus targets group:k spanning chips i..j) }   parts: chip:i, id:i, count (group:k = chips i..j with their ids, tok:i = chip with its id are targets only); a gap of at least 60 px (TOKENS.groupGap) is kept at each group edge so a highlight clears the neighbours
 // chip text width: 0.9 x twEst, which runs about 15% wide for Geist medium (measured on the Day 1 stills)
-export const TOKENS = { size: 88, gap: 16, rowGap: 24, w: 1560, idS: 36, countS: 52, groupGap: 60 }
+export const TOKENS = { size: 88, gap: 16, rowGap: 24, w: 1560, idS: 44, countS: 52, groupGap: 60 }
 const tokenBody = s => { const t = String(s); return t.startsWith(' ') ? { lead: true, body: t.slice(1) } : { lead: false, body: t } }
 export function tokensLayout(e) {
   const T = TOKENS, size = e.size ?? T.size, gap = e.gap ?? T.gap, maxW = e.w ?? T.w, padX = e.padX ?? (e.plain ? 0 : Math.max(28, Math.round(size * 0.3))), padY = e.padY ?? (e.plain ? 0 : Math.max(20, Math.round(size * 0.26)))

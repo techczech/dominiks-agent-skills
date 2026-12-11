@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pre-release gate (decision D14). Read-only: writes nothing into the project.
-// usage: node tools/prerelease.mjs <project> [--mp4 file] [--overlap]      (from a project: node tools/prerelease.mjs .)
+// usage: node tools/prerelease.mjs <project> [--mp4 file] [--video file] [--overlap]      (from a project: node tools/prerelease.mjs .)
+//   --video <mp4>: also runs kit/tools/fill-check.py on that render (D34 frame fill; adds up to 2.5 minutes) and uses it as the MP4
 // Prints one line per check: `status  rule  check  detail` with status pass | warn | fail | not-run, then the rules it does not
 // check automatically. Exit 1 on any fail. Whole run stays under about 4 minutes (each step has a time cap).
 import { spawn } from 'node:child_process'
@@ -12,15 +13,17 @@ import { scanJumps } from './jump-scan.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2), pos = []
-let mp4Arg = null, checkOverlap = false
+let mp4Arg = null, checkOverlap = false, videoArg = null
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--mp4') mp4Arg = argv[++i]
+  else if (argv[i] === '--video') videoArg = argv[++i]
   else if (argv[i] === '--overlap') checkOverlap = true
   else pos.push(argv[i])
 }
 const proj = path.resolve(pos[0] ?? '.')
+if (videoArg && !mp4Arg) mp4Arg = videoArg
 const P = (...a) => path.join(proj, ...a)
-const t0 = Date.now(), BUDGET = 230000
+const t0 = Date.now(), BUDGET = 230000 + (videoArg ? 150000 : 0)
 const left = () => BUDGET - (Date.now() - t0)
 const rows = []
 const add = (status, rule, check, detail = '') => rows.push({ status, rule, check, detail })
@@ -361,6 +364,108 @@ function frameElements(frame) {
   }
 }
 
+
+// 6b. Section cards, scene changes, read floor, dwell, helper library (D39, D40, D41, D43; 11 Dec 2026, Day 12 v2 audit)
+{
+  const nW = t => String(t ?? '').trim().split(/\s+/).filter(Boolean).length
+  const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
+  // D39 section cards: a picture, no `quick`, hold = max(2.5 s, 1.2 s + 0.3 s per title word)
+  const isCard = s => (s.slide?.layout === 'section' && (s.slide?.variant ?? 'section') === 'section')
+  const chapterCard = (s, i) => i > 0 && s.slide?.chapter && !(s.units ?? []).length && s.slide?.role !== 'title'   // a card drawn as a frame (chapter, no builds)
+  const cards = scenes.filter(isCard)
+  if (!scenes.length) add('not-run', 'D39', 'section cards', 'no plan.json scenes')
+  else {
+    const bad = []
+    for (const s of cards) {
+      if (s.slide.quick) bad.push(`${s.slideId} uses quick: true (retired)`)
+      if (!s.slide.picture) bad.push(`${s.slideId} "${String(s.slide.title ?? '').slice(0, 40)}" has no picture`)
+      if (nW(s.slide.title) > 7) bad.push(`${s.slideId} title is ${nW(s.slide.title)} words (7 at most)`)
+    }
+    add(bad.length ? 'fail' : cards.length ? 'pass' : 'not-run', 'D39', 'section cards: picture, no quick, 7 words', bad.length ? `${bad.length} problem(s)${bad.slice(0, 6).map(b => '\n        ' + b).join('')}${bad.length > 6 ? `\n        ... +${bad.length - 6} more` : ''}\n        a section card centres its title over a picture covering 40% of the frame (slide.picture)` : cards.length ? `${cards.length} card(s)` : 'no section scenes')
+    const short = scenes.map((s, i) => ({ s, i })).filter(({ s, i }) => isCard(s) || chapterCard(s, i)).map(({ s }) => {
+      const need = Math.max(2.5, 1.2 + 0.3 * nW(s.slide?.title)), hold = s.end - s.start
+      return { s, need, hold }
+    }).filter(x => x.hold + 0.05 < x.need)
+    add(short.length ? 'fail' : 'pass', 'D39', 'section card hold', short.length ? `${short.length} card(s) held under max(2.5 s, 1.2 s + 0.3 s per title word)${short.slice(0, 6).map(x => `\n        ${x.s.slideId} at ${mmss(x.s.start)}: ${x.hold.toFixed(2)} s, needs ${x.need.toFixed(1)} s ("${String(x.s.slide?.title ?? '').slice(0, 40)}")`).join('')}${short.length > 6 ? `\n        ... +${short.length - 6} more` : ''}` : 'every card holds long enough')
+  }
+  // D40: scene changes animate; a cut is for a change of idea, not the default
+  {
+    const changes = scenes.slice(1).filter(s => !s.slide?.continues)
+    const isCut = tr => tr === 'cut' || ['cut', 'picture-cut'].includes(tr?.name) || (tr?.name === 'crossfade-cut' && (tr.dur ?? 0.5) <= 0.1)
+    const cuts = changes.filter(s => isCut(s.transition))
+    if (!changes.length) add('not-run', 'D40', 'scene changes animate', 'fewer than two scenes')
+    else add(cuts.length > changes.length / 2 ? 'warn' : 'pass', 'D40', 'scene changes animate', `${cuts.length} of ${changes.length} scene changes are cuts${cuts.length > changes.length / 2 ? '; scene changes animate (slide-fade or push-left), shared elements move from old to new; cut only on a change of idea' : ''}`)
+  }
+  // D41: readFloor never below the kit default without plan.json readFloorReason
+  {
+    const profile = plan?.profile ?? readJson(P('look.json'))?.profile
+    const def = profile === 'silent' ? 1.2 : 2
+    const low = scenes.filter(s => s.readFloor != null && +s.readFloor < def)
+    const why = typeof plan?.readFloorReason === 'string' && plan.readFloorReason.trim()
+    if (!scenes.length) add('not-run', 'D41', 'readFloor at the kit default', 'no plan.json scenes')
+    else add(low.length ? (why ? 'warn' : 'fail') : 'pass', 'D41', 'readFloor at the kit default', low.length ? `${low.length} scene(s) set readFloor below ${def} s (${low.slice(0, 6).map(s => `${s.slideId}=${s.readFloor}`).join(', ')})${why ? `; reason given: "${why.slice(0, 120)}" (repeat it in the build report)` : '; remove it, or give plan.json readFloorReason and repeat it in the build report'}` : `no scene below ${def} s`)
+  }
+  // D41 dwell: after each build, the state holds 1.0 s + 0.3 s per new word + 0.5 s per new diagram node; 4 s for a screenshot or chart
+  {
+    const TEXT_KEYS = new Set(['text', 'rows', 'lines', 'words', 'label', 'items', 'messages', 'value', 'caption', 'name', 'title', 'term', 'definition', 'query', 'returnLabel', 'lead', 'sub', 'cards', 'tags'])
+    const textsOf = (o, out = [], inText = false) => {
+      if (typeof o === 'string') { if (inText) out.push(o) }
+      else if (Array.isArray(o)) o.forEach(v => textsOf(v, out, inText))
+      else if (o && typeof o === 'object') { if (['source', 'axis'].includes(o.role)) return out; for (const [k, v] of Object.entries(o)) if (k !== 'children') textsOf(v, out, inText || TEXT_KEYS.has(k)); for (const c of o.children ?? []) textsOf(c, out, false) }
+      return out
+    }
+    const TEXTY = new Set(['text', 'lines', 'passage', 'textblock', 'quote', 'message'])
+    const NOT_NODE = new Set(['links', 'line', 'arrow', 'pointer', 'focus', 'tool', 'marks', 'rect', 'circle', 'floor', 'seriesOpen', 'seriesClose'])
+    const nodesOf = e => e.type === 'pictureGroup' ? (e.children ?? []).reduce((n, c) => n + nodesOf(c), 0)
+      : TEXTY.has(e.type) || NOT_NODE.has(e.type) || ['source', 'axis'].includes(e.role) ? 0
+      : ['tokens', 'cycle', 'stats', 'steps'].includes(e.type) ? Math.max(1, (e.items ?? e.nodes ?? []).length) : 1
+    const SHOT = e => ['image', 'chart', 'plot', 'wordBars'].includes(e.type) || (e.type === 'photo' && /screen|capture|shot|page|fig|chart|table/i.test(String(e.src ?? ''))) || (e.children ?? []).some(SHOT)
+    const short = []
+    let checked = 0
+    for (const s of narrated) {
+      const fr = frameOf(s)
+      if (!fr) continue
+      checked++
+      const builds = fr.builds ?? []
+      const groups = new Map()   // time -> build indices arriving together
+      builds.forEach((b, i) => { const t = s.units?.[i]?.t ?? (b.at == null ? null : s.start + b.at); if (t == null) return; const k = Math.round(t * 100) / 100; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i) })
+      const times = [...groups.keys()].sort((a, b) => a - b)
+      const stateAt = upTo => { const hidden = new Set(builds.slice(0, upTo + 1).flatMap(b => b.hide ?? [])); return [...(fr.elements ?? []), ...builds.slice(0, upTo + 1).flatMap(b => b.elements ?? [])].filter(e => !hidden.has(e.id)) }
+      const events = [{ t: s.start, added: fr.elements ?? [], upTo: -1 }, ...times.map(t => ({ t, added: groups.get(t).flatMap(i => builds[i].elements ?? []), upTo: Math.max(...groups.get(t)) }))]
+      let before = new Set()
+      events.forEach((ev, j) => {
+        const next = j + 1 < events.length ? events[j + 1].t : s.end
+        const shown = new Set(textsOf(stateAt(ev.upTo)).map(x => x.trim().toLowerCase()))
+        const fresh = [...new Set(textsOf(ev.added).map(x => x.trim().toLowerCase()))].filter(x => x && !before.has(x))
+        before = shown
+        const words = fresh.reduce((n, x) => n + nW(x), 0), nodes = ev.added.reduce((n, e) => n + nodesOf(e), 0)
+        if (!ev.added.length && j === 0) return
+        const need = Math.max(1.0 + 0.3 * words + 0.5 * nodes, ev.added.some(SHOT) ? 4 : 0), hold = next - ev.t
+        if (hold + 0.05 < need) short.push({ id: s.slideId, at: ev.t, hold, need, words, nodes })
+      })
+    }
+    short.sort((a, b) => (a.hold - a.need) - (b.hold - b.need))
+    if (!checked) add('not-run', 'D41', 'dwell after each build', 'no frames in plan.json scenes')
+    else add(short.length ? 'fail' : 'pass', 'D41', 'dwell after each build', short.length ? `${short.length} state(s) held under 1.0 s + 0.3 s per new word + 0.5 s per new node (4 s for a screenshot or chart); shortest against need:${short.slice(0, 8).map(x => `\n        ${x.id} ${mmss(x.at)}: ${x.hold.toFixed(2)} s, needs ${x.need.toFixed(1)} s (${x.words} new words, ${x.nodes} new nodes)`).join('')}${short.length > 8 ? `\n        ... +${short.length - 8} more` : ''}\n        pause the voice or merge builds` : `${checked} scene(s), every state holds long enough`)
+  }
+  // D43: no per-series helper library that bypasses kit elements (credits, "Illustration", raw arrows and boxes)
+  {
+    const dir = P('frames-src')
+    const files = existsSync(dir) ? readdirSync(dir).filter(f => /\.(mjs|js|cjs)$/.test(f)) : []
+    const hits = []
+    for (const f of files) {
+      const src = readFileSync(path.join(dir, f), 'utf8')
+      for (const m of src.matchAll(/(?:^|\n)\s*(?:export\s+)?(?:const|let|var|function)\s+(cite|illustration|arrow|box)\b\s*(?:=|\()/g)) {
+        const at = m.index + m[0].indexOf(m[1]), body = src.slice(at, at + 500).split(/\n(?=\s*(?:export\s+)?(?:const|let|var|function)\s)/)[0]
+        const name = m[1], raw = /type\s*:\s*['"](?:links|marks|text|rect|line)['"]/.test(body), source = /role\s*:\s*['"]source['"]/.test(body) || /\bcite\s*\(/.test(body)
+        if (name === 'illustration' || (name === 'cite' && source) || (['arrow', 'box'].includes(name) && raw)) hits.push(`${f}: ${name}`)
+      }
+    }
+    if (!files.length) add('not-run', 'D43', 'no helper library bypassing kit elements', 'no frames-src/')
+    else add(hits.length ? 'fail' : 'pass', 'D43', 'no helper library bypassing kit elements', hits.length ? `${hits.join('; ')}: credits, "Illustration" labels, raw arrows and boxes come from kit elements (photo credit, pointer or links with head, box); a composition the kit lacks becomes a kit element` : `${files.length} file(s), none`)
+  }
+}
+
 // 7. MP4
 {
   let mp4 = mp4Arg ? path.resolve(mp4Arg) : null
@@ -438,6 +543,25 @@ function frameElements(frame) {
   }
 }
 
+
+// 7b. Frame fill (D34): kit/tools/fill-check.py on the render given with --video
+if (videoArg) {
+  const own = P('kit/tools/fill-check.py'), fallback = path.resolve(here, '../assets/kit/tools/fill-check.py')
+  const tool = existsSync(own) ? own : fallback
+  const mp4 = path.resolve(videoArg)
+  if (!existsSync(mp4)) add('not-run', 'D34', 'frame fill', `${mp4} not found`)
+  else if (!plan) add('not-run', 'D34', 'frame fill', 'no plan.json')
+  else {
+    const look = existsSync(P('look.json')) ? ['--look', P('look.json')] : []
+    const r = await run('python3', ['-I', tool, mp4, '--plan', P('plan.json'), ...look], 150000)
+    if (r.skipped || ![0, 1].includes(r.status)) add('not-run', 'D34', 'frame fill', r.skipped ?? (lines(r.stderr).slice(-1)[0] || `exit ${r.status}`))
+    else {
+      const out = lines(r.stdout), fails = out.filter(l => /^fail\b/.test(l)), sum = out.filter(l => /^checked\b/.test(l)).pop() ?? ''
+      add(fails.length ? 'fail' : 'pass', 'D34', 'frame fill', `${sum}${fails.slice(0, 8).map(l => '\n        ' + l).join('')}${fails.length > 8 ? `\n        ... +${fails.length - 8} more: python3 kit/tools/fill-check.py ${path.basename(mp4)} --plan plan.json` : ''}`)
+    }
+  }
+}
+
 // 8. Companion
 {
   if (!existsSync(P('companion.json'))) add('not-run', 'N63', 'companion page', 'no companion.json')
@@ -451,7 +575,22 @@ function frameElements(frame) {
   }
 }
 
-// 9. Deny list
+// 9. Banned credit and caption words (D38), always; then the project's own deny list
+{
+  const BANNED = /\billustrations?\b|\bschematic\b|context:|\bmotif\b|teaching example|\bday \d+\b/i
+  const screenStrings = (o, out, f, k = '') => {
+    if (typeof o === 'string') { if (!SKIP.has(k) && o.length > 1) out.push({ f, t: o }) }
+    else if (Array.isArray(o)) o.forEach(v => screenStrings(v, out, f, k))
+    else if (o && typeof o === 'object' && !['seriesOpen', 'seriesClose'].includes(o.type)) for (const [kk, v] of Object.entries(o)) screenStrings(v, out, f, kk)
+    return out
+  }
+  const hay = [...frameFiles.flatMap(f => screenStrings(readJson(f), [], path.basename(f))), ...planTitles]
+  if (!hay.length) add('not-run', 'D38', 'banned credit and caption words', 'no frames or titles')
+  else {
+    const hits = hay.filter(x => BANNED.test(x.t)).map(x => `"${x.t.slice(0, 50)}" in ${x.f}`)
+    add(hits.length ? 'fail' : 'pass', 'D38', 'banned credit and caption words', hits.length ? `${hits.length} on-screen string(s) with production or framing wording (Illustration, schematic, context:, motif, teaching example, Day N): ${hits.slice(0, 5).join('; ')}${hits.length > 5 ? ` (+${hits.length - 5})` : ''}` : `${hay.length} string(s), none`)
+  }
+}
 {
   const dl = P('prerelease-deny.txt')
   if (!existsSync(dl)) add('not-run', 'N78', 'private-string deny list', 'no prerelease-deny.txt in the project (optional)')

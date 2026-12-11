@@ -367,7 +367,7 @@ function frameElements(frame) {
 
 // 6b. Section cards, scene changes, read floor, dwell, helper library (D39, D40, D41, D43; 11 Dec 2026, Day 12 v2 audit)
 {
-  const nW = t => String(t ?? '').trim().split(/\s+/).filter(Boolean).length
+  const nW = t => String(t ?? '').trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length   // glyphs (chess pieces, ticks) are pictures, not words to read
   const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
   // D39 section cards: a picture, no `quick`, hold = max(2.5 s, 1.2 s + 0.3 s per title word)
   const isCard = s => (s.slide?.layout === 'section' && (s.slide?.variant ?? 'section') === 'section')
@@ -448,7 +448,7 @@ function frameElements(frame) {
     if (!checked) add('not-run', 'D41', 'dwell after each build', 'no frames in plan.json scenes')
     else add(short.length ? 'fail' : 'pass', 'D41', 'dwell after each build', short.length ? `${short.length} state(s) held under 1.0 s + 0.3 s per new word + 0.5 s per new node (4 s for a screenshot or chart); shortest against need:${short.slice(0, 8).map(x => `\n        ${x.id} ${mmss(x.at)}: ${x.hold.toFixed(2)} s, needs ${x.need.toFixed(1)} s (${x.words} new words, ${x.nodes} new nodes)`).join('')}${short.length > 8 ? `\n        ... +${short.length - 8} more` : ''}\n        pause the voice or merge builds` : `${checked} scene(s), every state holds long enough`)
   }
-  // D43: no per-series helper library that bypasses kit elements (credits, "Illustration", raw arrows and boxes)
+  // D43: no per-series helper library that bypasses kit elements (credits, "Illustration", raw arrows and boxes); an arrow helper that returns `links` with `head: true` is the kit element
   {
     const dir = P('frames-src')
     const files = existsSync(dir) ? readdirSync(dir).filter(f => /\.(mjs|js|cjs)$/.test(f)) : []
@@ -457,7 +457,7 @@ function frameElements(frame) {
       const src = readFileSync(path.join(dir, f), 'utf8')
       for (const m of src.matchAll(/(?:^|\n)\s*(?:export\s+)?(?:const|let|var|function)\s+(cite|illustration|arrow|box)\b\s*(?:=|\()/g)) {
         const at = m.index + m[0].indexOf(m[1]), body = src.slice(at, at + 500).split(/\n(?=\s*(?:export\s+)?(?:const|let|var|function)\s)/)[0]
-        const name = m[1], raw = /type\s*:\s*['"](?:links|marks|text|rect|line)['"]/.test(body), source = /role\s*:\s*['"]source['"]/.test(body) || /\bcite\s*\(/.test(body)
+        const name = m[1], raw = /type\s*:\s*['"](?:marks|text|rect|line)['"]/.test(body) || (/type\s*:\s*['"]links['"]/.test(body) && !/head\s*:\s*true/.test(body)), source = /role\s*:\s*['"]source['"]/.test(body) || /\bcite\s*\(/.test(body)
         if (name === 'illustration' || (name === 'cite' && source) || (['arrow', 'box'].includes(name) && raw)) hits.push(`${f}: ${name}`)
       }
     }

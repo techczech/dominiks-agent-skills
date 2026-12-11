@@ -203,9 +203,14 @@ export function render(slide, ctx) {
     }
     // 11 Dec 2026 (D40): when a build swaps content, new items fade in only after the old ones have gone (0.3 s), so old and
     // new text never overlap mid-swap; glided items replace their old copy at once.
+    // Glided items move together (no stagger): a staggered re-layout crosses items over each other (Day 12 v3, 26 tokens over 4 s).
     const swap = !bd.cut && bd.hide.some(h => !bd.glide.includes(h))
+    // New items also wait for a glide to clear (0.55 s), so a title rising from the centre never passes behind them.
+    const gliding = bd.items.some(it => String(it.motion).startsWith('glide'))
+    let k = 0
     bd.items.forEach((it, j) => {
-      const at = t + j * bd.stagger + (swap && !String(it.motion).startsWith('glide') ? 0.3 : 0)
+      const glided = String(it.motion).startsWith('glide')
+      const at = t + (glided ? 0 : k++ * bd.stagger) + (glided ? 0 : Math.max(swap ? 0.3 : 0, gliding ? 0.55 : 0))
       // Cut groups start hidden in CSS. A sub-frame tween preserves timing on arbitrary seeks.
       js += bd.cut
         ? `tl.fromTo(${q(it.id)}, { opacity: 0 }, { opacity: 1, duration: 0.001, ease: "none", immediateRender: false }, ${f2(at)});\n`

@@ -5,7 +5,8 @@
 
 One still per build state: 0.6 s after the scene's incoming move has settled, and 0.6 s after each unit time (a build), skipping any
 sample that would land after the next build or the scene end. Scenes whose slide layout is section, title, closing or quote, and
-scenes without narration, are skipped. A folder of stills is read instead of the MP4 when given: each file name carries its time in
+scenes without narration, are skipped, and so are states marked as a title arriving large (D35): a plan unit with
+`"state": "title"`, or `slide.firstState: "title"` for a scene's opening state. A folder of stills is read instead of the MP4 when given: each file name carries its time in
 seconds as its first number (t0012.60.png, 12.6.jpg); stills in skipped scenes are left out.
 
 Per still, inside the safe area (x 120-1800, y 70-990 on the 1920x1080 canvas; the caption band below y 990 is never counted):
@@ -59,9 +60,15 @@ def sample_times(plan):
         start, end = float(s['start']), float(s['end'])
         settled = start + (transition_dur(s.get('transition')) if i else 0)
         events = sorted({float(u['t']) for u in s.get('units', []) if u.get('t') is not None and start <= float(u['t']) < end})
+        # a state that is only a title arriving large (D35) is a title card: units[].state == 'title', slide.firstState == 'title'
+        titled = {round(float(u['t']), 3) for u in s.get('units', []) if u.get('state') == 'title' and u.get('t') is not None}
+        if (s.get('slide') or {}).get('firstState') == 'title':
+            titled.add(round(start, 3))
         bounds = events + [end]
         states = [(start, bounds[0])] + [(e, bounds[j + 1]) for j, e in enumerate(events)]
         for t0, t1 in states:
+            if round(t0, 3) in titled:
+                continue
             t = max(t0, settled) + SETTLE
             if t >= t1 - 0.05:                # the next build comes first: take the middle of the state if it lasts at all
                 if t1 - max(t0, settled) < 0.3:

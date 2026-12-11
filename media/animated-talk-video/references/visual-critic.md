@@ -8,7 +8,7 @@ Dominik's request (5 Dec 2026): "spin up a critic subagent that will always look
 2. the `designing-instructional-videos` skill (review gate).
 3. `animated-talk-video` `SKILL.md`, "His repeated comments", and rule N82 in `references/rules.md`.
 4. The script, and his comments for this video if any (`review/framejam-*.md`).
-5. Rules D33-D43 in `references/rules.md` (the measured numbers below come from them).
+5. Rules D33-D44 in `references/rules.md` (the measured numbers below come from them).
 
 ## Scope and viewing (11 Dec 2026, after Day 12 v2: the critics passed what he then called "tiny text" and asked for more "Illustration" credits)
 

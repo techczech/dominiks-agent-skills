@@ -193,7 +193,7 @@ export function frameToSvg(frame, opts = {}) {
     })
     for (const h of b.hide ?? []) if (![...seen].includes(h)) warn(`build ${i + 1} hides "${h}", which is not an element`)
     if (!b.cue && b.at == null) warn(`build ${i + 1} has no cue (words) and no at (seconds); it will be spread by the planner`)
-    return { cue: b.cue ?? b.text ?? `build ${i + 1}`, at: b.at ?? null, items, hide: b.hide ?? [], dim: b.dim ?? {}, actions: b.actions ?? [], stagger: b.stagger ?? 0.14, zoom: b.zoom, cut: b.cut === true, view: b.view, glide: b.glide ?? [] }
+    return { cue: b.cue ?? b.text ?? `build ${i + 1}`, at: b.at ?? null, items, hide: b.hide ?? [], dim: b.dim ?? {}, actions: b.actions ?? [], stagger: b.stagger ?? 0.14, zoom: b.zoom, cut: b.cut === true, xfade: b.xfade === true, view: b.view, glide: b.glide ?? [] }
   })
   // ids a build hides or dims must exist
   for (const b of builds) for (const id of Object.keys(b.dim)) if (!seen.has(id)) warn(`dim names "${id}", which is not an element`)

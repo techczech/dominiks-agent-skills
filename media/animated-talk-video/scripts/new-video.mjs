@@ -3,7 +3,7 @@
 // usage: node new-video.mjs <dir> [--title "Talk title"] [--outline path/to/outline.md] [--install]
 //   --outline   copy this outline into the project (default: a stub; assets/sample-outline.md shows every layout tag used by the smoke test)
 //   --install   run `npm install --save-exact hyperframes@0.8.214` in the project (131 MB; skip it and the CLI runs through npx instead)
-// Creates: kit/ (templates, icons, review tools; yours to edit), tools/ (plan, build, hf, join-clips, prerelease, make-covers, jump-scan), look.json, outline.md, hyperframes.json,
+// Creates: kit/ (templates, icons, review tools; yours to edit), tools/ (plan, build, hf, join-clips, prerelease, av-check, make-covers, jump-scan), look.json, outline.md, hyperframes.json,
 // package.json, .gitignore, fonts/ audio/ assets/. House fonts (Fraunces, Alegreya Sans, Geist, Inter; OFL) come with the kit in kit/fonts/ and load by @font-face from there; look.json `type` picks the preset (D18).
 import { cpSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -29,7 +29,7 @@ cpSync(path.join(skill, 'assets/kit'), path.join(dir, 'kit'), { recursive: true 
   walk(path.join(dir, 'kit'))
   writeFileSync(path.join(dir, 'kit/.kit-manifest.json'), JSON.stringify({ made: new Date().toISOString(), files }, null, 1) + '\n')
 }
-for (const f of ['plan-from-timings.mjs', 'build-video.mjs', 'hf.mjs', 'join-clips.mjs', 'build-gallery.mjs', 'align-words.mjs', 'storyboard.mjs', 'companion.mjs', 'companion-player.mjs', 'companion-series.mjs', 'prerelease.mjs', 'jump-scan.mjs', 'make-covers.mjs']) cpSync(path.join(here, f), path.join(dir, 'tools', f))
+for (const f of ['plan-from-timings.mjs', 'build-video.mjs', 'hf.mjs', 'join-clips.mjs', 'build-gallery.mjs', 'align-words.mjs', 'storyboard.mjs', 'companion.mjs', 'companion-player.mjs', 'companion-series.mjs', 'prerelease.mjs', 'av-check.mjs', 'jump-scan.mjs', 'make-covers.mjs']) cpSync(path.join(here, f), path.join(dir, 'tools', f))
 const put = (f, s) => writeFileSync(path.join(dir, f), s)
 put('hyperframes.json', JSON.stringify({
   $schema: 'https://hyperframes.heygen.com/schema/hyperframes.json',

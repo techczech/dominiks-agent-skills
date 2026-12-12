@@ -2,6 +2,7 @@
 // Pre-release gate (decision D14). Read-only: writes nothing into the project.
 // usage: node tools/prerelease.mjs <project> [--mp4 file] [--video file] [--overlap]      (from a project: node tools/prerelease.mjs .)
 //   --video <mp4>: also runs kit/tools/fill-check.py on that render (D34 frame fill; adds up to 2.5 minutes) and uses it as the MP4
+//   Give the delivered web MP4 (deliver/vN/video.mp4): D45 compares its sound with plan.audio, D46 looks for burned caption pills.
 // Prints one line per check: `status  rule  check  detail` with status pass | warn | fail | not-run, then the rules it does not
 // check automatically. Exit 1 on any fail. Whole run stays under about 4 minutes (each step has a time cap).
 import { spawn } from 'node:child_process'
@@ -10,6 +11,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
 import { scanJumps } from './jump-scan.mjs'
+import { syncCurve, captionPills } from './av-check.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2), pos = []
@@ -544,6 +546,44 @@ function frameElements(frame) {
   }
 }
 
+
+// 7a. Sound on the picture's clock (D45) and no burned captions beside a caption track (D46). 12 Dec 2026: Day 12 v3 and v4
+// went live with the first-cut voice (17:07) under a picture and captions timed to the paused voice (19:25), and with
+// caption pills burned in although the player shows the .vtt. The duration check above read the container (picture) length and passed.
+{
+  const mp4 = videoArg ? path.resolve(videoArg) : mp4Arg ? path.resolve(mp4Arg) : null
+  if (!mp4 || !existsSync(mp4)) { add('not-run', 'D45', 'sound on the picture clock', 'no MP4 given (--video)'); add('not-run', 'D46', 'no burned captions', 'no MP4 given (--video)') }
+  else {
+    const st = await run('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'csv=p=0', mp4], 20000)
+    const lens = Object.fromEntries(lines(st.stdout).map(l => l.split(',')).map(([k, v]) => [k, parseFloat(v)]))
+    const voice = plan?.audio ? P(plan.audio) : null
+    const bad = []
+    if (!(lens.audio > 0)) bad.push('no audio stream')
+    else {
+      if (Math.abs(lens.audio - lens.video) > 0.5) bad.push(`sound ${lens.audio.toFixed(2)} s, picture ${lens.video.toFixed(2)} s`)
+      if (plan?.duration && Math.abs(lens.audio - plan.duration) > 0.5) bad.push(`sound ${lens.audio.toFixed(2)} s, plan ${plan.duration.toFixed(2)} s`)
+    }
+    let curve = ''
+    if (voice && existsSync(voice) && lens.audio > 0) {
+      try {
+        const r = await syncCurve(mp4, voice, { maxLag: 20 })
+        const off = r.windows.filter(w => w.offset != null && (Math.abs(w.offset) > 0.3 || w.r < 0.8))
+        const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+        if (off.length) bad.push(`${off.length} of ${r.windows.length} 30 s windows off the voice file ${plan.audio}: ${off.slice(0, 6).map(w => `${mm(w.t)} ${w.offset >= 0 ? '+' : ''}${w.offset.toFixed(2)} s r ${w.r}`).join(', ')}`)
+        else curve = `; every 30 s window within 0.3 s of ${plan.audio} (r >= 0.8)`
+      } catch (e) { bad.push(`sync curve: ${e.message}`) }
+    } else curve = `; not compared with the voice file (${voice ? 'missing ' + plan.audio : 'plan.json has no audio'})`
+    add(bad.length ? 'fail' : 'pass', 'D45', 'sound on the picture clock', bad.length ? bad.join('; ') + '\n        encode with the composition\'s own voice file (plan.audio), never a default path' : `sound ${lens.audio.toFixed(2)} s = picture ${lens.video.toFixed(2)} s${curve}`)
+    try {
+      const r = await captionPills(mp4)
+      const track = readdirSync(path.dirname(mp4)).some(f => f.endsWith('.vtt'))
+      const where = r.hits.slice(0, 6).map(h => `${Math.floor(h.t / 60)}:${String(h.t % 60).padStart(2, '0')}`).join(', ')
+      if (!r.hits.length) add('pass', 'D46', 'no burned captions', `0 of ${r.samples} sampled frames have a caption pill`)
+      else add(track ? 'fail' : plan?.burnedCaptions ? 'pass' : 'warn', 'D46', 'no burned captions', `${r.hits.length} of ${r.samples} sampled frames have a caption pill (${where}${r.hits.length > 6 ? ' ...' : ''})` +
+        (track ? '; a .vtt ships next to the MP4, so the player shows these twice: build with NO_BURN=1 and draw no captions in overlays' : '; burned captions cannot be switched off: set plan.burnedCaptions: true only for a player without a caption track'))
+    } catch (e) { add('not-run', 'D46', 'no burned captions', e.message) }
+  }
+}
 
 // 7b. Frame fill (D34): kit/tools/fill-check.py on the render given with --video
 if (videoArg) {

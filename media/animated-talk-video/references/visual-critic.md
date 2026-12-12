@@ -8,7 +8,7 @@ Dominik's request (5 Dec 2026): "spin up a critic subagent that will always look
 2. the `designing-instructional-videos` skill (review gate).
 3. `animated-talk-video` `SKILL.md`, "His repeated comments", and rule N82 in `references/rules.md`.
 4. The script, and his comments for this video if any (`review/framejam-*.md`).
-5. Rules D33-D44 in `references/rules.md` (the measured numbers below come from them).
+5. Rules D33-D46 in `references/rules.md` (the measured numbers below come from them).
 
 ## Scope and viewing (11 Dec 2026, after Day 12 v2: the critics passed what he then called "tiny text" and asked for more "Illustration" credits)
 
@@ -37,6 +37,7 @@ Dominik's request (5 Dec 2026): "spin up a critic subagent that will always look
 - Sections whose pictures repeat or drift away from the words.
 - Cards and transitions: every section card has a picture (40% of the frame or more), a centred title and a hold of max(2.5 s, 1.2 s + 0.3 s per word), with a 1.5-2 s voice pause; every scene change and every state change that keeps shared elements animates them rather than cutting (D39, D40).
 - Anything on his repeated-comments list.
+- Sound and captions (D45, D46): play the delivered MP4 with sound at three points (about 1:30, the middle, the last minute) and check the picture changes at the words that name it; check no caption text is drawn in the picture when the player has its own captions. Any drift or burned caption is a blocker.
 
 ## Banned findings
 

@@ -206,8 +206,9 @@ const narrationOf = s => (s.narration || '').normalize('NFC').trim()
       add(all.length > 1 ? 'warn' : 'pass', 'N74', 'speaker named once', all.length > 1 ? `full name ${all.length} times (${all.slice(0, 6).join(', ')}); use first name after the first` : `full name ${all.length} time(s)`)
     }
     const secs = narrated.reduce((a, s) => a + (s.end - s.start), 0), words = narrated.reduce((a, s) => a + narrationOf(s).split(/\s+/).length, 0)
-    const wpm = words / (secs / 60)
-    add(wpm < 140 || wpm > 165 ? 'fail' : 'pass', 'N67', 'words per minute', `${wpm.toFixed(0)} wpm over ${secs.toFixed(0)} s of narrated scenes (target 140-165)`)
+    // 12 Dec 2026: silence inserted into the voice for D41 dwell (plan.voicePauses, seconds) is not slow speech; pace is measured without it
+    const paused = +plan?.voicePauses || 0, wpm = words / ((secs - paused) / 60)
+    add(wpm < 140 || wpm > 165 ? 'fail' : 'pass', 'N67', 'words per minute', `${wpm.toFixed(0)} wpm over ${(secs - paused).toFixed(0)} s of narrated scenes${paused ? ` (${paused.toFixed(0)} s of D41 pauses left out)` : ''} (target 140-165)`)
   }
 }
 

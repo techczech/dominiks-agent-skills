@@ -211,6 +211,7 @@ export function render(slide, ctx) {
     bd.items.forEach((it, j) => {
       const glided = String(it.motion).startsWith('glide')
       const at = t + (glided ? 0 : k++ * bd.stagger) + (glided ? 0 : Math.max(swap ? 0.3 : 0, gliding ? 0.55 : 0))
+      ;(r.shownAt ??= {})[it.id] = at
       // Cut groups start hidden in CSS. A sub-frame tween preserves timing on arbitrary seeks.
       js += bd.cut
         ? `tl.fromTo(${q(it.id)}, { opacity: 0 }, { opacity: 1, duration: 0.001, ease: "none", immediateRender: false }, ${f2(at)});\n`
@@ -223,7 +224,9 @@ export function render(slide, ctx) {
       // These authored rings briefly accent the spoken picture part, then clear.
       if (it.id.startsWith('picture-focus-')) js += `tl.to(${q(it.id)}, { opacity: 0, duration: 0.18, ease: "power1.out" }, ${f2(at + 0.8)});\n`
     })
-    for (const id of bd.hide) js += `tl.to(${q(id)}, { opacity: 0, duration: ${bd.cut || bd.glide.includes(id) ? 0.001 : id.includes("v3-label") ? 0 : 0.3}, ease: "power1.out" }, ${f2(t)});\n`
+    // 12 Dec 2026: an item hidden by the next build before its own staggered fade-in has run stayed visible under its replacement
+    // (Day 12 v3, scene 04: builds 0.8 s apart). A hide never starts before the item has finished arriving.
+    for (const id of bd.hide) js += `tl.to(${q(id)}, { opacity: 0, duration: ${bd.cut || bd.glide.includes(id) ? 0.001 : id.includes("v3-label") ? 0 : 0.3}, ease: "power1.out" }, ${f2(Math.max(t, (r.shownAt?.[id] ?? -1) + 0.42))});\n`
     for (const [id, v] of Object.entries(bd.dim)) js += `tl.to(${q(id)}, { opacity: ${v}, duration: 0.5, ease: "power1.inOut" }, ${f2(t)});\n`
   })
   const collectQuotes = (element, id) => [

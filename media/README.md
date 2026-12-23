@@ -5,6 +5,7 @@ Images, audio and video: generation, transcription, speech and analysis.
 [All skills](../README.md)
 
 - [animated-talk-video](animated-talk-video/): Turns a talk outline, slides or a paper into an animated explainer video with captions and a self-study companion page, using HyperFrames, local voice and word timings.
+- [animating-a-song](animating-a-song/): Animate a finished song with code: time the words, plan the story, make characters stand, reach and hold properly, render, and answer notes. Includes a working example.
 - [codex-images-workflow](codex-images-workflow/): Treats generated images as reproducible files: a written brief first, the image beside it, both versioned.
 - [speech-to-text-skill](https://github.com/techczech/speech-to-text-skill): Transcribes audio locally on Apple Silicon (Qwen3-ASR, Parakeet, Whisper) into time-coded transcripts, with optional speaker labels. (separate repository)
 - [text-to-image-skill](https://github.com/techczech/text-to-image-skill): Generates and edits images locally on Apple Silicon with open models such as FLUX.2 Klein and Qwen-Image. (separate repository)

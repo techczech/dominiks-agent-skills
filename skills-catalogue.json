@@ -426,6 +426,21 @@
    "extraLinks": []
   },
   {
+   "name": "animating-a-song",
+   "id": "skill-animating-a-song",
+   "category": "media",
+   "summary": "Animate a finished song with code: time the words, plan the story, make characters stand, reach and hold properly, render, and answer notes. Includes a working example.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/media/animating-a-song",
+   "external": false,
+   "repo": null,
+   "extraLinks": []
+  },
+  {
    "name": "annotate-text",
    "id": "skill-annotate-text",
    "category": "research",

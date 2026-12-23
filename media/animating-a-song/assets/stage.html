@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Two singers and a card</title>
+<style>html,body{margin:0;overflow:hidden;background:#f3e7cf}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// A starting point. Every picture is worked out from the time alone, so any moment
+// can be drawn by itself. It is laid out for a wide picture. For a tall one, change the
+// canvas size and the positions. Replace the drawings, the score and the room with your own.
+const g = c.getContext('2d'), INK = '#2b2430'
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x) }
+const mix = (a, b, k) => a + (b - a) * k
+const between = (t, start, end) => ease((t - start) / (end - start))
+
+// The score. Write down who does what, and when. The words come from the recording.
+// `singer(i)` says who has line i. Lines may overlap. The card changes hands between 2.0 and 3.4 seconds.
+const singer = i => i % 2
+const PASS = { reach: 2.0, touch: 2.7, letGo: 3.0, back: 3.4 }
+const FLOOR = 900
+
+function line(points, width = 12) {
+  g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INK
+  g.beginPath(); points.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke()
+}
+
+// Two bones that never change length. If the target is too far, the hand stops short,
+// which tells you that the body has to lean or step closer.
+function limb([x, y], [tx, ty], upper, lower, bend) {
+  const far = Math.hypot(tx - x, ty - y) || 1, d = clamp(far, Math.abs(upper - lower) + 1, upper + lower - 1)
+  const ux = (tx - x) / far, uy = (ty - y) / far
+  const along = (upper * upper - lower * lower + d * d) / (2 * d), off = bend * Math.sqrt(Math.max(0, upper * upper - along * along))
+  const joint = [x + ux * along - uy * off, y + uy * along + ux * off], end = [x + ux * d, y + uy * d]
+  return { start: [x, y], joint, end }
+}
+
+function person(who, t, voice, reach) {
+  const side = who ? -1 : 1, foot = who ? 1230 : 690
+  // The feet stay where they are and the body leans over them.
+  const lean = reach.lean * side, breath = Math.sin(t * 2 + who) * 3
+  const hip = [foot + lean * 30, FLOOR - 230 + reach.lean * 12], neck = [foot + lean * 95, FLOOR - 430 + reach.lean * 26 + breath]
+  for (const s of [-1, 1]) {
+    const sole = [foot + s * 48, FLOOR], leg = limb(hip, sole, 125, 125, -side)
+    line([hip, leg.joint, sole]); line([sole, [sole[0] + side * 30, FLOOR]], 18)
+  }
+  line([hip, neck])
+  const rest = [neck[0] - side * 62, FLOOR - 235], shoulder = [neck[0], neck[1] + 34]
+  const idle = limb(shoulder, rest, 115, 110, side)
+  line([shoulder, idle.joint, idle.end])
+  const from = [neck[0] + side * 120, FLOOR - 300]
+  // The elbow hangs below the shoulder. Change the last value's sign and it sticks up.
+  const hand = limb(shoulder, [mix(from[0], reach.at[0], reach.k), mix(from[1], reach.at[1], reach.k)], 115, 110, side)
+  // The head turns to whoever is singing. The mouth opens on this singer's own words.
+  const head = [neck[0] + lean * 10, neck[1] - 92]
+  g.fillStyle = who ? '#f6c667' : '#8fd0c8'; g.lineWidth = 10
+  g.beginPath(); who ? g.ellipse(...head, 96, 92, 0, 0, 7) : g.roundRect(head[0] - 98, head[1] - 84, 196, 168, 26); g.fill(); g.stroke()
+  const look = voice.sings ? 14 : 26, blink = (t + who * 1.3) % 3.7 < 0.12 ? 0.1 : 1
+  g.fillStyle = INK
+  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(head[0] + side * look + s * 32, head[1] - 14, 9, 13 * blink, 0, 0, 7); g.fill() }
+  g.beginPath(); g.ellipse(head[0] + side * look, head[1] + 38, 24, 4 + 22 * voice.open, 0, 0, 7); g.fill()
+  return hand
+}
+
+function card([x, y], tilt) {
+  g.save(); g.translate(x, y); g.rotate(tilt); g.fillStyle = '#fffdf6'; g.strokeStyle = INK; g.lineWidth = 6
+  g.beginPath(); g.roundRect(-52, -70, 104, 74, 6); g.fill(); g.stroke()
+  g.fillStyle = INK; g.font = '600 26px Georgia'; g.textAlign = 'center'; g.fillText('You', 0, -26); g.restore()
+}
+
+window.draw = (t, { words = [], showWords = true } = {}) => {
+  g.fillStyle = '#f3e7cf'; g.fillRect(0, 0, 1920, 1080)
+  g.fillStyle = '#d9b98a'; g.fillRect(0, FLOOR, 1920, 180); line([[0, FLOOR], [1920, FLOOR]], 6)
+
+  // Who is singing now, and how far open is each mouth? It opens on a word, holds,
+  // and closes just before the next one.
+  const now = words.flatMap(([end, , on], i) => t >= on[0] && t < end ? [i] : [])
+  const singing = [0, 1].map(who => {
+    const i = now.findLast(n => singer(n) === who)
+    if (i === undefined) return { sings: false, open: 0 }
+    const [end, , on] = words[i], w = on.findLastIndex(s => t >= s), next = on[w + 1] ?? end
+    const quick = Math.min(0.09, (next - on[w]) / 3)
+    return { sings: true, open: Math.min(ease((t - on[w]) / quick), ease((next - t) / quick)) }
+  })
+
+  // Both take hold of the card before the first one lets go.
+  const middle = [960, FLOOR - 330]
+  const give = between(t, PASS.reach, PASS.touch) - between(t, PASS.letGo, PASS.back)
+  const take = between(t, PASS.reach + 0.2, PASS.touch) - between(t, PASS.letGo, PASS.back)
+  const a = person(0, t, singing[0], { lean: give, k: give, at: [middle[0] - 40, middle[1]] })
+  const b = person(1, t, singing[1], { lean: take, k: take, at: [middle[0] + 40, middle[1]] })
+  const held = t < PASS.letGo ? [a.end[0] + 40, a.end[1]] : [b.end[0] - 40, b.end[1]]
+  // First the arm and palm, then the card, then the thumb that holds it.
+  const arms = [[a, 1], [b, -1]]
+  for (const [arm] of arms) {
+    line([arm.start, arm.joint, arm.end])
+    g.fillStyle = '#fffdf6'; g.lineWidth = 7; g.beginPath(); g.arc(...arm.end, 19, 0, 7); g.fill(); g.stroke()
+  }
+  card(held, 0.06 * Math.sin(t * 2))
+  for (const [arm, side] of arms) line([[arm.end[0] - side * 4, arm.end[1] + 4], [arm.end[0] + side * 22, arm.end[1] - 14]], 11)
+
+  if (showWords) now.forEach((i, row) => {
+    const [, text, on] = words[i], parts = text.split(' ')
+    g.font = '600 58px Georgia'; g.textAlign = 'left'
+    const space = g.measureText(' ').width, total = g.measureText(text).width
+    let x = 960 - total / 2
+    parts.forEach((p, i) => { g.fillStyle = t >= on[i] ? '#a3342c' : INK; g.fillText(p, x, 1015 - 68 * (now.length - 1 - row)); x += g.measureText(p).width + space })
+  })
+}
+draw(0)
+</script>

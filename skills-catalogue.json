@@ -1290,6 +1290,21 @@
    "extraLinks": []
   },
   {
+   "name": "writing-songs-to-explain-ideas",
+   "id": "skill-writing-songs-to-explain-ideas",
+   "category": "media",
+   "summary": "Write a song that explains an idea: find a situation people know, write and revise the words, and describe the sound to a music generator.",
+   "jobs": [],
+   "needs": [],
+   "packages": [],
+   "when": "",
+   "status": "published",
+   "link": "https://github.com/techczech/dominiks-agent-skills/tree/main/media/writing-songs-to-explain-ideas",
+   "external": false,
+   "repo": null,
+   "extraLinks": []
+  },
+  {
    "name": "zotero-wrangler",
    "id": "skill-zotero-wrangler",
    "category": "research",

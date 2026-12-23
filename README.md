@@ -65,6 +65,7 @@ Images, audio and video: generation, transcription, speech and analysis.
 - [text-to-image-skill](https://github.com/techczech/text-to-image-skill): Generates and edits images locally on Apple Silicon with open models such as FLUX.2 Klein and Qwen-Image. (separate repository)
 - [text-to-speech-skill](https://github.com/techczech/text-to-speech-skill): Generates speech locally on Apple Silicon with several open voice models, including voice cloning and Czech. (separate repository)
 - [video-analysis](media/video-analysis/): Describes, summarises or answers questions about a video on your own machine with a local model.
+- [writing-songs-to-explain-ideas](media/writing-songs-to-explain-ideas/): Write a song that explains an idea: find a situation people know, write and revise the words, and describe the sound to a music generator.
 
 ### [philosophy-for-agents](philosophy-for-agents/)
 
